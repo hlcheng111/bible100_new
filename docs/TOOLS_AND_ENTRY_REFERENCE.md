@@ -39,7 +39,8 @@
 - 站點導航：`sitemap_navigation.html`
 
 ### 編輯與貢獻
-- HTML 編輯器：`tools/html_editor.html`
+- HTML 編輯器（站內輕量）：`tools/html_editor.html`
+- **Site Editor（僅本機維護 · 不上雲）**：碟上 `tools/site_editor/`；啟動 `run_site_editor.bat` → `http://127.0.0.1:8090/...`。**勿**掛成頂欄「工具總覽」會友入口；上雲後會友只開 lovestoblog／本機 `file://`，**不**需 8090。交接：`docs/governance/SITE_EDITOR_MVP_HANDOFF_V1.md`
 - 詩歌編輯器：`hymn_management/hymn_editor.html`
 - 自訂頁面編輯器：`church_ministry/custom-page-editor.html`
 - PPT 生成器：`hymn_management/ppt_generator.html`

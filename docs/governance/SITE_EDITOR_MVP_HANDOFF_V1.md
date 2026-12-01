@@ -1,7 +1,9 @@
 # Site Editor · 本機 MVP 收官交接（V1）
 
 > **日期**：2026-12-02（Asia/Hong_Kong）  
-> **工具入口（本機）**：`run_site_editor.bat` → http://127.0.0.1:8090/tools/site_editor/index.html  
+> **碟上位置（約定）**：`bible100_new/tools/site_editor/`（**僅本機維護器**）  
+> **本機啟動**：專案根 `run_site_editor.bat` → 瀏覽器開 http://127.0.0.1:8090/tools/site_editor/index.html  
+> **會友／上雲入口**：**沒有**——不上 lovestoblog、不進頂欄「工具總覽」公開卡  
 > **相關 chat**：Bible_new Project（BN-3）https://cursor.com/agents/bc-34bfd149-d7bf-45e0-be0a-4d014a47fc52  
 > **工作 Agent（曾交付）**：`bc-d66f0cb5-5afb-4eee-8cff-7192a89775db`（HTML WYSIWYG editor progress）
 
@@ -17,6 +19,43 @@
 | 本雲端 Agent 能否代跑 6 項 P0 | **不能**——截至本檔寫作時，`tools/site_editor/` **不在 GitHub／本雲端 checkout**（code search `total_count=0`；本機 `127.0.0.1:8090` 不可達） |
 | A) 工具進 lovestoblog 包 | **否**（永遠僅本機維護器） |
 | B) 用此工具改過的內容上雲 | **有條件可以**——須完成本檔 §2 六項實機勾選＋commit＋`file://` 回歸 |
+| 上雲後還要開 `127.0.0.1:8090`？ | **否**（見 §0B） |
+
+---
+
+## 0B. FAQ（ERR_EMPTY_RESPONSE · 8090 · 放哪）
+
+### 為什麼開 `http://127.0.0.1:8090/...` 出現 ERR_EMPTY_RESPONSE？
+
+常見三因（依序自查）：
+
+1. **本機 HTTP 沒在跑**——須先雙擊／執行 `run_site_editor.bat`（或等價腳本）；關掉後 8090 會空回應。  
+2. **資料夾不在本機工作樹**——GitHub／本雲端 checkout **至今沒有** `tools/site_editor/`（仍只在曾交付的本機工作區、未 commit）。沒有檔＝伺服器也沒東西可送。  
+3. **端口被佔／腳本崩潰**——任務管理員看是否有 python／npx 在聽 8090；關掉舊程序再重跑 bat。
+
+**對照：** 倉庫裡現有的舊編輯器是 `tools/html_editor.html`（可經總站／說明開啟）；**不是** Site Editor。
+
+### 約定：上雲後，會友／日常用不需要 `http://127.0.0.1:8090`
+
+| 身份 | 怎麼開站 | 要不要 8090 |
+|------|----------|-------------|
+| 會友／老師看站（雲端） | `https://bible100.lovestoblog.com/index_v5.html` | **不要** |
+| 本機驗收成品 | `file:///…/bible100_new/index_v5.html` | **不要**（站體驗真相） |
+| **你（維護者）改 HTML** | 本機先跑 `run_site_editor.bat` → 8090 | **只要改頁時要**；改完關伺服器即可 |
+
+8090＝**維護時臨時本機伺服器**，不是上雲產品的一部分。會友永遠不該被要求開 localhost。
+
+### Site Editor 放哪？算「工具總覽」嗎？
+
+| 層 | 答案 |
+|----|------|
+| **碟上路徑** | `tools/site_editor/`（與 `tools/html_editor.html` 同屬 tools 夾） |
+| **啟動方式** | 根目錄 `run_site_editor.bat`（新分頁；勿塞進 `index_v5` 右欄當日常入口） |
+| **頂欄「工具總覽」公開卡** | **不要**做成會友可點的雲端入口 |
+| **維護者備忘** | 可在 `help/tools-overview.html`／`docs/TOOLS_AND_ENTRY_REFERENCE.md` 加一行「僅本機 · 跑 bat · 勿上雲」——**純說明、不連會友可點的雲端 URL** |
+| **雲端包** | `config/cloud_pack_4p8_exclude.txt` 已預列 `tools/site_editor/`、`run_site_editor.bat` |
+
+舊「工具總覽」裡的 **HTML 編輯器**＝`tools/html_editor.html`（輕量、站內可開）。**Site Editor**＝下一世代本機維護器，**另路徑、另啟動、不上雲**。
 
 ---
 
