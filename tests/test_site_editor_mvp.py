@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SE = ROOT / "tools" / "site_editor"
-PORT = 8765
 
 
 def fail(msg: str) -> None:
@@ -93,7 +92,9 @@ def test_http_smoke() -> None:
         def log_message(self, fmt, *args):  # noqa: A003
             return
 
-    httpd = socketserver.TCPServer(("127.0.0.1", PORT), Handler)
+    socketserver.TCPServer.allow_reuse_address = True
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), Handler)
+    port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     time.sleep(0.3)
@@ -104,7 +105,7 @@ def test_http_smoke() -> None:
             "/tools/site_editor/demo/sample.html",
             "/tools/site_editor/js/app.js",
         ):
-            conn = http.client.HTTPConnection("127.0.0.1", PORT, timeout=5)
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request("GET", path)
             resp = conn.getresponse()
             body = resp.read()
@@ -113,7 +114,7 @@ def test_http_smoke() -> None:
             if not body:
                 fail(f"empty body for {path}")
             conn.close()
-        ok(f"HTTP smoke on 127.0.0.1:{PORT}")
+        ok(f"HTTP smoke on 127.0.0.1:{port}")
     finally:
         httpd.shutdown()
 
