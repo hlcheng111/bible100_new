@@ -4,12 +4,13 @@ description: >-
   Bible100 產品主人與 AI 的默契母本：初心、學生→老師進程、Hub/Standalone、模組綜合與獨立、
   PC 與上雲、改新不忘舊、開場 Prompt。Use when user asks 默契、初心、理念架構、怎麼問、
   prompt 對不對、ASK 還是 Agent、學生到老師、改新忘舊、總站與獨立模組、上雲前、
-  或開新對話要對齊 Bible100 合作方式。
+  或開新對話要對齊 Bible100 合作方式；多 AI（Grok／Gemini／NotebookLM）一條龍與省額度。
 ---
 
 # Bible100 · 合作默契（Collaboration SKILL）
 
-> 給**產品主人 ↔ AI**對話用。不是 Cursor 禁令清單；工程細則見 `docs/governance/*` 與 `.cursor/rules/*`。
+> 給**產品主人 ↔ AI**對話用。不是 Cursor 禁令清單；工程細則見 `docs/governance/*` 與 `.cursor/rules/*`。  
+> **多 AI 一條龍／兩戶口省額**：`docs/governance/MULTI_AI_COLLAB_PIPELINE_V1.md`（CEO／COO＋Grok＋Gemini＋NotebookLM）。
 
 ---
 
@@ -147,11 +148,29 @@ sync 到 bible100_new_2 + FTP ZIP 路徑；我只搬運。
 
 ---
 
+## 八B、多 AI 一條龍（兩戶口 · 省額）
+
+完整約定：`docs/governance/MULTI_AI_COLLAB_PIPELINE_V1.md`
+
+| 角色 | 誰 | 一句 |
+|------|-----|------|
+| CEO | 你 | 目標／merge／FTP |
+| COO | Cursor | 唯一改碼面 |
+| 參謀 | Grok Bot | 拆任務／驗收清單（低成本） |
+| 重工 | Grok Build | 長跑才用；勿與本機同題並行 |
+| 內容工廠 | Gemini／AI Studio／Gemini Canvas | 教材／簡報草稿 |
+| 蒸餾 | NotebookLM | 只吃 Drive 白名單 |
+
+**鐵律：** 同一題只走 Cursor 戶口 **或** Google 戶口一次；交接用短摘要＋路徑，禁止雙邊全量重跑。
+
+開場貼句見該檔 §6。
+
 ## 九、與其他 Skill 分工
 
 | 你想… | Skill |
 |--------|--------|
 | 對齊初心、問法、默契 | **本檔** |
+| 多 AI 路由／省兩戶口額 | `MULTI_AI_COLLAB_PIPELINE_V1.md` |
 | 模組巡查、demo vs 真、互聯 | `bible100-module-audit` |
 | 治理、資料 SSOT、測試政策 | `bible100-project-governance` |
 | 對外故事、PPT | `bible100-phase1-narrative` |
@@ -164,6 +183,7 @@ sync 到 bible100_new_2 + FTP ZIP 路徑；我只搬運。
 ## 十、深檔連結（不展開）
 
 - `docs/governance/PRODUCT_CONSTITUTION_V1.md`
+- `docs/governance/MULTI_AI_COLLAB_PIPELINE_V1.md`
 - `docs/governance/UNIFIED_NAVIGATION.md`
 - `docs/phase1_narrative/01_STORY_FOR_BEGINNERS.md`
 - `docs/phase1_narrative/PROMPTS.md`
