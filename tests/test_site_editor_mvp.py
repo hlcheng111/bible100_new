@@ -37,6 +37,7 @@ def test_files_exist() -> None:
         SE / "js" / "iframe-guard.js",
         SE / "js" / "idb-store.js",
         ROOT / "run_site_editor.bat",
+        ROOT / "SiteEditor一键开启.vbs",
     ]
     missing = [str(p.relative_to(ROOT)) for p in required if not p.is_file()]
     if missing:
@@ -50,10 +51,13 @@ def test_local_only_labels() -> None:
     for blob, name in ((index, "index.html"), (guide, "guide.html")):
         if "僅本機" not in blob and "仅本机" not in blob:
             fail(f"{name} missing 僅本機 label")
-        if "不上雲" not in blob and "勿當會友" not in blob:
+        if "不上雲" not in blob and "不可上雲" not in blob and "勿當會友" not in blob:
             fail(f"{name} missing 不上雲／勿當會友 label")
         if "index_v5.html" in blob:
             fail(f"{name} still references index_v5.html — use index.html")
+    index = (SE / "index.html").read_text(encoding="utf-8")
+    if "不可上雲" not in index and "不可進 lovestoblog" not in index:
+        fail("index.html missing strong local-only / no-cloud banner")
     ok("local-only banners + index.html entry")
 
 
@@ -63,6 +67,8 @@ def test_exclude_list() -> None:
         fail("cloud_pack_4p8_exclude.txt missing tools/site_editor/")
     if "run_site_editor.bat" not in excl:
         fail("cloud_pack_4p8_exclude.txt missing run_site_editor.bat")
+    if "SiteEditor一键开启.vbs" not in excl:
+        fail("cloud_pack_4p8_exclude.txt missing SiteEditor一键开启.vbs")
     ok("cloud pack excludes site editor")
 
 
