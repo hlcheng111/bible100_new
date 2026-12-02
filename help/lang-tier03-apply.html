@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tier‑03 · Patch 落地產生器</title>
+  <style>
+    body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+    h1 { margin: 0 0 8px; color: #0b5fa5; font-size: 1.3rem; }
+    .lead { color: #475569; font-size: 14px; }
+    .banner { background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 13px; color: #9a3412; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; }
+    textarea { min-height: 160px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn { padding: 10px 12px; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-flex; }
+    .btn-green { background: #047857; color: #fff; }
+    .btn-primary { background: #0b5fa5; color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: #0f172a; }
+    .ok { color: #047857; font-size: 13px; }
+    .err { color: #b91c1c; font-size: 13px; }
+    code { background: #eff6ff; padding: 1px 5px; border-radius: 4px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+  </style>
+  <script src="../js/b100_lang_draft.js?v=20261202lang_tier03"></script>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Tier‑03 · Patch 落地產生器</h1>
+    <p class="lead">上傳／貼上 <code>bible100.lang_patch.v0</code> → 驗證 → 產生目標語靜態 HTML（下載）。公網靜態站<strong>不會</strong>自動寫伺服器檔案；請下載後放入 <code>languages/&lt;locale&gt;/_from_patches/</code> 再 FTP。</p>
+    <div class="banner">仍受 Safe‑Lock 約束：只處理 <code>READY_FOR_PATCH</code>；正式目錄 <code>languages/*/pages/</code> 建議本機跑 <code>scripts/apply_lang_patch.py --apply-official</code>。</div>
+
+    <div class="card">
+      <label>選擇 Patch JSON 檔</label>
+      <input type="file" id="file" accept="application/json,.json">
+      <label>或貼上 JSON</label>
+      <textarea id="raw" placeholder='{"schema":"bible100.lang_patch.v0", ...}'></textarea>
+      <div class="btns">
+        <button type="button" class="btn btn-primary" id="btnValidate">驗證 Patch</button>
+        <button type="button" class="btn btn-green" id="btnDownload">下載落地 HTML</button>
+        <a class="btn btn-ghost" href="lang-review-desk.html">回校對台</a>
+      </div>
+      <p class="err" id="err" hidden></p>
+      <p class="ok" id="ok" hidden></p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:14px;">建議路徑</h2>
+      <p id="pathHint" class="lead">（驗證後顯示）</p>
+      <pre id="preview" hidden></pre>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var D = window.B100LangDraft;
+    var patch = null;
+
+    function showErr(m) {
+      var e = document.getElementById('err');
+      var o = document.getElementById('ok');
+      o.hidden = true;
+      if (!m) { e.hidden = true; return; }
+      e.hidden = false; e.textContent = m;
+    }
+    function showOk(m) {
+      document.getElementById('err').hidden = true;
+      var o = document.getElementById('ok');
+      o.hidden = false; o.textContent = m;
+    }
+
+    function parsePatch() {
+      var raw = document.getElementById('raw').value.trim();
+      if (!raw) throw new Error('請先選檔或貼上 JSON');
+      return JSON.parse(raw);
+    }
+
+    function slugify(id) {
+      return String(id || 'untitled').replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '') || 'untitled';
+    }
+
+    function renderHtml(p) {
+      var src = p.source || {};
+      var payload = p.payload || {};
+      var locale = src.locale_to || 'id';
+      var title = src.page_title || p.asset_id || 'Translated';
+      var body = String(payload.reviewed_text || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>\n');
+      return '<!DOCTYPE html>\n<html lang="' + locale + '">\n<head>\n<meta charset="UTF-8">\n'
+        + '<meta name="b100-review-status" content="human_reviewed">\n'
+        + '<meta name="b100-asset-id" content="' + String(p.asset_id || '').replace(/"/g, '') + '">\n'
+        + '<title>' + title.replace(/</g, '') + '</title>\n'
+        + '<style>body{font-family:Segoe UI,Microsoft YaHei,sans-serif;margin:24px;line-height:1.6;max-width:800px}</style>\n'
+        + '</head>\n<body>\n'
+        + '<p style="font-size:12px;color:#64748b">human_reviewed · ' + locale + ' · ' + (p.asset_id || '') + '</p>\n'
+        + '<h1>' + title.replace(/</g, '') + '</h1>\n'
+        + '<div>' + body + '</div>\n'
+        + '</body>\n</html>\n';
+    }
+
+    document.getElementById('file').addEventListener('change', function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        document.getElementById('raw').value = String(reader.result || '');
+      };
+      reader.readAsText(f);
+    });
+
+    document.getElementById('btnValidate').onclick = function () {
+      try {
+        patch = parsePatch();
+        if (!D) throw new Error('B100LangDraft 未載入');
+        var v = D.validatePatchV0(patch);
+        if (!v.ok) throw new Error('結構不符：' + v.errors.join(', '));
+        if (patch.status !== 'READY_FOR_PATCH') throw new Error('status 必須是 READY_FOR_PATCH');
+        var loc = (patch.source && patch.source.locale_to) || 'id';
+        var slug = slugify(patch.asset_id);
+        document.getElementById('pathHint').textContent =
+          'languages/' + loc + '/_from_patches/' + slug + '.html';
+        var html = renderHtml(patch);
+        var pre = document.getElementById('preview');
+        pre.hidden = false;
+        pre.textContent = html.slice(0, 1200) + (html.length > 1200 ? '\n…' : '');
+        showOk('驗證通過，可下載落地 HTML');
+      } catch (e) {
+        patch = null;
+        showErr(String(e.message || e));
+      }
+    };
+
+    document.getElementById('btnDownload').onclick = function () {
+      try {
+        if (!patch) document.getElementById('btnValidate').click();
+        if (!patch) return;
+        var loc = (patch.source && patch.source.locale_to) || 'id';
+        var slug = slugify(patch.asset_id);
+        var html = renderHtml(patch);
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = slug + '.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showOk('已下載。請放到 languages/' + loc + '/_from_patches/ 後 FTP 上傳。本機亦可用 scripts/apply_lang_patch.py');
+      } catch (e) {
+        showErr(String(e.message || e));
+      }
+    };
+  })();
+  </script>
+</body>
+</html>
