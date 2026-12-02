@@ -150,24 +150,62 @@
       box-sizing: border-box; flex-shrink: 0;
     }
     .top-multilang-btn:hover { background: rgba(255,255,255,0.42); border-color: #fff; }
-    .hub-lang-pills {
-      display: inline-flex; align-items: center; gap: 3px;
-      margin-left: 4px; padding: 2px 4px;
+    .hub-lang-menu {
+      position: relative; display: inline-flex; align-items: center;
+      margin-left: 4px; padding-left: 6px;
       border-left: 1px solid rgba(255,255,255,0.35);
     }
-    .hub-lang-pills .lang-lbl {
-      font-size: 8px; opacity: 0.9; margin-right: 2px; white-space: nowrap;
+    .hub-lang-menu-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 6px; cursor: pointer; font-family: inherit;
+      font-size: 11px; font-weight: 700; color: #fff;
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45);
+      white-space: nowrap;
+    }
+    .hub-lang-menu-toggle:hover,
+    .hub-lang-menu-toggle.open { background: rgba(255,255,255,0.36); }
+    .hub-lang-menu-toggle .hub-lang-current {
+      display: inline-block; min-width: 1.4em; text-align: center;
+      background: #fff; color: #1565c0; border-radius: 4px; padding: 0 4px; font-size: 10px;
+    }
+    .hub-lang-dropdown {
+      position: absolute; top: calc(100% + 6px); right: 0; z-index: 10060;
+      width: min(300px, 92vw); max-height: min(70vh, 420px); overflow: auto;
+      background: #fff; color: #0f172a; border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(15,23,42,0.28); border: 1px solid #dbeafe;
+      padding: 8px;
+    }
+    .hub-lang-section {
+      padding: 8px; border-radius: 8px; margin-bottom: 6px; background: #f8fafc;
+    }
+    .hub-lang-section:last-child { margin-bottom: 0; }
+    .hub-lang-section-title {
+      font-size: 11px; font-weight: 800; color: #0b5fa5; margin-bottom: 6px;
+    }
+    .hub-lang-hint {
+      margin: 6px 0 0; font-size: 10px; line-height: 1.35; color: #64748b;
+    }
+    .hub-lang-pills {
+      display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap;
     }
     .hub-lang-pills .b100-lang-btn {
-      min-width: 26px; padding: 3px 6px; font-size: 10px; font-weight: 700;
+      min-width: 28px; padding: 4px 7px; font-size: 11px; font-weight: 700;
       border-radius: 5px; cursor: pointer; font-family: inherit;
-      color: #fff; background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.4);
+      color: #0f172a; background: #e2e8f0; border: 1px solid #cbd5e1;
     }
     .hub-lang-pills .b100-lang-btn.on {
-      background: #fff; color: #1565c0; border-color: #fff;
+      background: #1565c0; color: #fff; border-color: #1565c0;
     }
-    .hub-lang-pills .b100-lang-btn:hover { background: rgba(255,255,255,0.32); }
+    .hub-lang-pills .b100-lang-btn:hover { background: #bfdbfe; }
+    .hub-lang-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+    .hub-lang-action {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: inherit; border: 1px solid #93c5fd;
+      background: #eff6ff; color: #0b5fa5; text-decoration: none;
+    }
+    .hub-lang-action:hover { background: #dbeafe; }
+    .hub-lang-action.review { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
     body.ui-locale-en .mode-btn .t-en,
     body.ui-locale-en .sub-btn .t-en,
     body.ui-locale-en .lbl-stack .lbl-en { display: none; }
@@ -728,12 +766,42 @@
           title="目錄級：入口＋課名（下拉內顯示）。Enter 留在下拉；無命中則開經文全文。">
         <div class="hub-top-search-results b100-search-results" id="hubTopSearchResults"></div>
       </div>
-      <div class="hub-lang-pills" role="group" aria-label="UI language">
-        <span class="lang-lbl" data-i18n="hub.lang">介面</span>
-        <button type="button" class="b100-lang-btn" data-locale="zh-Hant" title="繁體中文">中</button>
-        <button type="button" class="b100-lang-btn" data-locale="en" title="English">EN</button>
-        <button type="button" class="b100-lang-btn" data-locale="vi" title="Tiếng Việt">VI</button>
-        <button type="button" class="b100-lang-btn" data-locale="id" title="Indonesia">ID</button>
+      <div class="hub-lang-menu hub-lang-pills" id="hubLangMenu">
+        <button type="button" class="hub-lang-menu-toggle" id="btnHubLangMenu"
+          aria-expanded="false" aria-haspopup="true" aria-controls="hubLangDropdown"
+          title="語言：介面認路／本頁草稿譯／去校對">
+          <span data-i18n="hub.lang">語言</span>
+          <span class="hub-lang-current" id="hubLangCurrent">中</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div class="hub-lang-dropdown" id="hubLangDropdown" hidden role="menu" aria-label="語言三檔">
+          <div class="hub-lang-section">
+            <div class="hub-lang-section-title" data-i18n="hub.lang.ui">① 介面認路</div>
+            <div class="hub-lang-pills" role="group" aria-label="UI language">
+              <button type="button" class="b100-lang-btn" data-locale="zh-Hant" title="繁體中文">中</button>
+              <button type="button" class="b100-lang-btn" data-locale="en" title="English">EN</button>
+              <button type="button" class="b100-lang-btn" data-locale="vi" title="Tiếng Việt">VI</button>
+              <button type="button" class="b100-lang-btn" data-locale="id" title="Indonesia">ID</button>
+            </div>
+            <p class="hub-lang-hint" data-i18n="hub.forms.note">工作區表單多為中文；頂欄已翻譯方便認路。</p>
+          </div>
+          <div class="hub-lang-section">
+            <div class="hub-lang-section-title" data-i18n="hub.lang.draft">② 本頁草稿譯</div>
+            <div class="hub-lang-actions">
+              <button type="button" class="hub-lang-action" data-lang-action="draft" data-tl="en">暫譯 EN</button>
+              <button type="button" class="hub-lang-action" data-lang-action="draft" data-tl="vi">暫譯 VI</button>
+              <button type="button" class="hub-lang-action" data-lang-action="draft" data-tl="id">暫譯 ID</button>
+            </div>
+            <p class="hub-lang-hint" data-i18n="hub.lang.draft_hint">帶入右欄網址 → 機譯／擴充；僅供參考，非正式教材。</p>
+          </div>
+          <div class="hub-lang-section">
+            <div class="hub-lang-section-title" data-i18n="hub.lang.review">③ 去校對</div>
+            <div class="hub-lang-actions">
+              <button type="button" class="hub-lang-action review" data-lang-action="review">教材校對工作台</button>
+            </div>
+            <p class="hub-lang-hint" data-i18n="hub.lang.review_hint">中文母本 → 泛譯草稿 → 人審 → languages/… 專頁。</p>
+          </div>
+        </div>
       </div>
       <button type="button" class="top-multilang-btn" id="btnMultilangReaderTop" title="多语查经 · Multilingual Bible" aria-label="多语查经">🌐</button>
       <a class="top-home-btn" id="btnSiteHomeTop" href="languages/_landing/home.html" title="languages/_landing/home.html" data-i18n="hub.sec.home">首頁</a>
@@ -832,8 +900,10 @@
   <script src="js/sync_observer_drawer.js"></script>
   <script src="js/ssot_shell_bridge.js"></script>
   <script src="js/shell_contract.js"></script>
-  <script src="js/b100_chrome_i18n.js?v=20260812data"></script>
-  <script src="js/hub_chrome_i18n_pack.js?v=20260812data"></script>
+  <script src="js/b100_chrome_i18n.js?v=20261202lang_tier03"></script>
+  <script src="js/hub_chrome_i18n_pack.js?v=20261202lang_tier03"></script>
+  <script src="js/b100_lang_draft.js?v=20261202lang_tier03"></script>
+  <script src="js/b100_lang_menu.js?v=20261202lang_tier03"></script>
   <script src="js/index_v5_shell.js?v=20260807a"></script>
   <script src="js/b100_nav_ssot.js?v=20260807a"></script>
   <script src="js/crm_trial_welcome.js"></script>
@@ -930,6 +1000,9 @@
 
   window.B100ChromeI18nOnChange = function () {
     refreshHubI18nUi();
+    if (window.B100LangMenu && window.B100LangMenu.syncCurrentLabel) {
+      window.B100LangMenu.syncCurrentLabel();
+    }
   };
 
   function measureStackHeight() {
