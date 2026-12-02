@@ -36,6 +36,8 @@ REQUIRED_SHELL = [
     "function openBibleExplorer()",
     "openBibleAILabLearnShell",
     "btnToolsOverviewTop",
+    "btnSiteEditorWhisper",
+    "b100-se-whisper",
     "function isQnaWorkbenchUrl(url)",
     "function syncQnaShellLayout(contentUrl)",
     "function renderChurchContextBar(sub, navItems)",
