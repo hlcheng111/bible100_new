@@ -1,0 +1,77 @@
+# -*- coding: utf-8 -*-
+"""WhatsApp 課件媒體目錄：解析、CSV 契約、頁面存在。"""
+from __future__ import annotations
+
+import csv
+import importlib.util
+import textwrap
+import unittest
+from pathlib import Path
+
+HYMN = Path(__file__).resolve().parents[1]
+ROOT = HYMN.parent
+SCRIPT = HYMN / "scripts" / "build_whatsapp_media_pages.py"
+
+
+def load_builder():
+    spec = importlib.util.spec_from_file_location("build_whatsapp_media_pages", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class WhatsappMediaCatalogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = load_builder()
+
+    def test_pages_exist(self):
+        for name in ("index.html", "player.html", "media_catalog_embedded.js"):
+            path = HYMN / "whatsapp_media" / name
+            self.assertTrue(path.is_file(), path)
+
+    def test_csv_header_contract(self):
+        csv_path = HYMN / "docs" / "whatsapp_media" / "media_catalog.csv"
+        self.assertTrue(csv_path.is_file())
+        with csv_path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader)
+        self.assertEqual(header, self.b.FIELDNAMES)
+
+    def test_parse_chat_links(self):
+        sample = textwrap.dedent(
+            """
+            [12/01/2025, 10:00:00 AM] Teacher: 第一課 https://www.youtube.com/watch?v=dQw4w9WgXcQ
+            [12/01/2025, 10:05:00 AM] Teacher: 講義 https://drive.google.com/file/d/abc123/view?usp=sharing
+            續行 https://youtu.be/oHg5SJYRHA0?t=12
+            """
+        ).strip()
+        rows = self.b.parse_chat_text(sample, "MT1A", "初級樂理", "fixture")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["media_type"], "youtube")
+        self.assertEqual(self.b.youtube_id(rows[0]["url"]), "dQw4w9WgXcQ")
+        self.assertEqual(rows[1]["media_type"], "drive")
+        self.assertTrue(rows[2]["url"].startswith("https://youtu.be/"))
+
+    def test_course_hints(self):
+        self.assertEqual(self.b.course_from_name("xMT1A 初級樂理.zip")[0], "MT1A")
+        self.assertEqual(
+            self.b.course_from_name("xCWH2. 實用聖詩學  Applied Hymnology.zip")[0], "CWH2"
+        )
+
+    def test_sidebar_links(self):
+        lex = (HYMN / "sidebar_lexidao.html").read_text(encoding="utf-8")
+        self.assertIn("whatsapp_media/index.html", lex)
+        side = (HYMN / "sidebar.html").read_text(encoding="utf-8")
+        self.assertIn("whatsapp_media/index.html", side)
+
+    def test_embed_has_known_courses(self):
+        text = (HYMN / "whatsapp_media" / "media_catalog_embedded.js").read_text(encoding="utf-8")
+        self.assertIn("B100_WHATSAPP_MEDIA_CATALOG", text)
+        self.assertIn("MT1A", text)
+        self.assertIn("CWH2", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

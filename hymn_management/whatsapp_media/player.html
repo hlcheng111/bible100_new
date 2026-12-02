@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WhatsApp 課件媒體 · 播放器</title>
+  <style>
+    :root {
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e7e5e4;
+      --bg: #0f172a;
+      --panel: #fff;
+      --accent: #0b5fa5;
+      --accent2: #2aa5ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
+      background: #eef2f7;
+      color: var(--ink);
+      font-size: 13px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0b5fa5;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 15px; }
+    header a { color: #fff; text-decoration: none; opacity: .95; font-size: 12px; }
+    header a:hover { text-decoration: underline; }
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(240px, 320px) 1fr;
+      min-height: 0;
+    }
+    .side {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .side-tools {
+      padding: 8px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .side-tools select, .side-tools input {
+      width: 100%; padding: 7px 8px; border: 1px solid var(--line);
+      border-radius: 6px; font: inherit;
+    }
+    .side-list { overflow: auto; flex: 1; }
+    .item {
+      display: block; width: 100%; text-align: left;
+      border: 0; border-bottom: 1px solid var(--line);
+      background: #fff; padding: 9px 10px; cursor: pointer; font: inherit; color: inherit;
+    }
+    .item:hover { background: #f0f8ff; }
+    .item.active { background: #e0f2fe; border-left: 3px solid var(--accent2); }
+    .item .t { font-weight: 700; font-size: 12px; }
+    .item .s { color: var(--muted); font-size: 10px; margin-top: 2px; }
+    .badge {
+      display: inline-block; font-size: 9px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; background: #eef6ff; color: var(--accent);
+      margin-right: 4px;
+    }
+    .badge.youtube { background: #fee2e2; color: #b91c1c; }
+    .main {
+      display: flex; flex-direction: column; min-width: 0; min-height: 0;
+      background: #0b1220;
+    }
+    .stage {
+      flex: 1; min-height: 220px; display: flex; align-items: center; justify-content: center;
+      position: relative; background: #020617;
+    }
+    .stage iframe {
+      width: 100%; height: 100%; border: 0; background: #000;
+    }
+    .placeholder {
+      color: #94a3b8; text-align: center; padding: 24px; max-width: 420px;
+    }
+    .placeholder a { color: #7dd3fc; }
+    .info {
+      background: #fff; border-top: 1px solid var(--line);
+      padding: 12px 14px;
+    }
+    .info h2 { margin: 0 0 4px; font-size: 16px; }
+    .info .meta { color: var(--muted); font-size: 11px; word-break: break-all; }
+    .info .nav {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .info .nav button, .info .nav a {
+      border: 0; border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer;
+      background: var(--accent); color: #fff; text-decoration: none;
+    }
+    .info .nav button.sec, .info .nav a.sec { background: #e7e5e4; color: #44403c; }
+    .empty-side { padding: 16px; color: var(--muted); }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; }
+      .side { border-right: 0; border-bottom: 1px solid var(--line); }
+      .stage { min-height: 200px; }
+    }
+  </style>
+</head>
+<body data-b100-module="hymn_management" data-b100-pattern="player">
+  <header>
+    <h1>課件媒體播放器</h1>
+    <div>
+      <a href="index.html">← 分類目錄</a>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="side">
+      <div class="side-tools">
+        <select id="courseFilter" aria-label="課程"></select>
+        <select id="typeFilter" aria-label="類型">
+          <option value="">全部類型</option>
+          <option value="youtube">只看 YouTube（可嵌入）</option>
+          <option value="other">非 YouTube（清單開啟）</option>
+        </select>
+        <input id="q" type="search" placeholder="篩選清單…" autocomplete="off" />
+      </div>
+      <div class="side-list" id="sideList"></div>
+    </aside>
+    <section class="main">
+      <div class="stage" id="stage">
+        <div class="placeholder" id="placeholder">請從左側選一筆。YouTube 會嵌在這裡；其他連結用「開啟原頁」。</div>
+      </div>
+      <div class="info">
+        <h2 id="title">尚未選擇</h2>
+        <div class="meta" id="meta"></div>
+        <div class="nav">
+          <button type="button" id="btnPrev" class="sec">上一筆</button>
+          <button type="button" id="btnNext">下一筆</button>
+          <a id="btnOpen" class="sec" href="#" target="_blank" rel="noopener" hidden>開啟原頁</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="media_catalog_embedded.js"></script>
+  <script>
+  (function () {
+    var cat = window.B100_WHATSAPP_MEDIA_CATALOG || { courses: [], items: [] };
+    var params = new URLSearchParams(location.search);
+    var courseFilter = document.getElementById("courseFilter");
+    var typeFilter = document.getElementById("typeFilter");
+    var qEl = document.getElementById("q");
+    var sideList = document.getElementById("sideList");
+    var stage = document.getElementById("stage");
+    var placeholder = document.getElementById("placeholder");
+    var titleEl = document.getElementById("title");
+    var metaEl = document.getElementById("meta");
+    var btnOpen = document.getElementById("btnOpen");
+    var currentId = params.get("id") || "";
+    var view = [];
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    }
+
+    var allCourses = [{ course_id: "", course_name: "全部課程" }].concat(cat.courses || []);
+    allCourses.forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c.course_id || "";
+      opt.textContent = c.course_id
+        ? (c.course_id + " · " + (c.course_name || "") + "（" + (c.count || 0) + "）")
+        : "全部課程";
+      courseFilter.appendChild(opt);
+    });
+    if (params.get("course")) courseFilter.value = params.get("course");
+
+    function filtered() {
+      var cid = courseFilter.value;
+      var typ = typeFilter.value;
+      var q = (qEl.value || "").trim().toLowerCase();
+      return (cat.items || []).filter(function (it) {
+        if (cid && it.course_id !== cid) return false;
+        if (typ === "youtube" && it.media_type !== "youtube") return false;
+        if (typ === "other" && it.media_type === "youtube") return false;
+        if (!q) return true;
+        var hay = ((it.title || "") + " " + (it.url || "")).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+
+    function indexOfId(id) {
+      for (var i = 0; i < view.length; i++) {
+        if (view[i].id === id) return i;
+      }
+      return -1;
+    }
+
+    function paintList() {
+      view = filtered();
+      if (!view.length) {
+        sideList.innerHTML = '<p class="empty-side">沒有項目。請先產生 media_catalog，或放寬篩選。</p>';
+        return;
+      }
+      sideList.innerHTML = view.map(function (it) {
+        var active = it.id === currentId ? " active" : "";
+        return '<button type="button" class="item' + active + '" data-id="' + esc(it.id) + '">' +
+          '<div class="t"><span class="badge ' + esc(it.media_type) + '">' + esc(it.media_type) + "</span>" +
+          esc(it.title || it.url) + "</div>" +
+          '<div class="s">' + esc(it.course_id) + (it.date ? " · " + esc(it.date) : "") + "</div></button>";
+      }).join("");
+    }
+
+    function show(item) {
+      if (!item) {
+        titleEl.textContent = "尚未選擇";
+        metaEl.textContent = "";
+        btnOpen.hidden = true;
+        stage.innerHTML = "";
+        stage.appendChild(placeholder);
+        placeholder.hidden = false;
+        return;
+      }
+      currentId = item.id;
+      titleEl.textContent = item.title || item.url;
+      metaEl.textContent = [item.course_id, item.course_name, item.media_type, item.date, item.url]
+        .filter(Boolean).join(" · ");
+      btnOpen.hidden = false;
+      btnOpen.href = item.url;
+
+      stage.innerHTML = "";
+      if (item.media_type === "youtube" && item.youtube_id) {
+        var iframe = document.createElement("iframe");
+        iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(item.youtube_id) + "?rel=0";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.title = item.title || "YouTube";
+        stage.appendChild(iframe);
+      } else {
+        var box = document.createElement("div");
+        box.className = "placeholder";
+        box.innerHTML = "<p>此筆不是可嵌入的 YouTube。</p>" +
+          "<p><a href=\"" + esc(item.url) + "\" target=\"_blank\" rel=\"noopener\">開啟原頁／檔案</a></p>" +
+          "<p style=\"font-size:11px;opacity:.8\">" + esc(item.media_type) + "</p>";
+        stage.appendChild(box);
+      }
+      paintList();
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set("course", courseFilter.value || item.course_id || "");
+        u.searchParams.set("id", item.id);
+        history.replaceState(null, "", u.toString());
+      } catch (e) {}
+    }
+
+    function selectByOffset(delta) {
+      if (!view.length) return;
+      var i = indexOfId(currentId);
+      if (i < 0) i = 0;
+      else i = (i + delta + view.length) % view.length;
+      show(view[i]);
+    }
+
+    sideList.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button.item");
+      if (!btn) return;
+      var id = btn.getAttribute("data-id");
+      for (var i = 0; i < view.length; i++) {
+        if (view[i].id === id) { show(view[i]); return; }
+      }
+    });
+    document.getElementById("btnPrev").addEventListener("click", function () { selectByOffset(-1); });
+    document.getElementById("btnNext").addEventListener("click", function () { selectByOffset(1); });
+    courseFilter.addEventListener("change", function () {
+      paintList();
+      if (view.length) {
+        var i = indexOfId(currentId);
+        show(i >= 0 ? view[i] : view[0]);
+      } else show(null);
+    });
+    typeFilter.addEventListener("change", function () {
+      paintList();
+      if (view.length) {
+        var i = indexOfId(currentId);
+        show(i >= 0 ? view[i] : view[0]);
+      } else show(null);
+    });
+    qEl.addEventListener("input", function () {
+      paintList();
+    });
+
+    paintList();
+    if (currentId) {
+      var hit = null;
+      (cat.items || []).forEach(function (it) { if (it.id === currentId) hit = it; });
+      if (hit) show(hit);
+      else if (view.length) show(view[0]);
+    } else if (view.length) {
+      var idx = parseInt(params.get("i") || "0", 10);
+      if (isNaN(idx) || idx < 0 || idx >= view.length) idx = 0;
+      // Prefer first youtube in course if available
+      var yt = -1;
+      for (var j = 0; j < view.length; j++) {
+        if (view[j].media_type === "youtube") { yt = j; break; }
+      }
+      show(view[yt >= 0 ? yt : idx]);
+    } else {
+      show(null);
+      if (!(cat.items || []).length) {
+        placeholder.innerHTML = "<p>尚無資料。</p><p>請把 WhatsApp ZIP 放到 <code>docs/whatsapp_media/</code> 後執行 extract 腳本。</p><p><a href=\"index.html\">回目錄</a></p>";
+      }
+    }
+  })();
+  </script>
+</body>
+</html>
