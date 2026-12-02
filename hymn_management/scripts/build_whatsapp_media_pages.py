@@ -238,17 +238,39 @@ def read_zip_chats(zip_path: Path) -> List[Tuple[str, str]]:
 def extract_from_exports() -> List[Dict[str, str]]:
     rows: List[Dict[str, str]] = []
     if not EXPORT_DIR.is_dir():
+        print(f"[warn] 找不到匯出資料夾：{EXPORT_DIR}", file=sys.stderr)
         return rows
     files = sorted(EXPORT_DIR.iterdir(), key=lambda p: p.name.lower())
+    candidates: List[Path] = []
     for path in files:
         if path.name.startswith("."):
             continue
         if path.suffix.lower() not in {".zip", ".txt"}:
             continue
-        if path.name.lower() in {"media_catalog.csv", "readme.md", "media_catalog_schema.md"}:
+        if path.name.lower() in {
+            "media_catalog.csv",
+            "readme.md",
+            "media_catalog_schema.md",
+        }:
             continue
+        candidates.append(path)
+
+    if not candidates:
+        listing = ", ".join(p.name for p in files if p.is_file()) or "(空)"
+        print(
+            f"[warn] {EXPORT_DIR.name}/ 內沒有 .zip／.txt 匯出檔。目前檔案：{listing}",
+            file=sys.stderr,
+        )
+        print(
+            "[hint] 檔名含 MT1A／初級樂理 或 CWH2／實用聖詩學 即可自動對應課程。",
+            file=sys.stderr,
+        )
+        return rows
+
+    for path in candidates:
         cid, cname = course_from_name(path.name)
         source = path.stem
+        print(f"[scan] {path.name} → course_id={cid}")
         if path.suffix.lower() == ".zip":
             chats = read_zip_chats(path)
             if not chats:
