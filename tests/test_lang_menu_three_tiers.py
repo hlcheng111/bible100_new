@@ -29,14 +29,20 @@ def test_lang_menu_js_api():
     assert "toHttpHintUrl" in js
     assert "lang-review-desk.html" in js
     assert "mode=draft" in js
+    assert "target_lang=" in js
+    assert "captureSnapshot" in js
+    # 深層／hash／query 透傳相關
+    assert "location.hash" in js or "hash" in js
+    assert "src=" in js
 
 
 def test_translate_accepts_tl_and_draft_banner():
     html = read("help/translate.html")
-    assert 'id="trans-tl"' in html
-    assert "mode=draft" in html or "暫譯" in html
+    assert 'id="tlSel"' in html or 'id="trans-tl"' in html
+    assert "暫譯" in html or "DRAFT" in html
     assert "非正式" in html
-    assert "tl=" in html
+    assert "draftEdit" in html
+    assert "btnSendReview" in html
 
 
 def test_review_desk_exists():
@@ -44,7 +50,7 @@ def test_review_desk_exists():
     assert "教材校對工作台" in html
     assert "languages/id" in html
     assert "html_editor.html" in html
-    assert "glossary-church-v1.json" in html
+    assert "lang_patch" in html or "buildPatchV0" in html or "B100LangDraft" in html
 
 
 def test_glossary_json_valid():
