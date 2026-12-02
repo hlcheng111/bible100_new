@@ -76,6 +76,9 @@
     .badge.youtube { background: #fee2e2; color: #b91c1c; }
     .badge.drive { background: #dcfce7; color: #166534; }
     .badge.pdf { background: #ffedd5; color: #9a3412; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.reject { background: #fee2e2; color: #991b1b; }
     .title { font-weight: 700; font-size: 13px; }
     .sub { color: var(--muted); font-size: 11px; margin-top: 2px; word-break: break-all; }
     .acts a {
@@ -118,6 +121,12 @@
         <option value="pdf">PDF</option>
         <option value="link">其他連結</option>
       </select>
+      <select id="reviewFilter" aria-label="審核狀態">
+        <option value="">全部審核狀態</option>
+        <option value="pending">pending 待審</option>
+        <option value="ok">ok 可播</option>
+        <option value="reject">reject 退回</option>
+      </select>
       <input id="q" type="search" placeholder="搜標題或網址…" autocomplete="off" />
       <span class="meta" id="stats"></span>
     </div>
@@ -144,6 +153,7 @@
     var statsEl = document.getElementById("stats");
     var courseFilter = document.getElementById("courseFilter");
     var typeFilter = document.getElementById("typeFilter");
+    var reviewFilter = document.getElementById("reviewFilter");
     var qEl = document.getElementById("q");
     var listTitle = document.getElementById("listTitle");
 
@@ -151,10 +161,15 @@
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     }
 
+    function isOk(it) {
+      return String(it.review_status || "").toLowerCase() === "ok";
+    }
+
     (cat.courses || []).forEach(function (c) {
       var opt = document.createElement("option");
       opt.value = c.course_id;
-      opt.textContent = c.course_id + " · " + (c.course_name || "") + "（" + (c.count || 0) + "）";
+      opt.textContent = c.course_id + " · " + (c.course_name || "") +
+        "（可播 " + (c.ok_count || 0) + "／共 " + (c.count || 0) + "）";
       courseFilter.appendChild(opt);
     });
 
@@ -163,7 +178,8 @@
       (cat.courses || []).forEach(function (c) {
         html += '<a class="course" href="player.html?course=' + encodeURIComponent(c.course_id) + '">' +
           "<strong>" + esc(c.course_id) + " · " + esc(c.course_name) + "</strong>" +
-          "<span>" + (c.count || 0) + " 筆 · YouTube " + (c.youtube_count || 0) + " · 開播放器</span></a>";
+          "<span>可播 " + (c.ok_count || 0) + "／共 " + (c.count || 0) +
+          " · YT " + (c.youtube_count || 0) + " · 開播放器（僅 ok）</span></a>";
       });
       coursesEl.innerHTML = html || "";
     }
@@ -171,22 +187,25 @@
     function filtered() {
       var cid = courseFilter.value;
       var typ = typeFilter.value;
+      var rev = reviewFilter.value;
       var q = (qEl.value || "").trim().toLowerCase();
       return (cat.items || []).filter(function (it) {
         if (cid && it.course_id !== cid) return false;
         if (typ && it.media_type !== typ) return false;
+        if (rev && String(it.review_status || "") !== rev) return false;
         if (!q) return true;
-        var hay = ((it.title || "") + " " + (it.url || "") + " " + (it.note || "")).toLowerCase();
+        var hay = ((it.title || "") + " " + (it.url || "") + " " + (it.note || "") + " " + (it.license || "")).toLowerCase();
         return hay.indexOf(q) >= 0;
       });
     }
 
     function paintList() {
       var rows = filtered();
-      statsEl.textContent = "顯示 " + rows.length + " / 共 " + (cat.items || []).length;
+      var okAll = (cat.items || []).filter(isOk).length;
+      statsEl.textContent = "顯示 " + rows.length + "／共 " + (cat.items || []).length + " · 可播 " + okAll;
       listTitle.textContent = courseFilter.value
         ? ("清單 · " + courseFilter.value)
-        : "全部連結";
+        : "全部連結（含待審；播放器只播 ok）";
 
       if (!(cat.items || []).length) {
         listEl.hidden = true;
@@ -205,30 +224,40 @@
         return;
       }
 
-      listEl.innerHTML = rows.map(function (it, idx) {
+      listEl.innerHTML = rows.map(function (it) {
         var playHref = "player.html?course=" + encodeURIComponent(it.course_id || "") +
-          "&id=" + encodeURIComponent(it.id || "") +
-          "&i=" + idx;
-        var openBtn = it.media_type === "youtube"
-          ? '<a href="' + playHref + '">播放</a>'
-          : '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">開啟</a>';
-        openBtn += ' <a class="sec" href="' + playHref + '">在播放器看</a>';
+          "&id=" + encodeURIComponent(it.id || "");
+        var rs = String(it.review_status || "pending");
+        var openBtn = "";
+        if (isOk(it)) {
+          openBtn = it.media_type === "youtube"
+            ? '<a href="' + playHref + '">播放</a>'
+            : '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">開啟</a>';
+          openBtn += ' <a class="sec" href="' + playHref + '">在播放器看</a>';
+        } else {
+          openBtn = '<a class="sec" href="' + esc(it.url) + '" target="_blank" rel="noopener">預覽外鏈</a>';
+        }
         return '<div class="row">' +
           '<span class="badge ' + esc(it.media_type) + '">' + esc(it.media_type || "link") + "</span>" +
-          "<div><div class=\"title\">" + esc(it.title || it.url) + "</div>" +
-          '<div class="sub">' + esc(it.course_id) + (it.date ? " · " + esc(it.date) : "") + " · " + esc(it.url) + "</div></div>" +
+          "<div><div class=\"title\">" + esc(it.title || it.url) +
+          ' <span class="badge ' + esc(rs) + '">' + esc(rs) + "</span></div>" +
+          '<div class="sub">' + esc(it.course_id) +
+          " · " + esc(it.license || "待審核") +
+          (it.date ? " · " + esc(it.date) : "") +
+          " · " + esc(it.url) + "</div></div>" +
           '<div class="acts">' + openBtn + "</div></div>";
       }).join("");
     }
 
     document.getElementById("generated").textContent = cat.generated_at
-      ? ("產生於 " + cat.generated_at)
+      ? ("產生於 " + cat.generated_at + " · 播放器僅 ok")
       : "";
 
     paintCourses();
     paintList();
     courseFilter.addEventListener("change", paintList);
     typeFilter.addEventListener("change", paintList);
+    reviewFilter.addEventListener("change", paintList);
     qEl.addEventListener("input", paintList);
 
     var params = new URLSearchParams(location.search);

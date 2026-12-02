@@ -53,6 +53,35 @@ class WhatsappMediaCatalogTests(unittest.TestCase):
         self.assertEqual(self.b.youtube_id(rows[0]["url"]), "dQw4w9WgXcQ")
         self.assertEqual(rows[1]["media_type"], "drive")
         self.assertTrue(rows[2]["url"].startswith("https://youtu.be/"))
+        self.assertEqual(rows[0]["license"], "待審核")
+        self.assertEqual(rows[0]["review_status"], "pending")
+
+    def test_merge_preserves_review(self):
+        existing = [
+            {
+                "course_id": "MT1A",
+                "course_name": "初級樂理",
+                "title": "已審標題",
+                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                "media_type": "youtube",
+                "date": "",
+                "note": "人工備註",
+                "source_group": "old",
+                "license": "CC-BY",
+                "review_status": "ok",
+            }
+        ]
+        incoming = self.b.parse_chat_text(
+            "[1/1/2026, 10:00] T: https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "MT1A",
+            "初級樂理",
+            "new",
+        )
+        merged = self.b.merge_rows(existing, incoming)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["review_status"], "ok")
+        self.assertEqual(merged[0]["license"], "CC-BY")
+        self.assertEqual(merged[0]["title"], "已審標題")
 
     def test_course_hints(self):
         self.assertEqual(self.b.course_from_name("xMT1A 初級樂理.zip")[0], "MT1A")
@@ -71,6 +100,12 @@ class WhatsappMediaCatalogTests(unittest.TestCase):
         self.assertIn("B100_WHATSAPP_MEDIA_CATALOG", text)
         self.assertIn("MT1A", text)
         self.assertIn("CWH2", text)
+        self.assertIn("review_status=ok", text)
+
+    def test_player_filters_ok_only(self):
+        html = (HYMN / "whatsapp_media" / "player.html").read_text(encoding="utf-8")
+        self.assertIn('review_status', html)
+        self.assertIn('=== "ok"', html)
 
 
 if __name__ == "__main__":

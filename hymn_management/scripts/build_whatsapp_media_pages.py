@@ -9,7 +9,12 @@ WhatsApp 匯出 → media_catalog.csv → 嵌入 JS（file:// 可用）→ 目�
   python hymn_management/scripts/build_whatsapp_media_pages.py --csv-only  # 只依現有 CSV 再生成（Sheet 加列後）
 
 CSV 欄位契約（表頭凍結）：
-  course_id,course_name,title,url,media_type,date,note,source_group
+  course_id,course_name,title,url,media_type,date,note,source_group,license,review_status
+
+審核：
+  - 新抽取預設 license=待審核、review_status=pending
+  - 播放器只顯示 review_status=ok
+  - 合併抽取時不覆蓋已有 license／review_status
 """
 from __future__ import annotations
 
@@ -31,6 +36,12 @@ CSV_PATH = EXPORT_DIR / "media_catalog.csv"
 EMBED_JS = OUT_DIR / "media_catalog_embedded.js"
 SCHEMA_MD = EXPORT_DIR / "MEDIA_CATALOG_SCHEMA.md"
 
+DEFAULT_LICENSE = "待審核"
+DEFAULT_REVIEW = "pending"
+REVIEW_VALUES = frozenset({"pending", "ok", "reject"})
+# 人工欄：合併抽取時若舊列已有值，不覆寫
+PROTECTED_FIELDS = frozenset({"license", "review_status", "note", "title"})
+
 FIELDNAMES = [
     "course_id",
     "course_name",
@@ -40,6 +51,8 @@ FIELDNAMES = [
     "date",
     "note",
     "source_group",
+    "license",
+    "review_status",
 ]
 
 # ZIP／檔名關鍵字 → (course_id, course_name)
@@ -137,6 +150,17 @@ def title_from_context(body: str, url: str) -> str:
     return url[:80]
 
 
+def normalize_row(row: Dict[str, str]) -> Dict[str, str]:
+    out = {k: (row.get(k) or "").strip() for k in FIELDNAMES}
+    if not out.get("license"):
+        out["license"] = DEFAULT_LICENSE
+    rs = (out.get("review_status") or "").lower()
+    if rs not in REVIEW_VALUES:
+        rs = DEFAULT_REVIEW
+    out["review_status"] = rs
+    return out
+
+
 def parse_chat_text(text: str, course_id: str, course_name: str, source_group: str) -> List[Dict[str, str]]:
     rows: List[Dict[str, str]] = []
     current_date = ""
@@ -150,16 +174,20 @@ def parse_chat_text(text: str, course_id: str, course_name: str, source_group: s
             if not should_keep_url(url):
                 continue
             rows.append(
-                {
-                    "course_id": course_id,
-                    "course_name": course_name,
-                    "title": title_from_context(body, url),
-                    "url": url,
-                    "media_type": classify_media(url),
-                    "date": date,
-                    "note": "",
-                    "source_group": source_group,
-                }
+                normalize_row(
+                    {
+                        "course_id": course_id,
+                        "course_name": course_name,
+                        "title": title_from_context(body, url),
+                        "url": url,
+                        "media_type": classify_media(url),
+                        "date": date,
+                        "note": "",
+                        "source_group": source_group,
+                        "license": DEFAULT_LICENSE,
+                        "review_status": DEFAULT_REVIEW,
+                    }
+                )
             )
 
     for line in text.splitlines():
@@ -247,6 +275,9 @@ def read_csv(path: Path) -> List[Dict[str, str]]:
             if not r:
                 continue
             row = {k: (r.get(k) or "").strip() for k in FIELDNAMES}
+            # 舊 CSV 無新欄時 DictReader 會缺 key
+            for k in FIELDNAMES:
+                row.setdefault(k, "")
             if not row.get("url"):
                 continue
             if not row.get("media_type"):
@@ -259,7 +290,7 @@ def read_csv(path: Path) -> List[Dict[str, str]]:
                 _, row["course_name"] = course_from_name(row["course_id"])
             if not row.get("title"):
                 row["title"] = title_from_context("", row["url"])
-            rows.append(row)
+            rows.append(normalize_row(row))
         return rows
 
 
@@ -270,19 +301,22 @@ def merge_rows(existing: List[Dict[str, str]], incoming: List[Dict[str, str]]) -
     def key(r: Dict[str, str]) -> Tuple[str, str]:
         return ((r.get("course_id") or "").upper(), (r.get("url") or "").rstrip("/"))
 
-    for r in existing + incoming:
+    # 先既有（保留人工審核），再新抽（只補空欄；受保護欄不覆寫）
+    for r in [normalize_row(x) for x in existing] + [normalize_row(x) for x in incoming]:
         k = key(r)
         if not k[1]:
             continue
         if k not in by_key:
-            by_key[k] = r
+            by_key[k] = dict(r)
             order.append(k)
         else:
-            # prefer non-empty fields from newer
             cur = by_key[k]
             for field in FIELDNAMES:
+                if field in PROTECTED_FIELDS and cur.get(field):
+                    continue
                 if not cur.get(field) and r.get(field):
                     cur[field] = r[field]
+            by_key[k] = normalize_row(cur)
     return [by_key[k] for k in order]
 
 
@@ -318,11 +352,14 @@ def write_embed_js(path: Path, rows: List[Dict[str, str]]) -> None:
                 "course_id": cid,
                 "course_name": r.get("course_name") or cid,
                 "count": 0,
+                "ok_count": 0,
                 "youtube_count": 0,
             }
         courses[cid]["count"] = int(courses[cid]["count"]) + 1
-        if r.get("media_type") == "youtube":
-            courses[cid]["youtube_count"] = int(courses[cid]["youtube_count"]) + 1
+        if r.get("review_status") == "ok":
+            courses[cid]["ok_count"] = int(courses[cid]["ok_count"]) + 1
+            if r.get("media_type") == "youtube":
+                courses[cid]["youtube_count"] = int(courses[cid]["youtube_count"]) + 1
 
     # Ensure known courses appear even if empty
     for _, cid, cname in COURSE_HINTS:
@@ -331,15 +368,19 @@ def write_embed_js(path: Path, rows: List[Dict[str, str]]) -> None:
                 "course_id": cid,
                 "course_name": cname,
                 "count": 0,
+                "ok_count": 0,
                 "youtube_count": 0,
             }
 
+    ok_items = [x for x in items if x.get("review_status") == "ok"]
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "fieldnames": FIELDNAMES,
+        "player_filter": "review_status=ok",
         "courses": list(courses.values()),
         "items": items,
+        "playable_count": len(ok_items),
     }
     body = (
         "/* auto-generated by build_whatsapp_media_pages.py — do not edit by hand */\n"
@@ -373,19 +414,28 @@ def write_schema_md(path: Path) -> None:
 | date | WhatsApp 訊息日期（可空） |
 | note | 備註（可空） |
 | source_group | 來源群／檔名 |
+| license | 授權：`待審核`／`自有原創`／`CC-BY`／`禁止使用` 等 |
+| review_status | `pending`／`ok`／`reject`（**播放器只顯示 ok**） |
+
+## 審核規則
+
+1. 新抽取預設：`license=待審核`、`review_status=pending`
+2. 人工在 CSV／Sheets 改為 `ok` 並填妥 license 後，跑 `--csv-only`
+3. 再抽取 ZIP 時：**不會覆蓋**已有的 license／review_status／note／title
+4. `reject` 或 `pending` 不會出現在播放器清單
 
 ## 更新流程
 
 1. **舊匯出**：把 WhatsApp ZIP／TXT 放進本資料夾 →  
    `python hymn_management/scripts/build_whatsapp_media_pages.py --extract`
-2. **Sheet 加列**：編輯 CSV（或從 Sheets 下載覆蓋）→  
+2. **審核**：改 `review_status`／`license` →  
    `python hymn_management/scripts/build_whatsapp_media_pages.py --csv-only`
 3. 瀏覽器打開 `hymn_management/whatsapp_media/index.html`（或總站詩歌管理右欄）強刷。
 
 ## 播放策略
 
-- YouTube：播放器頁嵌入
-- 其他類型：目錄／播放器左側清單，點擊新分頁開啟
+- 僅 `review_status=ok` 進入播放器
+- YouTube：嵌入；其他類型：清單／新分頁開啟
 """,
         encoding="utf-8",
     )
@@ -448,13 +498,20 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     write_csv(CSV_PATH, rows)
     write_embed_js(EMBED_JS, rows)
     yt = sum(1 for r in rows if r.get("media_type") == "youtube")
-    print(f"[ok] rows={len(rows)} youtube={yt}")
+    ok_n = sum(1 for r in rows if r.get("review_status") == "ok")
+    pending_n = sum(1 for r in rows if r.get("review_status") == "pending")
+    print(f"[ok] rows={len(rows)} youtube={yt} review_ok={ok_n} pending={pending_n}")
     print(f"[ok] csv={CSV_PATH.relative_to(ROOT.parent)}")
     print(f"[ok] embed={EMBED_JS.relative_to(ROOT.parent)}")
     if len(rows) == 0:
         print(
             "[hint] 尚無連結：請把 WhatsApp ZIP/TXT 放到 "
             f"{EXPORT_DIR.relative_to(ROOT.parent)} 後加 --extract",
+            file=sys.stderr,
+        )
+    elif ok_n == 0:
+        print(
+            "[hint] 尚無 review_status=ok：請在 CSV 審核後改為 ok，再跑 --csv-only",
             file=sys.stderr,
         )
     return 0
