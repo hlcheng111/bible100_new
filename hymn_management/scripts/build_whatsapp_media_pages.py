@@ -209,52 +209,139 @@ def parse_chat_text(text: str, course_id: str, course_name: str, source_group: s
     return rows
 
 
-def read_zip_chats(zip_path: Path) -> List[Tuple[str, str]]:
-    """Return list of (member_name, text)."""
-    out: List[Tuple[str, str]] = []
-    with zipfile.ZipFile(zip_path, "r") as zf:
-        for info in zf.infolist():
-            name = info.filename
-            if info.is_dir():
-                continue
-            low = name.lower()
-            if not (low.endswith(".txt") or low.endswith(".csv") or "chat" in low):
-                # still try .txt only primarily
-                if not low.endswith(".txt"):
-                    continue
-            raw = zf.read(info)
-            for enc in ("utf-8-sig", "utf-8", "utf-16", "cp1252", "gb18030", "big5"):
-                try:
-                    text = raw.decode(enc)
-                    break
-                except Exception:
-                    text = None
-            if text is None:
-                text = raw.decode("utf-8", errors="replace")
-            out.append((name, text))
+def zip_member_type(name: str) -> str:
+    low = name.lower()
+    if low.endswith((".txt", ".csv")) or "chat" in Path(low).name:
+        return "chat_text"
+    if low.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp")):
+        return "image"
+    if low.endswith((".mp4", ".mov", ".webm", ".m4v", ".3gp")):
+        return "video"
+    if low.endswith((".mp3", ".m4a", ".wav", ".ogg", ".opus", ".aac")):
+        return "audio"
+    if low.endswith(".pdf"):
+        return "pdf"
+    return "other"
+
+
+def write_zip_manifest(zip_path: Path, zf: zipfile.ZipFile, link_count: int) -> Path:
+    """
+    寫出文字版 zip-manifest.json，供 Cursor／審核台讀取（不需再碰 ZIP 二進制）。
+    注意：這不是「讓 Cursor 解壓」；解壓／讀包由本腳本用 zipfile 完成。
+    """
+    files = []
+    for info in zf.infolist():
+        if info.is_dir():
+            continue
+        files.append(
+            {
+                "rel_path": info.filename,
+                "type": zip_member_type(info.filename),
+                "size_bytes": int(info.file_size or 0),
+            }
+        )
+    cid, cname = course_from_name(zip_path.name)
+    manifest = {
+        "schema_version": 1,
+        "zip_source": zip_path.name,
+        "course_id": cid,
+        "course_name": cname,
+        "extract_ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "link_rows_extracted": link_count,
+        "file_count": len(files),
+        "files": files,
+        "notes": [
+            "本檔為文字清單；媒體本體仍在 ZIP 內，未強制解壓到磁碟。",
+            "聊天連結已寫入 media_catalog.csv（預設 pending）。",
+        ],
+    }
+    out = EXPORT_DIR / f"{zip_path.stem}.zip-manifest.json"
+    out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[manifest] {out.name} files={len(files)} links={link_count}")
     return out
 
 
-def extract_from_exports() -> List[Dict[str, str]]:
+def read_zip_chats(zip_path: Path) -> Tuple[List[Tuple[str, str]], Optional[zipfile.ZipFile]]:
+    """Return ((member_name, text)..., open ZipFile for manifest). Caller must close zf."""
+    out: List[Tuple[str, str]] = []
+    zf = zipfile.ZipFile(zip_path, "r")
+    for info in zf.infolist():
+        name = info.filename
+        if info.is_dir():
+            continue
+        low = name.lower()
+        if not (low.endswith(".txt") or low.endswith(".csv") or "chat" in low):
+            if not low.endswith(".txt"):
+                continue
+        raw = zf.read(info)
+        text = None
+        for enc in ("utf-8-sig", "utf-8", "utf-16", "cp1252", "gb18030", "big5"):
+            try:
+                text = raw.decode(enc)
+                break
+            except Exception:
+                text = None
+        if text is None:
+            text = raw.decode("utf-8", errors="replace")
+        out.append((name, text))
+    return out, zf
+
+
+def process_one_path(path: Path) -> List[Dict[str, str]]:
+    """Process one .zip or .txt export; write manifest for zip."""
     rows: List[Dict[str, str]] = []
+    cid, cname = course_from_name(path.name)
+    source = path.stem
+    print(f"[scan] {path.name} → course_id={cid}")
+    if path.suffix.lower() == ".zip":
+        chats, zf = read_zip_chats(path)
+        try:
+            if not chats:
+                print(f"[warn] ZIP 內無 .txt 聊天檔：{path.name}", file=sys.stderr)
+            for member, text in chats:
+                part_rows = parse_chat_text(text, cid, cname, f"{source}/{Path(member).name}")
+                rows.extend(part_rows)
+                print(f"[extract] {path.name} :: {member} → {len(part_rows)} links")
+            write_zip_manifest(path, zf, len(rows))
+        finally:
+            zf.close()
+    else:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        part_rows = parse_chat_text(text, cid, cname, source)
+        rows.extend(part_rows)
+        print(f"[extract] {path.name} → {len(part_rows)} links")
+    return rows
+
+
+def iter_export_candidates(target_zip: Optional[Path] = None) -> List[Path]:
+    if target_zip is not None:
+        p = target_zip if target_zip.is_absolute() else (Path.cwd() / target_zip)
+        p = p.resolve()
+        if not p.is_file():
+            print(f"[warn] 指定 ZIP 不存在：{p}", file=sys.stderr)
+            return []
+        return [p]
+
     if not EXPORT_DIR.is_dir():
         print(f"[warn] 找不到匯出資料夾：{EXPORT_DIR}", file=sys.stderr)
-        return rows
-    files = sorted(EXPORT_DIR.iterdir(), key=lambda p: p.name.lower())
+        return []
+    files = sorted(EXPORT_DIR.iterdir(), key=lambda x: x.name.lower())
     candidates: List[Path] = []
+    skip_names = {
+        "media_catalog.csv",
+        "readme.md",
+        "media_catalog_schema.md",
+    }
     for path in files:
         if path.name.startswith("."):
             continue
+        if path.name.lower() in skip_names:
+            continue
+        if path.name.lower().endswith(".zip-manifest.json"):
+            continue
         if path.suffix.lower() not in {".zip", ".txt"}:
             continue
-        if path.name.lower() in {
-            "media_catalog.csv",
-            "readme.md",
-            "media_catalog_schema.md",
-        }:
-            continue
         candidates.append(path)
-
     if not candidates:
         listing = ", ".join(p.name for p in files if p.is_file()) or "(空)"
         print(
@@ -265,25 +352,13 @@ def extract_from_exports() -> List[Dict[str, str]]:
             "[hint] 檔名含 MT1A／初級樂理 或 CWH2／實用聖詩學 即可自動對應課程。",
             file=sys.stderr,
         )
-        return rows
+    return candidates
 
-    for path in candidates:
-        cid, cname = course_from_name(path.name)
-        source = path.stem
-        print(f"[scan] {path.name} → course_id={cid}")
-        if path.suffix.lower() == ".zip":
-            chats = read_zip_chats(path)
-            if not chats:
-                print(f"[warn] ZIP 內無 .txt 聊天檔：{path.name}", file=sys.stderr)
-            for member, text in chats:
-                part_rows = parse_chat_text(text, cid, cname, f"{source}/{Path(member).name}")
-                rows.extend(part_rows)
-                print(f"[extract] {path.name} :: {member} → {len(part_rows)} links")
-        else:
-            text = path.read_text(encoding="utf-8", errors="replace")
-            part_rows = parse_chat_text(text, cid, cname, source)
-            rows.extend(part_rows)
-            print(f"[extract] {path.name} → {len(part_rows)} links")
+
+def extract_from_exports(target_zip: Optional[Path] = None) -> List[Dict[str, str]]:
+    rows: List[Dict[str, str]] = []
+    for path in iter_export_candidates(target_zip):
+        rows.extend(process_one_path(path))
     return rows
 
 
@@ -423,6 +498,7 @@ def write_schema_md(path: Path) -> None:
 - 正式表：`hymn_management/docs/whatsapp_media/media_catalog.csv`
 - Google Sheets：匯出／貼上同一欄位後覆蓋此 CSV，再跑腳本
 - `file://` 頁面讀：`hymn_management/whatsapp_media/media_catalog_embedded.js`（由腳本生成）
+- ZIP 成員清單：`*.zip-manifest.json`（文字，給 Cursor 稽核用）
 
 ## 欄位（第一列表頭凍結）
 
@@ -439,25 +515,44 @@ def write_schema_md(path: Path) -> None:
 | license | 授權：`待審核`／`自有原創`／`CC-BY`／`禁止使用` 等 |
 | review_status | `pending`／`ok`／`reject`（**播放器只顯示 ok**） |
 
+## 與 inventory 審核模型對照
+
+| media_catalog | inventory |
+|---------------|-----------|
+| license=待審核 | license_note=PENDING_AUTH_REVIEW |
+| pending / ok / reject | REVIEW_MANUAL / APPROVE / REJECT |
+| 目錄頁全量 | 審核台 |
+| 播放器僅 ok | 發布白名單 |
+
 ## 審核規則
 
 1. 新抽取預設：`license=待審核`、`review_status=pending`
-2. 人工在 CSV／Sheets 改為 `ok` 並填妥 license 後，跑 `--csv-only`
-3. 再抽取 ZIP 時：**不會覆蓋**已有的 license／review_status／note／title
-4. `reject` 或 `pending` 不會出現在播放器清單
+2. 人工改為 `ok` 並填妥 license 後，跑 `--csv-only`
+3. 再抽取 ZIP：**不覆蓋**已有 license／review_status／note／title
+4. `reject`／`pending` 不進播放器
+
+## 誰解 ZIP？（重要）
+
+| 角色 | 能否讀 ZIP |
+|------|------------|
+| Cursor 對話直接貼 ZIP／@workspace 掃二進制 | ❌ |
+| 本腳本 `zipfile`（Agent 或監聽器呼叫） | ✅ 不需手動解壓到資料夾 |
+| `*.zip-manifest.json` | 文字清單；**不能代替解壓**，是解壓／讀包之後的產物 |
+
+小白零點 bat 的本機過渡：開 `start_watch.bat` 常駐 → 只丟 ZIP 進資料夾即自動 extract+regen。  
+長期：網頁上傳 + Worker（未做）。
 
 ## 更新流程
 
-1. **舊匯出**：把 WhatsApp ZIP／TXT 放進本資料夾 →  
+1. ZIP 放入本資料夾（或 `--zip 路徑`）→  
    `python hymn_management/scripts/build_whatsapp_media_pages.py --extract`
-2. **審核**：改 `review_status`／`license` →  
-   `python hymn_management/scripts/build_whatsapp_media_pages.py --csv-only`
-3. 瀏覽器打開 `hymn_management/whatsapp_media/index.html`（或總站詩歌管理右欄）強刷。
+2. 產出：`media_catalog.csv` + `<zip名>.zip-manifest.json` + embed JS
+3. 審核 CSV → `--csv-only` → 強刷目錄／播放器
 
 ## 播放策略
 
 - 僅 `review_status=ok` 進入播放器
-- YouTube：嵌入；其他類型：清單／新分頁開啟
+- YouTube：嵌入；其他：清單／新分頁
 """,
         encoding="utf-8",
     )
@@ -467,18 +562,22 @@ def write_readme(path: Path) -> None:
     path.write_text(
         """# WhatsApp 匯出放置處
 
-把匯出的 ZIP 或 `_chat.txt` 放在這裡，例如：
+## 小白零點 extract bat（推薦）
 
-- `xMT1A 初級樂理.zip`
-- `xCWH2. 實用聖詩學  Applied Hymnology.zip`
+1. 雙擊一次 `start_watch.bat`（可放進開機啟動）
+2. 之後只把 ZIP **丟進本資料夾**
+3. 自動：抽連結 → `media_catalog.csv` + `*.zip-manifest.json` → 重生頁面
 
-然後執行：
+或對 Cursor Agent 說：「ZIP 已放好，請跑 extract」（Agent 用 Python `zipfile`，**不必**你先手動解壓）。
+
+## 手動／相容舊流程
 
 ```powershell
 python hymn_management/scripts/build_whatsapp_media_pages.py --extract
+python hymn_management/scripts/build_whatsapp_media_pages.py --extract --zip "xMT1A 初級樂理的 WhatsApp 對話.zip"
 ```
 
-大 ZIP **不要** commit 進 Git；只提交產生的 `media_catalog.csv` 與頁面。
+大 ZIP **不要** commit；只提交 CSV、manifest、頁面。
 """,
         encoding="utf-8",
     )
@@ -494,27 +593,33 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--extract", action="store_true", help="從 ZIP/TXT 抽連結並合併進 CSV，再生成 embed")
     g.add_argument("--csv-only", action="store_true", help="只讀現有 CSV 再生成 embed（Sheet 加列後）")
+    ap.add_argument(
+        "--zip",
+        dest="zip_path",
+        default=None,
+        help="只處理指定 ZIP（可與 --extract 併用；監聽器一次一檔）",
+    )
     args = ap.parse_args(list(argv) if argv is not None else None)
 
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     ensure_static_pages()
     write_schema_md(SCHEMA_MD)
-    readme = EXPORT_DIR / "README.md"
-    if not readme.exists():
-        write_readme(readme)
+    write_readme(EXPORT_DIR / "README.md")
+
+    target = Path(args.zip_path) if args.zip_path else None
+    if target is not None and not args.csv_only:
+        args.extract = True
 
     existing = read_csv(CSV_PATH)
     if args.extract or (not args.csv_only and not existing):
-        # default: if CSV empty, try extract; --extract always extracts
-        incoming = extract_from_exports()
+        incoming = extract_from_exports(target)
         rows = merge_rows(existing, incoming)
         if not args.extract and not incoming and not existing:
             rows = []
     elif args.csv_only:
         rows = existing
     else:
-        # default with existing CSV: regenerate from CSV; still merge new exports if present
-        incoming = extract_from_exports()
+        incoming = extract_from_exports(target)
         rows = merge_rows(existing, incoming) if incoming else existing
 
     write_csv(CSV_PATH, rows)
@@ -528,7 +633,8 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     if len(rows) == 0:
         print(
             "[hint] 尚無連結：請把 WhatsApp ZIP/TXT 放到 "
-            f"{EXPORT_DIR.relative_to(ROOT.parent)} 後加 --extract",
+            f"{EXPORT_DIR.relative_to(ROOT.parent)} 後加 --extract"
+            "；或開 start_watch.bat 後只丟 ZIP",
             file=sys.stderr,
         )
     elif ok_n == 0:

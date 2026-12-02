@@ -107,6 +107,35 @@ class WhatsappMediaCatalogTests(unittest.TestCase):
         self.assertIn('review_status', html)
         self.assertIn('=== "ok"', html)
 
+    def test_zip_manifest_and_extract(self):
+        import tempfile
+        import zipfile
+        from pathlib import Path as P
+
+        with tempfile.TemporaryDirectory() as td:
+            zpath = P(td) / "xMT1A 初級樂理 test.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                zf.writestr(
+                    "_chat.txt",
+                    "[01/11/2026, 14:23] A: https://youtu.be/aaaaaaaaaaa demo\n",
+                )
+                zf.writestr("photo.jpg", b"x")
+            # process into EXPORT_DIR via --zip absolute path through process_one_path
+            rows = self.b.process_one_path(zpath)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["review_status"], "pending")
+            self.assertEqual(rows[0]["course_id"], "MT1A")
+            man = self.b.EXPORT_DIR / f"{zpath.stem}.zip-manifest.json"
+            self.assertTrue(man.is_file(), man)
+            text = man.read_text(encoding="utf-8")
+            self.assertIn("chat_text", text)
+            self.assertIn("image", text)
+            man.unlink(missing_ok=True)
+
+    def test_watch_script_exists(self):
+        self.assertTrue((HYMN / "scripts" / "watch_whatsapp_zip.py").is_file())
+        self.assertTrue((HYMN / "docs" / "whatsapp_media" / "start_watch.bat").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
