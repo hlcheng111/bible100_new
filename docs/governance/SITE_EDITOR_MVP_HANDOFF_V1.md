@@ -84,7 +84,9 @@ python3 tests/test_site_editor_mvp.py
 雙擊：`SiteEditor一键开启.vbs`  
 → 自動開 `http://127.0.0.1:8090/tools/site_editor/index.html`
 
-合併後本機若尚未有檔：`git pull origin main`（或已合 PR #5）。
+或：本機／`file://` 打開總站 `index.html` 後，頂欄品牌旁低調 **✎**（雲端外人看不到；亦可 `?se=1`）。
+
+合併後本機若尚未有檔：`git pull origin main`。
 
 ---
 

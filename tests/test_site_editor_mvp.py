@@ -72,6 +72,22 @@ def test_exclude_list() -> None:
     ok("cloud pack excludes site editor")
 
 
+def test_hub_whisper_icon() -> None:
+    hub = (ROOT / "index.html").read_text(encoding="utf-8")
+    if 'id="btnSiteEditorWhisper"' not in hub:
+        fail("index.html missing discreet Site Editor whisper button")
+    if "b100-se-whisper" not in hub:
+        fail("index.html missing b100-se-whisper gate")
+    if "127.0.0.1:8090/tools/site_editor/index.html" not in hub:
+        fail("index.html whisper click must open 8090 site_editor")
+    # 外人不知：無公開「Site Editor」文案掛在頂欄按鈕上
+    if 'id="btnSiteEditorWhisper"' in hub:
+        # title / aria 應低調
+        if 'aria-label="Site Editor"' in hub or 'title="Site Editor"' in hub:
+            fail("whisper button must stay discreet (no Site Editor label)")
+    ok("hub whisper icon present + discreet")
+
+
 def test_node_units() -> None:
     script = SE / "tests" / "run_node_unit.js"
     r = subprocess.run(
@@ -129,6 +145,7 @@ def main() -> None:
     test_files_exist()
     test_local_only_labels()
     test_exclude_list()
+    test_hub_whisper_icon()
     test_node_units()
     test_http_smoke()
     print("RESULT: OK — site_editor MVP smoke")

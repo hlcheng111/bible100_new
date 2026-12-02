@@ -180,6 +180,24 @@
     .top-tools-btn:hover { background: rgba(255,255,255,0.52); }
     .top-tools-btn .t-zh { font-size: 10px; font-weight: bold; }
     .top-tools-btn .t-en { font-size: 7px; opacity: 0.92; font-weight: normal; }
+    /* 本機維護：低調筆尖；雲端／外人預設看不見（僅 file:// 或 localhost，或 ?se=1） */
+    .se-whisper {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+      padding: 2px 5px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.42);
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0.55;
+    }
+    body.b100-se-whisper .se-whisper { display: inline-flex; }
+    .se-whisper:hover { color: #fff; opacity: 1; background: rgba(255,255,255,0.12); }
     .sync-observer-btn {
       margin-left: auto;
       border: 1px solid rgba(255,255,255,0.45);
@@ -711,6 +729,7 @@
   <div class="top-wrap" id="topWrap">
     <div class="row1">
       <div class="brand" data-i18n="hub.brand" id="brandHomeBtn" role="button" tabindex="0" title="回全站首頁">聖經百步四寶</div>
+      <button type="button" class="se-whisper" id="btnSiteEditorWhisper" title="·" aria-label="·">✎</button>
       <button type="button" class="sidebar-toggle-btn" id="btnSidebarToggle" aria-label="開啟左側欄選單" aria-expanded="false" aria-controls="sidebarFrame" title="左側欄：譯本目錄">☰ 側欄</button>
       <div id="modeButtonsHost" class="mode-buttons-host" role="group" aria-label="模式導航"></div>
       <button type="button" class="top-tools-btn" id="btnCrmAutomationTop" title="教會行政 · 口述預填：文字解析後只預填表單，不自動儲存">
@@ -2258,6 +2277,33 @@
         document.body.classList.add('b100-show-sync');
       }
     } catch (eSyncShow) {}
+
+    (function initSiteEditorWhisper() {
+      var btn = document.getElementById('btnSiteEditorWhisper');
+      if (!btn) return;
+      var show = false;
+      try {
+        var p = location.protocol || '';
+        var h = location.hostname || '';
+        var q = new URLSearchParams(window.location.search || '');
+        show =
+          p === 'file:' ||
+          h === '127.0.0.1' ||
+          h === 'localhost' ||
+          q.get('se') === '1' ||
+          localStorage.getItem('b100_show_se') === '1';
+      } catch (eShow) {
+        show = false;
+      }
+      if (show) document.body.classList.add('b100-se-whisper');
+      btn.addEventListener('click', function () {
+        var url = 'http://127.0.0.1:8090/tools/site_editor/index.html';
+        var w = window.open(url, '_blank');
+        if (!w) {
+          window.location.href = url;
+        }
+      });
+    })();
 
     (function initMobileSidebar() {
       var btn = document.getElementById('btnSidebarToggle');
