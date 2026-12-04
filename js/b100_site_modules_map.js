@@ -103,8 +103,8 @@
         title: "工具总览 Tools",
         tries: [
           { label: "工具路线首页", path: "tools/_landing/home.html", sidebar: "tools/tools-overview-sidebar.html" },
-          { label: "📝 HTML 编辑器", path: "tools/html_editor.html", sidebar: "tools/tools-overview-sidebar.html" },
-          { label: "编修指南", path: "help/edit-website-guide.html", sidebar: "tools/tools-overview-sidebar.html" },
+          { label: "🛠️ Site Editor", path: "tools/open_site_editor.html", sidebar: "tools/tools-overview-sidebar.html" },
+          { label: "Site Editor 说明", path: "tools/site_editor/guide.html", sidebar: "tools/tools-overview-sidebar.html" },
           { label: "详细功能总表", path: "help/tools-overview.html", sidebar: "tools/tools-overview-sidebar.html" }
         ]
       }
