@@ -96,6 +96,17 @@
           { label: "诗歌编辑", path: "hymn_management/hymn_editor.html", sidebar: "hymn_management/sidebar_playlist.html" },
           { label: "PPT 生成", path: "hymn_management/ppt_generator.html", sidebar: "hymn_management/sidebar_playlist.html" }
         ]
+      },
+      {
+        id: "tools",
+        icon: "🧰",
+        title: "工具总览 Tools",
+        tries: [
+          { label: "工具路线首页", path: "tools/_landing/home.html", sidebar: "tools/tools-overview-sidebar.html" },
+          { label: "📝 HTML 编辑器", path: "tools/html_editor.html", sidebar: "tools/tools-overview-sidebar.html" },
+          { label: "编修指南", path: "help/edit-website-guide.html", sidebar: "tools/tools-overview-sidebar.html" },
+          { label: "详细功能总表", path: "help/tools-overview.html", sidebar: "tools/tools-overview-sidebar.html" }
+        ]
       }
     ]
   };

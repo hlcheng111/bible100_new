@@ -40,7 +40,7 @@
     tools: {
       label: '📋 工具總覽',
       sidebarUrl: 'tools/tools-overview-sidebar.html',
-      contentUrl: 'tools/tools-dashboard.html'
+      contentUrl: 'tools/_landing/home.html'
     },
     guide: {
       label: '🧭 導覽憲法',
