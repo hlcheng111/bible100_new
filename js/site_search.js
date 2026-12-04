@@ -28,7 +28,7 @@
     { title: '全站搜尋 Hub', path: 'nav_hub/site_search_hub.html', keywords: '搜尋,search,hub', layer: 'infra', kind: 'nav', lang: 'zh' },
     { title: '目錄 Sitemap', path: 'nav_hub/site_modules_sitemap.html', keywords: '目錄,sitemap', layer: 'infra', kind: 'nav', lang: 'zh' },
     { title: '工具總覽', path: 'tools/_landing/home.html', keywords: '工具,總覽,tools', layer: 'infra', kind: 'nav', lang: 'zh' },
-    { title: 'Site Editor（本機）', path: 'tools/open_site_editor.html', keywords: 'Site Editor,開資料夾,維護,8090', layer: 'infra', kind: 'nav', lang: 'zh' },
+    { title: 'Site Editor（本機）', path: 'tools/site_editor/index.html', keywords: 'Site Editor,開資料夾,維護', layer: 'infra', kind: 'nav', lang: 'zh' },
     { title: 'HTML 草稿編輯器', path: 'tools/html_editor.html', keywords: 'HTML,草稿,TinyMCE', layer: 'infra', kind: 'nav', lang: 'zh' },
     { title: '如何編修本站網頁', path: 'help/edit-website-guide.html', keywords: '編修,指南,Site Editor', layer: 'infra', kind: 'nav', lang: 'zh' }
   ];

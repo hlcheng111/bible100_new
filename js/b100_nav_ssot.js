@@ -388,11 +388,10 @@
       home: { label: "🏠 路線首頁", tone: "tools", highlight: true, nav: { mode: "tools", contentUrl: "tools/_landing/home.html" } },
       modules: [
         {
-          stationLabel: "1", title: "Site Editor", desc: "開資料夾改真檔", label: "1 🛠️ Site Editor", tone: "tools", highlight: true,
+          stationLabel: "1", title: "Site Editor", desc: "一點就開", label: "1 🛠️ Site Editor", tone: "tools", highlight: true,
           nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "tools/open_site_editor.html" },
           children: [
             { label: "🛠️ Site Editor", tone: "tools", level: 2, nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "tools/open_site_editor.html" } },
-            { label: "📖 Site Editor 說明", tone: "tools", level: 2, nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "tools/site_editor/guide.html" } },
             { label: "📝 草稿 html_editor", tone: "tools", level: 3, nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "tools/html_editor.html" } }
           ]
         },

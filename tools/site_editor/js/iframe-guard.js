@@ -21,10 +21,7 @@
   }
 
   function messageZh() {
-    return (
-      'Site Editor 需要完整視窗權限（選資料夾／存檔）。' +
-      '請改在新分頁開啟，勿留在 index.html 右欄 iframe。'
-    );
+    return '正在幫你開到新分頁（編輯器不能塞在右欄小窗裡）。';
   }
 
   /**
