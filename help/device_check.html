@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>裝置自測 · 手機／平板／PC／Mac 能不能用</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { width: 100%; max-width: 100%; overflow-x: hidden; }
+    body { font-family: "Microsoft JhengHei", "PingFang TC", "Segoe UI", sans-serif; margin: 0; padding: 16px; max-width: 960px; line-height: 1.6; color: #1f2937; background: #f8fafc; -webkit-text-size-adjust: 100%; }
+    h1 { font-size: 1.35rem; color: #0b5fa5; margin: 0 0 4px; }
+    .lead { margin: 0 0 14px; color: #475569; font-size: 14px; }
+    .card { background: #fff; border: 1px solid #dbe4ee; border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
+    .card h2 { font-size: 1.05rem; margin: 0 0 10px; color: #0b5fa5; }
+    .kind { font-size: 1.6rem; font-weight: 700; color: #0f766e; margin: 2px 0 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .kv { background: #f1f5f9; border-radius: 8px; padding: 8px 10px; font-size: 13px; min-width: 0; }
+    .kv b { display: block; font-size: 12px; color: #64748b; font-weight: 600; }
+    .kv span { word-break: break-all; }
+    button { font: inherit; font-size: 15px; padding: 10px 18px; border-radius: 10px; border: 0; background: #0b5fa5; color: #fff; cursor: pointer; }
+    button:disabled { background: #94a3b8; cursor: wait; }
+    button.ghost { background: #fff; color: #0b5fa5; border: 1px solid #90caf9; padding: 6px 12px; font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; vertical-align: top; }
+    th { color: #475569; font-weight: 600; }
+    .ok { color: #15803d; font-weight: 700; }
+    .bad { color: #b91c1c; font-weight: 700; }
+    .warn { color: #b45309; font-weight: 700; }
+    .summary { margin-top: 10px; font-size: 15px; font-weight: 700; }
+    #probeWrap { position: relative; width: 100%; height: 0; overflow: hidden; }
+    #probe { position: absolute; left: 0; top: 0; width: 100%; height: 700px; border: 0; visibility: hidden; }
+    .preview-wrap { margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #e2e8f0; overflow: hidden; }
+    .preview-stage { transform-origin: 0 0; }
+    .preview-stage iframe { border: 0; background: #fff; display: block; }
+    .note { font-size: 12px; color: #64748b; margin: 8px 0 0; }
+    ul.check { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 14px; }
+    ul.check li { padding: 4px 0; }
+    a { color: #0b5fa5; }
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1>📱💻 裝置自測</h1>
+  <p class="lead">用手機、平板、PC、Mac 各打開這一頁，按一次「一鍵檢查」，就知道網站在這台裝置上排版正不正常。</p>
+
+  <section class="card" aria-labelledby="hDev">
+    <h2 id="hDev">① 這台裝置</h2>
+    <div class="kind" id="devKind">偵測中…</div>
+    <div class="grid" id="devInfo"></div>
+    <p class="note">轉動手機或拉動視窗時，數字會即時更新。</p>
+  </section>
+
+  <section class="card" aria-labelledby="hRun">
+    <h2 id="hRun">② 一鍵檢查重點頁</h2>
+    <div class="row">
+      <button type="button" id="btnRun">▶ 一鍵檢查</button>
+      <span id="runState" class="note"></span>
+    </div>
+    <table aria-live="polite">
+      <thead><tr><th>頁面</th><th>結果</th><th>量測</th></tr></thead>
+      <tbody id="results"><tr><td colspan="3" class="note">尚未檢查</td></tr></tbody>
+    </table>
+    <div class="summary" id="summary"></div>
+    <p class="note">檢查方式：在本裝置的寬度下逐頁載入，看「主殼右欄是否滿寬」「頁面有沒有左右多出一截要橫向捲動」。
+      若用本機雙擊（file://）打開，部分瀏覽器會禁止量測，結果顯示「⚠ 請目視」；雲端網址最準。</p>
+    <div id="probeWrap"><iframe id="probe" title="自測載入框" src="about:blank"></iframe></div>
+  </section>
+
+  <section class="card" aria-labelledby="hPrev">
+    <h2 id="hPrev">③ 在電腦上預覽其他尺寸（選用）</h2>
+    <div class="row">
+      <button type="button" class="ghost" data-pw="390" data-ph="844">手機 390</button>
+      <button type="button" class="ghost" data-pw="768" data-ph="1024">平板 768</button>
+      <button type="button" class="ghost" data-pw="1280" data-ph="800">筆電 1280</button>
+      <button type="button" class="ghost" data-pw="0">關閉預覽</button>
+    </div>
+    <div class="preview-wrap" id="previewWrap" hidden>
+      <div class="preview-stage" id="previewStage"><iframe id="previewFrame" title="尺寸預覽" src="about:blank"></iframe></div>
+    </div>
+    <p class="note">預覽只是縮小顯示，真機仍以手機實際打開為準（iPhone Safari 的網址列伸縮模擬不出來）。</p>
+  </section>
+
+  <section class="card" aria-labelledby="hMan">
+    <h2 id="hMan">④ 真機目視 30 秒</h2>
+    <ul class="check">
+      <li><label><input type="checkbox"> 打開<a href="../index.html" target="_top">總站</a>，內容區左右沒有灰邊、沒被切掉</label></li>
+      <li><label><input type="checkbox"> 手機上按 ☰ 能拉出左側目錄，點旁邊暗處能收起</label></li>
+      <li><label><input type="checkbox"> 頂欄按鈕沒有疊在一起、字看得清</label></li>
+      <li><label><input type="checkbox"> 打開<a href="../languages/t4_landing.html" target="contentFrame">信仰四寶首頁</a>，不需左右滑動就能讀完</label></li>
+      <li><label><input type="checkbox"> 轉橫向再轉回直向，畫面仍正常</label></li>
+    </ul>
+  </section>
+
+  <p class="note"><a href="tools-overview.html" target="contentFrame">← 回工具總覽</a></p>
+
+<script>
+(function () {
+  var PAGES = [
+    { name: '總站主殼', url: '../index.html', shell: true },
+    { name: '教材語言首頁', url: '../languages/index_cn.html' },
+    { name: '信仰四寶首頁', url: '../languages/t4_landing.html' },
+    { name: '四寶 T1', url: '../languages/t4_t1_landing.html' },
+    { name: '四寶 T2', url: '../languages/t4_t2_landing.html' },
+    { name: '四寶 T3', url: '../languages/t4_t3_landing.html' },
+    { name: '四寶 T4', url: '../languages/t4_t4_landing.html' },
+    { name: 'T1 第 1 課（全劇）', url: '../languages/interactive/t4/T4-T1-L1.html' },
+    { name: 'T1 第 3 課（十架）', url: '../languages/interactive/t4/T4-T1-L3.html' },
+    { name: 'T2 第 1 課（稱父）', url: '../languages/interactive/t4/T4-T2-L1.html' },
+    { name: 'T3 第 1 課（信經總覽）', url: '../languages/interactive/t4/T4-T3-L1.html' },
+    { name: 'T3 第 10 課（守住信仰）', url: '../languages/interactive/t4/T4-T3-L10.html' },
+    { name: 'T4 第 1 課（站穩）', url: '../languages/interactive/t4/T4-T4-L1.html' },
+    { name: 'T4 第 2 課（救恩頭盔）', url: '../languages/interactive/t4/T4-T4-L2.html' },
+    { name: 'T4 第 3 課（公義護心鏡）', url: '../languages/interactive/t4/T4-T4-L3.html' },
+    { name: 'T4 第 4 課（真理腰帶）', url: '../languages/interactive/t4/T4-T4-L4.html' },
+    { name: 'T4 第 5 課（平安福音鞋）', url: '../languages/interactive/t4/T4-T4-L5.html' },
+    { name: 'T4 第 6 課（信心盾牌）', url: '../languages/interactive/t4/T4-T4-L6.html' },
+    { name: 'T4 第 7 課（聖靈寶劍）', url: '../languages/interactive/t4/T4-T4-L7.html' },
+    { name: 'T4 第 8 課（互補與破口診斷）', url: '../languages/interactive/t4/T4-T4-L8.html' },
+    { name: 'T4 第 9 課（靠聖靈禱告）', url: '../languages/interactive/t4/T4-T4-L9.html' },
+    { name: 'T4 第 10 課（一生的穿戴操練）', url: '../languages/interactive/t4/T4-T4-L10.html' },
+    { name: '工具總覽', url: 'tools-overview.html' }
+  ];
+
+  function deviceKind() {
+    var ua = navigator.userAgent || '';
+    var touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+    var shortSide = Math.min(screen.width, screen.height);
+    var isIPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    if (/iPad/.test(ua) || isIPadOS) return '平板（iPad）';
+    if (/iPhone|iPod/.test(ua)) return '手機（iPhone）';
+    if (/Android/.test(ua)) return /Mobile/.test(ua) ? '手機（Android）' : '平板（Android）';
+    if (touch && shortSide < 600) return '手機';
+    if (touch && shortSide < 1100) return '平板';
+    if (/Mac OS X|Macintosh/.test(ua)) return '電腦（Mac）';
+    if (/Windows/.test(ua)) return '電腦（PC）';
+    return '電腦';
+  }
+
+  function browserName() {
+    var ua = navigator.userAgent || '';
+    if (/Edg\//.test(ua)) return 'Edge';
+    if (/CriOS|Chrome\//.test(ua)) return 'Chrome';
+    if (/FxiOS|Firefox\//.test(ua)) return 'Firefox';
+    if (/Safari\//.test(ua)) return 'Safari';
+    return '其他';
+  }
+
+  function topWin() { try { return window.top; } catch (e) { return window; } }
+
+  function renderDevice() {
+    var tw = topWin(), vw, vh;
+    try { vw = tw.innerWidth; vh = tw.innerHeight; } catch (e) { vw = window.innerWidth; vh = window.innerHeight; }
+    var items = [
+      ['瀏覽器視窗', vw + ' × ' + vh],
+      ['螢幕', screen.width + ' × ' + screen.height],
+      ['像素比', String(window.devicePixelRatio || 1)],
+      ['觸控', (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) ? '有' : '無'],
+      ['方向', vw > vh ? '橫向' : '直向'],
+      ['瀏覽器', browserName()],
+      ['打開方式', location.protocol === 'file:' ? '本機檔案 file://' : location.host],
+      ['總站版型', vw < 768 ? '手機版（☰ 抽屜）' : '雙欄版']
+    ];
+    document.getElementById('devKind').textContent = deviceKind();
+    document.getElementById('devInfo').innerHTML = items.map(function (kv) {
+      return '<div class="kv"><b>' + kv[0] + '</b><span>' + kv[1] + '</span></div>';
+    }).join('');
+  }
+
+  function loadProbe(frame, url) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() { if (done) return; done = true; setTimeout(resolve, 900); }
+      frame.onload = finish;
+      setTimeout(finish, 8000);
+      frame.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'b100probe=' + Date.now();
+    });
+  }
+
+  function measure(frame, page) {
+    var doc;
+    try { doc = frame.contentDocument; if (!doc || !doc.documentElement) throw new Error('no doc'); }
+    catch (e) { return { state: 'warn', text: '⚠ 請目視', detail: '此打開方式禁止量測' }; }
+    var de = doc.documentElement;
+    var vw = de.clientWidth;
+    var sw = Math.max(de.scrollWidth, doc.body ? doc.body.scrollWidth : 0);
+    var problems = [];
+    var detail = '寬 ' + vw + 'px';
+    if (sw > vw + 1) problems.push('多出 ' + (sw - vw) + 'px 需橫向捲動');
+    if (page.shell) {
+      var cf = doc.getElementById('contentFrame');
+      var left = doc.querySelector('td.left');
+      if (cf) {
+        var cw = Math.round(cf.getBoundingClientRect().width);
+        detail += '；右欄 ' + cw + 'px';
+        if (vw < 768) {
+          var lv = left && frame.contentWindow.getComputedStyle(left).display !== 'none' && left.getBoundingClientRect().width > 0;
+          if (lv) problems.push('側欄未收起');
+          if (cw < vw - 2) problems.push('右欄只有 ' + Math.round(cw * 100 / vw) + '% 寬');
+        } else if (cw < vw * 0.55) {
+          problems.push('右欄太窄');
+        }
+      } else {
+        problems.push('找不到右欄');
+      }
+    }
+    return problems.length
+      ? { state: 'bad', text: '❌ ' + problems.join('、'), detail: detail }
+      : { state: 'ok', text: '✅ 正常', detail: detail };
+  }
+
+  function probeWidth() {
+    try { return topWin().innerWidth; } catch (e) { return window.innerWidth; }
+  }
+
+  function run() {
+    var btn = document.getElementById('btnRun');
+    var tbody = document.getElementById('results');
+    var frame = document.getElementById('probe');
+    var state = document.getElementById('runState');
+    var summary = document.getElementById('summary');
+    btn.disabled = true;
+    summary.textContent = '';
+    var w = probeWidth();
+    frame.style.width = w + 'px';
+    document.getElementById('probeWrap').style.width = '1px';
+    tbody.innerHTML = '';
+    var counts = { ok: 0, bad: 0, warn: 0 };
+    var i = 0;
+    function next() {
+      if (i >= PAGES.length) {
+        btn.disabled = false;
+        state.textContent = '已完成（以 ' + w + 'px 寬檢查）';
+        frame.src = 'about:blank';
+        if (counts.bad) { summary.className = 'summary bad'; summary.textContent = '有 ' + counts.bad + ' 頁排版異常，請截圖回報。'; }
+        else if (counts.warn) { summary.className = 'summary warn'; summary.textContent = '此打開方式無法自動量測，請照 ④ 目視，或改用雲端網址。'; }
+        else { summary.className = 'summary ok'; summary.textContent = '全部正常 🎉 這台裝置可以放心用。'; }
+        return;
+      }
+      var page = PAGES[i++];
+      state.textContent = '檢查中 ' + i + '/' + PAGES.length + '：' + page.name;
+      loadProbe(frame, page.url).then(function () {
+        var r = measure(frame, page);
+        counts[r.state]++;
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td><a href="' + page.url + '" target="' + (page.shell ? '_top' : 'contentFrame') + '">' + page.name + '</a></td>' +
+          '<td class="' + r.state + '">' + r.text + '</td><td class="note">' + r.detail + '</td>';
+        tbody.appendChild(tr);
+        next();
+      });
+    }
+    next();
+  }
+
+  function preview(pw, ph) {
+    var wrap = document.getElementById('previewWrap');
+    var stage = document.getElementById('previewStage');
+    var pf = document.getElementById('previewFrame');
+    if (!pw) { wrap.hidden = true; pf.src = 'about:blank'; return; }
+    wrap.hidden = false;
+    pf.style.width = pw + 'px';
+    pf.style.height = ph + 'px';
+    var scale = Math.min(1, wrap.clientWidth / pw);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.height = Math.round(ph * scale) + 'px';
+    pf.src = '../index.html';
+  }
+
+  document.getElementById('btnRun').addEventListener('click', run);
+  document.querySelectorAll('[data-pw]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      preview(parseInt(b.getAttribute('data-pw'), 10), parseInt(b.getAttribute('data-ph') || '0', 10));
+    });
+  });
+  renderDevice();
+  window.addEventListener('resize', renderDevice);
+  try { topWin().addEventListener('resize', renderDevice); } catch (e) {}
+})();
+</script>
+</body>
+</html>

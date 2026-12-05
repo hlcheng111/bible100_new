@@ -1,0 +1,38 @@
+---
+description: 響應式守門：改殼、landing、共用 CSS 後必跑手機／平板／PC 版面測試，防「改新亡舊」
+alwaysApply: true
+---
+
+# 響應式守門（手機 390 · 平板 768 · 筆電 1280 · 桌機 1440）
+
+## 何時必跑
+
+改到以下任一項，交付前**必跑**：
+
+- `index.html` / `index_v5.html`（殼、頂欄、側欄、`@media`）
+- `css/b100_landing_shared.css` 或任何共用 CSS
+- `languages/*landing*.html`、`languages/index_cn.html`
+- 新增會出現在總站右欄的頁面
+
+```powershell
+python tests/test_responsive_layout.py
+```
+
+失敗＝不得宣告完成；先修再交付。未裝 Playwright 時會降級只跑靜態並提示。
+
+## 不可刪的關鍵碼（index.html）
+
+- 手機段 `@media (max-width: 767px)`：`table.layout > tbody { display:block; width:100% }`，否則右欄只剩約七成寬。
+- 手機段側欄關閉：`td.left { display:none !important }`；開抽屜靠 `.sidebar-mobile-open`。
+- 桌面段 `@media (min-width: 768px)`：`tbody` 還原 `table-row-group`。
+- `measureStackHeight()` 要計入 `#hubQuickStartBanner`。
+
+## 新頁最低要求
+
+- 有 `<meta name="viewport" content="width=device-width, initial-scale=1">`。
+- 390px 寬無橫向捲動（`html { overflow-x:hidden }` 只是保險，根因要修：固定寬、長字不換行、表格）。
+- 重要新頁加進 `tests/test_responsive_layout.py` 的 `LANDING_PAGES` 與 `help/device_check.html` 的 `PAGES`。
+
+## 站上自測
+
+`help/device_check.html`（工具總覽 → 📱 裝置自測）：真機打開按「一鍵檢查」。雲端網址量測最準；`file://` 部分瀏覽器只能目視。

@@ -12,6 +12,18 @@ if ($v5Result -ne 0) {
     exit 1
 }
 
+python "$scriptDir\test_responsive_layout.py"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "responsive layout gate failed. Run: python tests/test_responsive_layout.py" -ForegroundColor Red
+    exit 1
+}
+
+python "$scriptDir\..\scripts\inject_curriculum_reading.py" --track all --check
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "T1-T4 lesson text out of sync with docs/curriculum/t*. Run: python scripts/inject_curriculum_reading.py --track all" -ForegroundColor Red
+    exit 1
+}
+
 $configSyncResult = 0
 python "$scriptDir\test_config_embedded_sync.py"
 $configSyncResult = $LASTEXITCODE
@@ -54,5 +66,5 @@ if ($tocResult -ne 0 -or $gtResult -ne 0) {
     Write-Host "Some tests failed (TOC: $tocResult, Global tools: $gtResult)." -ForegroundColor Red
     exit 1
 }
-Write-Host "All automated tests passed (index_v5 + strategic chain + 18 live tools smoke + TOC + global tools)." -ForegroundColor Green
+Write-Host "All automated tests passed (index_v5 + responsive + strategic chain + 18 live tools smoke + TOC + global tools)." -ForegroundColor Green
 exit 0
