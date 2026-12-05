@@ -36,12 +36,13 @@
 
   function updateBadge() {
     if (state.mode === 'demo') {
-      el.badge.textContent = '示範模式 · 不寫入真實站';
+      el.badge.textContent = '示範模式 · 先練習 · 不寫真檔';
       el.badge.className = 'se-badge';
       el.btnSave.disabled = true;
       el.btnOpenFolder.disabled = false;
     } else {
-      el.badge.textContent = '資料夾：' + (state.dirName || '已授權');
+      var how = state.dirHandle ? '可直接存檔' : '存檔＝下載後覆蓋原檔';
+      el.badge.textContent = '資料夾：' + (state.dirName || '已選') + ' · ' + how;
       el.badge.className = 'se-badge ok';
       el.btnSave.disabled = false;
     }
@@ -176,39 +177,100 @@
     return out;
   }
 
-  async function openFolder() {
-    if (!window.showDirectoryPicker) {
-      setStatus('此瀏覽器不支援選資料夾（請用 Chrome／Edge 新分頁）', 'err');
+  function afterFolderLoaded(dirName) {
+    state.dirName = dirName || 'folder';
+    state.mode = 'folder';
+    updateBadge();
+    renderFileList(el.search ? el.search.value : '');
+    Idb.set('lastDirName', state.dirName).catch(function () {});
+    if (!state.files.length) {
+      setStatus('資料夾內沒有 HTML', 'warn');
       return;
     }
-    try {
-      var handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-      state.dirHandle = handle;
-      state.dirName = handle.name || 'folder';
-      state.mode = 'folder';
-      setStatus('掃描 HTML…');
-      state.files = await collectHtmlFiles(handle, '');
-      updateBadge();
-      renderFileList(el.search.value);
-      Idb.set('lastDirName', state.dirName).catch(function () {});
-      if (state.files.length) {
-        var last = await Idb.get('lastPath').catch(function () {
-          return null;
-        });
+    Idb.get('lastPath')
+      .then(function (last) {
         var pick = state.files.find(function (f) {
           return f.path === last;
         });
         openPath(pick ? pick.path : state.files[0].path);
-      } else {
-        setStatus('資料夾內沒有 HTML', 'warn');
-      }
-    } catch (e) {
-      if (e && e.name === 'AbortError') {
-        setStatus('已取消選資料夾');
-        return;
-      }
-      setStatus('選資料夾失敗：' + (e && e.message ? e.message : e), 'err');
+        setStatus('已載入 ' + state.files.length + ' 個頁面 · 選左側檔案開始改');
+      })
+      .catch(function () {
+        openPath(state.files[0].path);
+      });
+  }
+
+  function openFolderViaInput() {
+    if (!el.folderInput) {
+      setStatus('無法開啟資料夾選擇器', 'err');
+      return;
     }
+    el.folderInput.value = '';
+    el.folderInput.click();
+  }
+
+  async function onFolderInputChange(ev) {
+    var list = ev.target && ev.target.files ? ev.target.files : null;
+    if (!list || !list.length) {
+      setStatus('已取消選資料夾');
+      return;
+    }
+    setStatus('掃描 HTML…');
+    var out = [];
+    var rootName = '';
+    for (var i = 0; i < list.length; i++) {
+      var file = list[i];
+      var rel = file.webkitRelativePath || file.name;
+      if (!/\.html?$/i.test(rel)) continue;
+      var parts = rel.split(/[/\\]/);
+      if (parts.length > 1 && !rootName) rootName = parts[0];
+      // 去掉最上層資料夾名，路徑對齊專案內相對路徑
+      var path = parts.length > 1 ? parts.slice(1).join('/') : file.name;
+      if (/^(?:\.git|node_modules|data|backups|_edit_backup)\b/i.test(path)) continue;
+      if (out.length >= 400) continue;
+      try {
+        var text = await file.text();
+        out.push({ path: path, handle: null, text: text, fileRef: file });
+      } catch (readErr) {
+        console.warn('skip', rel, readErr);
+      }
+    }
+    state.dirHandle = null;
+    state.files = out;
+    afterFolderLoaded(rootName || '本機資料夾');
+  }
+
+  async function openFolder() {
+    if (window.showDirectoryPicker && window.isSecureContext) {
+      try {
+        var handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        state.dirHandle = handle;
+        setStatus('掃描 HTML…');
+        state.files = await collectHtmlFiles(handle, '');
+        afterFolderLoaded(handle.name || 'folder');
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') {
+          setStatus('已取消選資料夾');
+          return;
+        }
+        // 安全環境失敗 → 改用瀏覽器檔案選擇（file:// 也能用）
+        console.warn('showDirectoryPicker failed, fallback', e);
+      }
+    }
+    openFolderViaInput();
+  }
+
+  function downloadHtmlFile(path, html) {
+    var name = String(path || 'page.html').split(/[/\\]/).pop() || 'page.html';
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+    return name;
   }
 
   async function saveCurrent() {
@@ -221,41 +283,55 @@
     var f = state.files.find(function (x) {
       return x.path === state.currentPath;
     });
-    if (!f || !f.handle) {
-      setStatus('無可寫入的檔案 handle（請重新授權資料夾）', 'err');
+    if (!f) {
+      setStatus('沒有可存的頁面', 'err');
       return;
     }
     var note = window.prompt('備份備註（可留空）', '') || '';
     var next = serializeCanvas();
     var meta = Patches.createBackupMeta(f.path, note);
-    try {
-      // 寫同目錄旁註備份（若可）
-      if (state.dirHandle) {
-        try {
-          var bakDir = await state.dirHandle.getDirectoryHandle('_edit_backup', { create: true });
-          var safe = f.path.replace(/[\\/]/g, '__');
-          var bakName = safe + '.' + Date.now() + '.bak.html';
-          var bakFile = await bakDir.getFileHandle(bakName, { create: true });
-          var bakW = await bakFile.createWritable();
-          await bakW.write(f.text);
-          await bakW.close();
-          var metaFile = await bakDir.getFileHandle(bakName + '.meta.json', { create: true });
-          var metaW = await metaFile.createWritable();
-          await metaW.write(JSON.stringify(meta, null, 2));
-          await metaW.close();
-        } catch (bakErr) {
-          console.warn('backup skipped', bakErr);
+
+    if (f.handle && typeof f.handle.createWritable === 'function') {
+      try {
+        if (state.dirHandle) {
+          try {
+            var bakDir = await state.dirHandle.getDirectoryHandle('_edit_backup', { create: true });
+            var safe = f.path.replace(/[\\/]/g, '__');
+            var bakName = safe + '.' + Date.now() + '.bak.html';
+            var bakFile = await bakDir.getFileHandle(bakName, { create: true });
+            var bakW = await bakFile.createWritable();
+            await bakW.write(f.text);
+            await bakW.close();
+            var metaFile = await bakDir.getFileHandle(bakName + '.meta.json', { create: true });
+            var metaW = await metaFile.createWritable();
+            await metaW.write(JSON.stringify(meta, null, 2));
+            await metaW.close();
+          } catch (bakErr) {
+            console.warn('backup skipped', bakErr);
+          }
         }
+        var writable = await f.handle.createWritable();
+        await writable.write(next);
+        await writable.close();
+        f.text = next;
+        state.dirty = false;
+        setStatus('已存檔 · ' + f.path + (note ? ' · 備註：' + note : ''));
+        return;
+      } catch (e) {
+        console.warn('direct write failed, download fallback', e);
       }
-      var writable = await f.handle.createWritable();
-      await writable.write(next);
-      await writable.close();
-      f.text = next;
-      state.dirty = false;
-      setStatus('已存檔 · ' + f.path + (note ? ' · 備註：' + note : ''));
-    } catch (e) {
-      setStatus('存檔失敗（可能需重新授權資料夾）：' + (e && e.message ? e.message : e), 'err');
     }
+
+    var savedName = downloadHtmlFile(f.path, next);
+    f.text = next;
+    state.dirty = false;
+    setStatus(
+      '已下載「' +
+        savedName +
+        '」。請覆蓋回專案裡的 ' +
+        f.path +
+        (note ? ' · 備註：' + note : '')
+    );
   }
 
   function execCmd(cmd, val) {
@@ -423,6 +499,7 @@
     el.srCase = $('srCase');
     el.srResults = $('srResults');
     el.iframeBlock = $('iframeBlock');
+    el.folderInput = $('folderInput');
 
     var guard = Iframe.evaluate(window);
     if (guard.blocked) {
@@ -431,9 +508,20 @@
       $('btnOpenTop').onclick = function () {
         Iframe.openTopLevel(window.location.href, window);
       };
+      // 小白：不要卡在右欄說明，直接開新分頁
+      try {
+        Iframe.openTopLevel(window.location.href, window);
+      } catch (autoErr) {}
     }
 
     el.btnOpenFolder.onclick = openFolder;
+    if (el.folderInput) {
+      el.folderInput.addEventListener('change', function (ev) {
+        onFolderInputChange(ev).catch(function (err) {
+          setStatus('讀取資料夾失敗：' + (err && err.message ? err.message : err), 'err');
+        });
+      });
+    }
     el.btnSave.onclick = saveCurrent;
     $('btnUndo').onclick = function () {
       execCmd('undo');

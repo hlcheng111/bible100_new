@@ -31,8 +31,8 @@
       defaultContent: "ai_tools/_landing/home.html"
     },
     tools: {
-      workSidebar: "nav_hub/sidebar_modules_map.html",
-      defaultContent: "nav_hub/site_modules_sitemap.html"
+      workSidebar: "tools/tools-overview-sidebar.html",
+      defaultContent: "tools/_landing/home.html"
     }
   };
 
@@ -388,7 +388,15 @@
       home: { label: "🏠 路線首頁", tone: "tools", highlight: true, nav: { mode: "tools", contentUrl: "tools/_landing/home.html" } },
       modules: [
         {
-          stationLabel: "1", title: "找頁面", desc: "目錄 · Sitemap", label: "1 找頁面", tone: "tools",
+          stationLabel: "1", title: "Site Editor", desc: "一點就開", label: "1 🛠️ Site Editor", tone: "tools", highlight: true,
+          nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "tools/open_site_editor.html" },
+          children: [
+            { label: "🛠️ Site Editor", tone: "tools", level: 2, nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "tools/open_site_editor.html" } },
+            { label: "📝 草稿 html_editor", tone: "tools", level: 3, nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "tools/html_editor.html" } }
+          ]
+        },
+        {
+          stationLabel: "2", title: "找頁面", desc: "目錄 · Sitemap", label: "2 找頁面", tone: "tools",
           nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "nav_hub/index.html" },
           children: [
             { label: "目錄搜索", tone: "tools", level: 2, nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "nav_hub/index.html" } },
@@ -396,15 +404,15 @@
           ]
         },
         {
-          stationLabel: "2", title: "讀經研讀", desc: "對照 · 解讀", label: "2 讀經研讀", tone: "study",
+          stationLabel: "3", title: "讀經研讀", desc: "對照 · 解讀", label: "3 讀經研讀", tone: "study",
           nav: { mode: "study", contentUrl: "bible_study/_landing/home.html" }
         },
         {
-          stationLabel: "3", title: "依角色進站", desc: "會友 · 同工 · 牧者", label: "3 ★ 依角色", tone: "tools", highlight: true,
+          stationLabel: "4", title: "依角色進站", desc: "會友 · 同工 · 牧者", label: "4 ★ 依角色", tone: "tools", highlight: true,
           nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "help/role-task-start.html" }
         },
         {
-          stationLabel: "4", title: "詳細功能表", desc: "分類 sitemap", label: "4 功能總表", tone: "tools",
+          stationLabel: "5", title: "詳細功能表", desc: "分類 sitemap", label: "5 功能總表", tone: "tools",
           nav: { sidebarUrl: "tools/tools-overview-sidebar.html", contentUrl: "help/tools-overview.html" }
         }
       ],
