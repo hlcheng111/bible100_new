@@ -52,6 +52,12 @@
 - Phase B′：字典預設關；`source` 標記；清除不可信；真 TRACKLIST 一鍵；OCR 未接。  
 - Phase C：手機卡片＋觸控；確認後側欄「也可聽」；節期／異本消費主資料；已確認 AI Prompt；萬筆虛擬滾動暫不做。
 
+## NotebookLM 課件 brief（2026-12-02）
+
+- 111 科 `one_job` + 媒體等級：`PH_111_ONE_JOB_MEDIA_GRADE.md`（full 22／light 46／dormant 43）。
+- 七 Bundle 複製稿：`PH_NOTEBOOKLM_SEVEN_BUNDLES.md`（MAP-INTRO、A–F）。四扇門名以站上為準（找／學／研究／使用）；五旅＝`PH-JOURNEY`，不是科碼 `0.1`。
+- 本輪只入檔 brief，不改科頁正文、不重編 111、不自動上雲。
+
 ## 下一刀
 
 下一刀已掛三本：研讀科目 Study（111，編號 A01.1，中文名在前）、八週工作坊（8 週）、分析（只列已有的 10 頁，有課或提問）。全部聖詩那一頁已對齊：歌名依作者排中英，符號在歌名後，主題寫 ▲ 世界名詩、● 華人詩歌、◆ 敬拜短歌、★ 民族聖詩。不跟 Hymnary 編號合成同一首。課文仍要有母稿才寫。外站名字未對紙本。

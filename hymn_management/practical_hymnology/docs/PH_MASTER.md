@@ -23,6 +23,8 @@
 | `PH_15_PRISM_MATRIX.md` | 十五種看法的名單已在站上。與舊學科頁裡的「讀它／唱它」不是同一套。 |
 | `PH_111_TOPIC_MATRIX.md` | 一百一十一科仍以 `data/disciplines_index.js` 的代碼為準。 |
 | `PH_111_KNOWLEDGE_TO_DISCIPLINE_MAPPING.md` | 六條已確認（主名相同）：神論、基督論、聖靈論、救恩論、修辭、節奏。這是對應，不是改名。其餘 67 待查、38 對不上，不動。 |
+| `PH_111_ONE_JOB_MEDIA_GRADE.md` | 111 科逐科 `one_job` + 媒體等級 full／light／dormant（課件與 Notebook 排程用，不改科碼）。 |
+| `PH_NOTEBOOKLM_SEVEN_BUNDLES.md` | 七個 NotebookLM Bundle 完整複製稿（前置守則 + 門／金樣提示）。 |
 
 ## 課文母稿
 
