@@ -27,7 +27,7 @@ function Read-ListFile([string]$path) {
 
 function Invoke-RoboMirror([string]$srcPath, [string]$destPath) {
   $xd = @(".git", ".cursor", "node_modules", "backups", "archive", "_archive", "dist")
-  $xf = @("*.db", "*.mp4", "*.zip", "*.mht", "*.pdf")
+  $xf = @("*.db", "*.mp4", "*.zip", "*.mht", "*.pdf", "*.exe")
   $args = @(
     "`"$srcPath`"", "`"$destPath`"",
     "/E", "/MT:4", "/R:1", "/W:1",
