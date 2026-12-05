@@ -109,6 +109,8 @@ description: >-
 
 **刻意不做**一行，避免 scope 膨脹。
 
+**SSOT／批次寫入防護（Safe-Lock）：** 任務三鐵律與完整大綱見 Skill `bible100-safe-lock`、`docs/governance/SAFE_LOCK_V1.md`（**不**改主 `.cursorrules`）。
+
 ---
 
 ## 八、開場 Prompt（複製用）
