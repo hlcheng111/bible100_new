@@ -1,7 +1,7 @@
 /**
- * 總站頂欄「語言 ▾」三檔選單
+ * 總站頂欄「語言 ▾」三檔選單 · LANG-TIER-02
  * ① 介面認路（B100ChromeI18n）
- * ② 本頁草稿譯（右欄 URL → help/translate.html）
+ * ② 本頁草稿譯（右欄 URL + 快照 → help/translate.html）
  * ③ 去校對（教材人審工作台）
  */
 (function (global) {
@@ -25,6 +25,10 @@
     return global.document.getElementById(id);
   }
 
+  function Draft() {
+    return global.B100LangDraft || null;
+  }
+
   function getUiLocale() {
     if (global.B100ChromeI18n && global.B100ChromeI18n.getLocale) {
       return global.B100ChromeI18n.getLocale();
@@ -38,12 +42,17 @@
 
   function resolveContentUrl() {
     var url = '';
+    var hash = '';
     try {
       var cf = global.document.getElementById('contentFrame');
       if (cf && cf.tagName && cf.tagName.toLowerCase() === 'iframe') {
         try {
-          if (cf.contentWindow && cf.contentWindow.location && cf.contentWindow.location.href) {
-            url = cf.contentWindow.location.href;
+          if (cf.contentWindow && cf.contentWindow.location) {
+            var loc = cf.contentWindow.location;
+            if (loc.href && loc.href !== 'about:blank') {
+              url = loc.href;
+              hash = loc.hash || '';
+            }
           }
         } catch (eCross) {}
         if (!url && cf.src) url = cf.src;
@@ -51,12 +60,50 @@
     } catch (e1) {}
     if (!url || url === 'about:blank') {
       url = global.location.href;
+      hash = global.location.hash || '';
     }
     try {
-      return new URL(url, global.location.href).href;
-    } catch (e2) {
-      return url;
+      var abs = new URL(url, global.location.href);
+      if (hash && !abs.hash) abs.hash = hash;
+      url = abs.href;
+    } catch (e2) {}
+    var D = Draft();
+    return D && D.cleanUrl ? D.cleanUrl(url) : url;
+  }
+
+  function resolveContentTitle() {
+    try {
+      var cf = global.document.getElementById('contentFrame');
+      if (cf && cf.contentDocument && cf.contentDocument.title) {
+        return String(cf.contentDocument.title || '').trim();
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function captureSnapshot(tl) {
+    var D = Draft();
+    var cf = global.document.getElementById('contentFrame');
+    var src = resolveContentUrl();
+    var title = resolveContentTitle();
+    var ext = { text: '', selector: '', hasMarker: false, warning: 'NO_CONTENT_MARKER' };
+    if (D && cf) {
+      ext = D.extractFromIframe(cf);
     }
+    var snap = {
+      src_url: src,
+      page_title: title,
+      target_lang: tl || 'en',
+      original_text: ext.text || '',
+      draft_text: '',
+      selector: ext.selector || '',
+      has_marker: !!ext.hasMarker,
+      warning: ext.warning || '',
+      captured_at: new Date().toISOString(),
+      from: 'hub-lang-menu'
+    };
+    if (D && D.saveSnapshot) D.saveSnapshot(snap);
+    return snap;
   }
 
   function toHttpHintUrl(absUrl) {
@@ -66,11 +113,12 @@
       try {
         var u = new URL(absUrl);
         var path = decodeURIComponent(u.pathname || '');
-        var marker = '/bible100_new/';
         var idx = path.toLowerCase().lastIndexOf('bible100_new/');
         if (idx >= 0) {
           var rel = path.slice(idx + 'bible100_new/'.length);
-          return 'https://bible100.lovestoblog.com/' + rel.replace(/^\/+/, '');
+          var hint = 'https://bible100.lovestoblog.com/' + rel.replace(/^\/+/, '');
+          if (u.hash) hint += u.hash;
+          return hint;
         }
       } catch (e) {}
       return '';
@@ -78,42 +126,47 @@
     return absUrl;
   }
 
-  function translatePagePath(tl) {
-    var base = '';
-    try {
-      var path = (global.location.pathname || '').replace(/\\/g, '/');
-      if (/index[^/]*\.html?$/i.test(path)) {
-        base = path.replace(/[^/]+$/, '');
-      } else if (path.slice(-1) !== '/') {
-        base = path.replace(/[^/]+$/, '');
-      } else {
-        base = path;
-      }
-    } catch (eB) {}
-    var page = (base || './') + 'help/translate.html';
-    var content = resolveContentUrl();
-    var httpUrl = toHttpHintUrl(content) || content;
-    var q = [];
-    if (httpUrl) q.push('url=' + encodeURIComponent(httpUrl));
-    if (tl) q.push('tl=' + encodeURIComponent(tl));
-    q.push('mode=draft');
-    q.push('from=hub-lang-menu');
-    return page + '?' + q.join('&');
-  }
-
-  function reviewDeskPath() {
-    var content = resolveContentUrl();
-    var httpUrl = toHttpHintUrl(content) || content;
-    var page = 'help/lang-review-desk.html';
+  function helpPage(name) {
+    var page = 'help/' + name;
     try {
       var path = (global.location.pathname || '').replace(/\\/g, '/');
       if (/index[^/]*\.html?$/i.test(path)) {
         page = path.replace(/[^/]+$/, '') + page;
       }
     } catch (e) {}
-    var q = ['from=hub-lang-menu'];
+    return page;
+  }
+
+  function translatePagePath(tl) {
+    var snap = captureSnapshot(tl);
+    var content = snap.src_url || resolveContentUrl();
+    var httpUrl = toHttpHintUrl(content) || content;
+    var q = [];
+    if (httpUrl) q.push('src=' + encodeURIComponent(httpUrl));
+    // 兼容舊參數
     if (httpUrl) q.push('url=' + encodeURIComponent(httpUrl));
-    return page + '?' + q.join('&');
+    if (tl) {
+      q.push('target_lang=' + encodeURIComponent(tl));
+      q.push('tl=' + encodeURIComponent(tl));
+    }
+    if (snap.page_title) q.push('title=' + encodeURIComponent(snap.page_title));
+    if (snap.warning) q.push('warn=' + encodeURIComponent(snap.warning));
+    q.push('mode=draft');
+    q.push('from=hub-lang-menu');
+    return helpPage('translate.html') + '?' + q.join('&');
+  }
+
+  function reviewDeskPath() {
+    var content = resolveContentUrl();
+    var httpUrl = toHttpHintUrl(content) || content;
+    var q = ['from=hub-lang-menu'];
+    if (httpUrl) {
+      q.push('src=' + encodeURIComponent(httpUrl));
+      q.push('url=' + encodeURIComponent(httpUrl));
+    }
+    var title = resolveContentTitle();
+    if (title) q.push('title=' + encodeURIComponent(title));
+    return helpPage('lang-review-desk.html') + '?' + q.join('&');
   }
 
   function openInContentOrBlank(href, preferBlank) {
@@ -172,13 +225,13 @@
     setOpen(false);
     var href = translatePagePath(tl);
     openInContentOrBlank(href, true);
-    showToast('已開草稿譯啟動器（機譯暫譯・非正式教材）');
+    showToast('已開草稿譯（已帶右欄網址／快照・暫譯非正式）');
   }
 
   function onReview() {
     setOpen(false);
     openInContentOrBlank(reviewDeskPath(), false);
-    showToast('已開校對工作台（人審後才成專頁）');
+    showToast('已開校對工作台（人審後才產 Patch）');
   }
 
   function bind() {
@@ -209,7 +262,6 @@
       });
     });
 
-    // 介面語按鈕點後更新短標，並收合選單
     root.querySelectorAll('.b100-lang-btn[data-locale]').forEach(function (el) {
       el.addEventListener('click', function () {
         setTimeout(function () {
@@ -247,8 +299,10 @@
     bind: bind,
     syncCurrentLabel: syncCurrentLabel,
     resolveContentUrl: resolveContentUrl,
+    resolveContentTitle: resolveContentTitle,
     toHttpHintUrl: toHttpHintUrl,
     translatePagePath: translatePagePath,
+    captureSnapshot: captureSnapshot,
     TL_GOOGLE: TL_GOOGLE,
     LOCALE_SHORT: LOCALE_SHORT
   };

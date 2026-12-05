@@ -1,160 +1,270 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" translate="yes">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>本頁草稿譯 · 暫譯啟動器</title>
+  <title>本頁草稿譯 · 雙欄暫譯工作台</title>
   <style>
-    body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; margin: 24px; max-width: 680px; line-height: 1.6; color: #333; }
-    h1 { font-size: 1.25rem; color: #0b5fa5; }
-    .back { display: inline-block; margin-bottom: 1em; color: #0b5fa5; text-decoration: none; }
-    .back:hover { text-decoration: underline; }
-    .lead { color: #555; margin-bottom: 1em; font-size: 0.95rem; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; color: #333; }
-    input[type="url"], input[type="text"], select {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 14px;
-      border: 1px solid #0b5fa5;
-      border-radius: 8px;
-      box-sizing: border-box;
-      margin-bottom: 12px;
-      font-family: inherit;
+    :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --warn:#92400e; --brand:#0b5fa5; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Microsoft YaHei","Segoe UI",sans-serif; color:var(--ink); background:#f8fafc; }
+    .top { padding:14px 16px; background:#fff; border-bottom:1px solid var(--line); }
+    .top h1 { margin:0 0 4px; font-size:1.15rem; color:var(--brand); }
+    .lead { margin:0; color:var(--muted); font-size:13px; }
+    .banner {
+      margin:12px 16px 0; padding:10px 12px; border-radius:8px; font-size:13px; font-weight:700;
+      background:#fef3c7; border:1px solid #f59e0b; color:var(--warn);
     }
-    input:focus, select:focus { outline: none; border-color: #2aa5ff; box-shadow: 0 0 0 2px rgba(42,165,255,0.2); }
-    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .warn-soft { background:#fff7ed; border-color:#fdba74; color:#9a3412; font-weight:600; }
+    .meta { margin:8px 16px; font-size:12px; color:var(--muted); word-break:break-all; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; padding:8px 16px 0; }
     .btn {
-      display: inline-block;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 0;
-      cursor: pointer;
-      font-family: inherit;
+      display:inline-flex; align-items:center; padding:9px 12px; border-radius:8px;
+      font-size:13px; font-weight:700; border:0; cursor:pointer; text-decoration:none; font-family:inherit;
     }
-    .btn-primary { background: #0f766e; color: #fff; }
-    .btn-primary:hover { background: #0d9488; color: #fff; }
-    .btn-immersive { background: #0b5fa5; color: #fff; }
-    .btn-google { background: #4285f4; color: #fff; }
-    .btn-review { background: #047857; color: #fff; }
-    .note { margin-top: 20px; padding: 12px; background: #f0f7ff; border-radius: 8px; font-size: 13px; color: #555; }
-    .warn { margin-bottom: 16px; padding: 12px 14px; background: #fff3e0; border-left: 4px solid #e65100; border-radius: 0 8px 8px 0; font-size: 13px; color: #333; }
-    .warn code { background: rgba(0,0,0,0.06); padding: 1px 4px; border-radius: 3px; }
-    .tip { margin-bottom: 16px; padding: 12px 14px; background: #ecfdf5; border-left: 4px solid #059669; border-radius: 0 8px 8px 0; font-size: 13px; }
-    .draft-banner {
-      margin-bottom: 16px; padding: 12px 14px; background: #fef3c7; border: 1px solid #f59e0b;
-      border-radius: 8px; font-size: 13px; color: #78350f; font-weight: 600;
+    .btn-primary { background:#0f766e; color:#fff; }
+    .btn-blue { background:#2563eb; color:#fff; }
+    .btn-brand { background:var(--brand); color:#fff; }
+    .btn-green { background:#047857; color:#fff; }
+    .btn-ghost { background:#e2e8f0; color:#0f172a; }
+    .pane-wrap { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px 16px 28px; }
+    @media (max-width:860px){ .pane-wrap { grid-template-columns:1fr; } }
+    .pane { background:#fff; border:1px solid var(--line); border-radius:12px; min-height:280px; display:flex; flex-direction:column; }
+    .pane.hidden { display:none; }
+    .pane-h { padding:10px 12px; border-bottom:1px solid var(--line); font-size:13px; font-weight:800; display:flex; justify-content:space-between; gap:8px; }
+    .pane-b { padding:12px; flex:1; overflow:auto; font-size:14px; line-height:1.55; }
+    textarea.pane-b {
+      width:100%; border:0; resize:vertical; min-height:320px; font-family:inherit; outline:none;
     }
-    ol { margin: 8px 0 0; padding-left: 20px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 140px; gap: 10px; }
-    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+    .watermark {
+      pointer-events:none; position:sticky; top:8px; margin:0 0 8px; text-align:center;
+      font-size:12px; font-weight:800; color:rgba(146,64,14,.75);
+      background:rgba(254,243,199,.85); border:1px dashed #f59e0b; border-radius:6px; padding:6px;
+    }
+    mark.b100-gloss { background:#fde68a; padding:0 2px; border-radius:3px; cursor:help; }
+    .note { margin:0 16px 20px; font-size:12px; color:var(--muted); }
   </style>
+  <script src="../js/b100_lang_draft.js?v=20261202lang_tier02"></script>
 </head>
 <body>
-  <a href="javascript:history.back()" class="back">← 返回</a>
-  <h1>本頁草稿譯 · 暫譯啟動器</h1>
-  <div class="draft-banner" role="status">
-    ⚠️ 機譯／擴充＝暫譯草稿，非正式神學教材。校對請用頂欄「語言 ▾ → ③ 去校對」。
+  <div class="top">
+    <h1>本頁草稿譯 · 雙欄暫譯工作台</h1>
+    <p class="lead">路徑 α：抽取中文母本 → 機譯／擴充參考 → 手貼或編輯草稿 → 送校對台。不寫正式專頁。</p>
   </div>
-  <p class="lead">本頁是<strong>啟動器</strong>。請開啟「要翻譯的那個網址」，再對該分頁使用擴充或下方網頁版按鈕。適用各模組右欄頁（如樂以載道、研讀、教會事工）。</p>
-
-  <div class="tip" role="note">
-    <strong>雲端測試（推薦）：</strong>
-    <ol>
-      <li>在 <code>https://bible100.lovestoblog.com/index.html</code> 開好要看的模組頁</li>
-      <li>頂欄「語言 ▾」→「暫譯 EN／VI／ID」會帶入右欄網址到本頁</li>
-      <li>按「在新分頁開啟原頁」後用瀏覽器擴充，或直接按 Google／沉浸式網頁版</li>
-    </ol>
+  <div class="banner" id="draftBanner">【DRAFT 暫譯草稿｜未經人審，不可正式使用】</div>
+  <div class="banner warn-soft" id="extractWarn" hidden></div>
+  <p class="meta" id="srcMeta">來源：（載入中）</p>
+  <div class="toolbar">
+    <button type="button" class="btn btn-primary" id="btnReload">重新抽取母本</button>
+    <button type="button" class="btn btn-blue" id="btnGoogle">Google 暫譯（新分頁）</button>
+    <button type="button" class="btn btn-brand" id="btnOpenSrc">開來源頁</button>
+    <button type="button" class="btn btn-ghost" id="btnToggleL">顯隱母本</button>
+    <button type="button" class="btn btn-ghost" id="btnToggleR">顯隱草稿</button>
+    <button type="button" class="btn btn-green" id="btnSendReview">送出草稿到校對台</button>
   </div>
-
-  <div class="warn" role="alert">
-    <strong>file:// 無法翻譯：</strong> 本機檔案路徑翻譯服務讀不到。請用雲端 HTTPS，或本機 <code>http://localhost:埠號/...</code>。
+  <div class="pane-wrap">
+    <section class="pane" id="paneL">
+      <div class="pane-h"><span>中文母本（抽取）</span><span id="selHint" style="font-weight:600;color:#64748b;font-size:11px;"></span></div>
+      <div class="pane-b" id="originalView"></div>
+    </section>
+    <section class="pane" id="paneR">
+      <div class="pane-h"><span>草稿譯（可編輯・本地）</span><label>目標語
+        <select id="tlSel" style="margin-left:6px;">
+          <option value="en">EN</option>
+          <option value="vi">VI</option>
+          <option value="id">ID</option>
+        </select>
+      </label></div>
+      <div class="pane-b" style="padding-top:8px;">
+        <div class="watermark">DRAFT · 非正式教材</div>
+        <textarea class="pane-b" id="draftEdit" placeholder="請用「Google 暫譯」或瀏覽器擴充產生譯文後貼回此處；亦可直接手改。"></textarea>
+      </div>
+    </section>
   </div>
-
-  <div class="row-2">
-    <div>
-      <label for="trans-url">要翻譯的網址</label>
-      <input type="url" id="trans-url" placeholder="https://bible100.lovestoblog.com/..." autocomplete="off">
-    </div>
-    <div>
-      <label for="trans-tl">目標語</label>
-      <select id="trans-tl" aria-label="目標語言">
-        <option value="en">English (EN)</option>
-        <option value="vi">Tiếng Việt (VI)</option>
-        <option value="id">Bahasa Indonesia (ID)</option>
-        <option value="zh-TW">繁體中文</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="btns">
-    <button type="button" class="btn btn-primary" id="btn-open-page">在新分頁開啟原頁（給擴充用）</button>
-    <button type="button" class="btn btn-immersive" id="btn-immersive">沉浸式翻譯（網頁版）</button>
-    <button type="button" class="btn btn-google" id="btn-google">Google 翻譯（網頁版）</button>
-    <a class="btn btn-review" id="btn-review" href="lang-review-desk.html">去校對工作台</a>
-  </div>
-
-  <p class="note">Google 網頁版會依「目標語」設定 <code>tl</code>。教材正式閉環（中文母本→人審→<code>languages/id/…</code>）請走校對工作台，勿把機譯當正式版上傳。</p>
+  <p class="note">file:// 下若無法 fetch，會改用頂欄帶入的 iframe 快照。雲端 HTTPS 同源頁可自動抽取。術語高亮來自 <code>config/i18n/glossary-church-v1.json</code>。</p>
 
   <script>
-    (function () {
-      var input = document.getElementById("trans-url");
-      var tlSel = document.getElementById("trans-tl");
-      var params = new URLSearchParams(window.location.search);
-      var urlParam = params.get("url");
-      var tlParam = params.get("tl") || params.get("target") || "";
-      if (urlParam) {
-        try { input.value = decodeURIComponent(urlParam); } catch (e) { input.value = urlParam; }
-      }
-      var tlMap = { en: "en", vi: "vi", id: "id", "zh-TW": "zh-TW", "zh-Hant": "zh-TW", zh: "zh-TW" };
-      if (tlParam && tlMap[tlParam]) tlSel.value = tlMap[tlParam];
+  (function () {
+    var D = window.B100LangDraft;
+    var params = new URLSearchParams(location.search);
+    var src = params.get('src') || params.get('url') || '';
+    var title = params.get('title') || '';
+    var tl = params.get('target_lang') || params.get('tl') || 'en';
+    var warn = params.get('warn') || '';
+    var glossary = null;
+    var state = {
+      src_url: src,
+      page_title: title,
+      target_lang: tl,
+      original_text: '',
+      draft_text: '',
+      selector: '',
+      warning: warn
+    };
 
-      function getUrl() {
-        var v = (input.value || "").trim();
-        if (!v) return null;
-        if (/^file:\/\//i.test(v)) {
-          alert("file:// 無法用於翻譯。請改貼 https://bible100.lovestoblog.com/... 或 http://localhost/...");
-          return null;
+    var tlSel = document.getElementById('tlSel');
+    if (['en','vi','id'].indexOf(tl) >= 0) tlSel.value = tl;
+
+    function setWarn(msg) {
+      var el = document.getElementById('extractWarn');
+      if (!msg) { el.hidden = true; return; }
+      el.hidden = false;
+      el.textContent = msg;
+    }
+
+    function renderOriginal() {
+      var view = document.getElementById('originalView');
+      var hint = document.getElementById('selHint');
+      hint.textContent = state.selector ? ('selector: ' + state.selector) : '';
+      if (glossary && D) {
+        view.innerHTML = D.highlightGlossary(state.original_text, glossary, tlSel.value);
+      } else {
+        view.textContent = state.original_text || '（尚無母本文字）';
+      }
+    }
+
+    function syncMeta() {
+      document.getElementById('srcMeta').textContent =
+        '來源：' + (state.src_url || '（無）') +
+        (state.page_title ? ' ｜ ' + state.page_title : '');
+    }
+
+    function applyExtract(ext, fromLabel) {
+      if (!ext) return;
+      if (ext.text) state.original_text = ext.text;
+      if (ext.title && !state.page_title) state.page_title = ext.title;
+      state.selector = ext.selector || state.selector;
+      state.warning = ext.warning || state.warning;
+      if (state.warning === 'AUTO_EXTRACT_NO_CONTENT_MARKER') {
+        setWarn('自動抽取正文（建議頁面補 class="b100-translate-source"）。來源：' + fromLabel);
+      } else if (state.warning === 'NO_CONTENT_MARKER') {
+        setWarn('未找到主內容標記，已用兜底抽取。來源：' + fromLabel);
+      } else if (state.warning === 'FETCH_FAILED' || state.warning === 'IFRAME_CROSS_ORIGIN') {
+        setWarn('無法自動抓取（' + state.warning + '）。請開來源頁後用擴充暫譯，或手動貼母本。');
+      } else if (state.warning && state.warning !== '') {
+        setWarn(state.warning + ' · ' + fromLabel);
+      } else {
+        setWarn('');
+      }
+      renderOriginal();
+      syncMeta();
+    }
+
+    function bootFromSnapshot() {
+      if (!D) return false;
+      var snap = D.loadSnapshot();
+      if (!snap) return false;
+      if (snap.src_url && !state.src_url) state.src_url = snap.src_url;
+      if (snap.page_title && !state.page_title) state.page_title = snap.page_title;
+      if (snap.target_lang) {
+        state.target_lang = snap.target_lang;
+        tlSel.value = snap.target_lang;
+      }
+      if (snap.original_text) {
+        applyExtract({
+          text: snap.original_text,
+          selector: snap.selector,
+          warning: snap.warning || '',
+          title: snap.page_title
+        }, 'session 快照');
+        return true;
+      }
+      return false;
+    }
+
+    function reloadExtract() {
+      if (!state.src_url) {
+        setWarn('沒有來源 URL。請從總站頂欄「本頁草稿譯」進入。');
+        return;
+      }
+      if (!D || !D.fetchAndExtract) return;
+      document.getElementById('originalView').textContent = '抽取中…';
+      D.fetchAndExtract(state.src_url).then(function (ext) {
+        if (ext && ext.text) {
+          applyExtract(ext, 'fetch');
+        } else if (!state.original_text) {
+          applyExtract(ext || { warning: 'FETCH_FAILED' }, 'fetch');
         }
-        if (!/^https?:\/\//i.test(v)) v = "https://" + v;
-        return v;
-      }
-
-      function getTl() {
-        return tlSel.value || "en";
-      }
-
-      document.getElementById("btn-open-page").addEventListener("click", function () {
-        var u = getUrl();
-        if (!u) { alert("請先貼上要翻譯的網址（http/https）"); return; }
-        window.open(u, "_blank", "noopener,noreferrer");
       });
-      document.getElementById("btn-immersive").addEventListener("click", function () {
-        var u = getUrl();
-        if (!u) { alert("請先貼上要翻譯的網址"); return; }
-        window.open("https://immersivetranslate.com/translate?url=" + encodeURIComponent(u), "_blank", "noopener");
-      });
-      document.getElementById("btn-google").addEventListener("click", function () {
-        var u = getUrl();
-        if (!u) { alert("請先貼上要翻譯的網址"); return; }
-        var tl = getTl();
-        window.open(
-          "https://translate.google.com/translate?sl=auto&tl=" + encodeURIComponent(tl) + "&u=" + encodeURIComponent(u),
-          "_blank",
-          "noopener"
-        );
-      });
+    }
 
-      var review = document.getElementById("btn-review");
-      if (review) {
-        var rq = "from=translate";
-        if (input.value) rq += "&url=" + encodeURIComponent(input.value);
-        if (tlSel.value) rq += "&tl=" + encodeURIComponent(tlSel.value);
-        review.href = "lang-review-desk.html?" + rq;
+    document.getElementById('btnReload').onclick = reloadExtract;
+    document.getElementById('btnOpenSrc').onclick = function () {
+      if (!state.src_url) return alert('無來源網址');
+      window.open(state.src_url, '_blank', 'noopener');
+    };
+    document.getElementById('btnGoogle').onclick = function () {
+      if (!state.src_url || !/^https?:/i.test(state.src_url)) {
+        alert('需要 http(s) 來源網址才能用 Google 網頁版。');
+        return;
       }
-    })();
+      var gtl = tlSel.value === 'zh-TW' ? 'zh-TW' : tlSel.value;
+      window.open(
+        'https://translate.google.com/translate?sl=auto&tl=' + encodeURIComponent(gtl) +
+          '&u=' + encodeURIComponent(state.src_url),
+        '_blank',
+        'noopener'
+      );
+    };
+    document.getElementById('btnToggleL').onclick = function () {
+      document.getElementById('paneL').classList.toggle('hidden');
+    };
+    document.getElementById('btnToggleR').onclick = function () {
+      document.getElementById('paneR').classList.toggle('hidden');
+    };
+    tlSel.onchange = function () {
+      state.target_lang = tlSel.value;
+      renderOriginal();
+    };
+
+    document.getElementById('btnSendReview').onclick = function () {
+      var draft = document.getElementById('draftEdit').value || '';
+      state.draft_text = draft;
+      state.target_lang = tlSel.value;
+      if (D && D.saveSnapshot) {
+        D.saveSnapshot({
+          src_url: state.src_url,
+          page_title: state.page_title,
+          target_lang: state.target_lang,
+          original_text: state.original_text,
+          draft_text: draft,
+          selector: state.selector,
+          warning: state.warning,
+          status: 'REVIEWING',
+          from: 'translate'
+        });
+      }
+      var q = [
+        'from=translate',
+        'target_lang=' + encodeURIComponent(state.target_lang),
+        'tl=' + encodeURIComponent(state.target_lang)
+      ];
+      if (state.src_url) {
+        q.push('src=' + encodeURIComponent(state.src_url));
+        q.push('url=' + encodeURIComponent(state.src_url));
+      }
+      if (state.page_title) q.push('title=' + encodeURIComponent(state.page_title));
+      location.href = 'lang-review-desk.html?' + q.join('&');
+    };
+
+    // boot
+    var hadSnap = bootFromSnapshot();
+    syncMeta();
+    if (D && D.loadGlossary) {
+      D.loadGlossary(function (g) {
+        glossary = g;
+        renderOriginal();
+      });
+    }
+    if (!hadSnap || !state.original_text) {
+      if (/^https?:/i.test(state.src_url)) reloadExtract();
+      else if (!state.original_text) {
+        setWarn('無快照且非 http(s)。請從總站右欄頁點「本頁草稿譯」，或改用雲端／localhost。');
+      }
+    } else {
+      renderOriginal();
+    }
+  })();
   </script>
 </body>
 </html>
