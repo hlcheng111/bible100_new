@@ -17,7 +17,8 @@ def test_hub_pack_exists():
 
 
 def test_index_v5_wires_ui_locale():
-    html = read("index_v5.html")
+    # 總站殼 SSOT 在 index.html；index_v5.html 僅轉址
+    html = read("index.html")
     assert "b100_chrome_i18n.js" in html
     assert "hub_chrome_i18n_pack.js" in html
     assert "hub-lang-pills" in html
@@ -25,6 +26,8 @@ def test_index_v5_wires_ui_locale():
     assert "getUiLocale" in html
     assert "applyHubChromeI18n" in html
     assert "refreshHubI18nUi" in html
+    assert "b100_lang_menu.js" in html
+    assert "hubLangMenu" in html
 
 
 def test_bridge_always_en_for_vi_id():
