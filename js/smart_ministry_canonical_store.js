@@ -70,12 +70,13 @@
 
     function emptyMain() {
         return {
-            schema_version: 1,
+            schema_version: 1.1,
             talents: [],
             talent_skill: [],
             ministry_assignment: [],
             ministries: [],
             assessments: [],
+            worship_work_orders: [],
             meta: { updated_at: nowIso(), church_id: getChurchId() }
         };
     }
@@ -89,7 +90,9 @@
         if (!Array.isArray(data.ministry_assignment)) data.ministry_assignment = [];
         if (!Array.isArray(data.ministries)) data.ministries = [];
         if (!Array.isArray(data.assessments)) data.assessments = [];
+        if (!Array.isArray(data.worship_work_orders)) data.worship_work_orders = [];
         if (data.schema_version == null) data.schema_version = 1;
+        if (Number(data.schema_version) < 1.1) data.schema_version = 1.1;
         if (!data.meta) data.meta = {};
         if (!data.meta.church_id) data.meta.church_id = getChurchId();
         return data;
@@ -210,6 +213,248 @@
             return loadMain().assessments.filter(function (a) {
                 return String(a.talent_id) === tid;
             });
+        },
+
+        /** 聖詩裝備（assessments.type = hymn_equipment）；每位 talent 保留最新一筆邏輯＝覆寫同 type */
+        getHymnEquipment: function (talentId) {
+            var tid = String(talentId || '');
+            if (!tid) return null;
+            var rows = loadMain().assessments.filter(function (a) {
+                return String(a.talent_id) === tid && a.type === 'hymn_equipment';
+            });
+            if (!rows.length) return null;
+            rows.sort(function (a, b) {
+                return String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || ''));
+            });
+            return rows[0];
+        },
+
+        saveHymnEquipment: function (talentId, payload, summary) {
+            var tid = String(talentId || '');
+            if (!tid) return { success: false, error: 'missing_talent_id' };
+            var m = loadMain();
+            var existingIdx = -1;
+            m.assessments.forEach(function (a, i) {
+                if (String(a.talent_id) === tid && a.type === 'hymn_equipment') existingIdx = i;
+            });
+            var pl = payload || {};
+            var rec = {
+                id: existingIdx >= 0 ? m.assessments[existingIdx].id : uid('asm'),
+                talent_id: tid,
+                church_id: getChurchId(),
+                type: 'hymn_equipment',
+                instrument_version: 'worship_v1',
+                scoring_version: 'v1',
+                payload: {
+                    roles: Array.isArray(pl.roles) ? pl.roles : [],
+                    theme_ids: Array.isArray(pl.theme_ids) ? pl.theme_ids : [],
+                    season_ids: Array.isArray(pl.season_ids) ? pl.season_ids : [],
+                    difficulty_max: pl.difficulty_max || 'unknown',
+                    unit_done: Array.isArray(pl.unit_done) ? pl.unit_done : [],
+                    notes: String(pl.notes || '')
+                },
+                summary: summary || { label: 'hymn_equipment' },
+                created_at: existingIdx >= 0 ? m.assessments[existingIdx].created_at : nowIso(),
+                updated_at: nowIso()
+            };
+            if (existingIdx >= 0) m.assessments[existingIdx] = rec;
+            else m.assessments.push(rec);
+            saveMain(m);
+            return { success: true, record: rec };
+        },
+
+        listHymnEquipmentAll: function () {
+            var m = loadMain();
+            var byTalent = {};
+            m.assessments.forEach(function (a) {
+                if (a.type !== 'hymn_equipment') return;
+                var tid = String(a.talent_id);
+                var prev = byTalent[tid];
+                if (!prev || String(a.updated_at || '') > String(prev.updated_at || '')) byTalent[tid] = a;
+            });
+            return Object.keys(byTalent).map(function (k) {
+                return byTalent[k];
+            });
+        },
+
+        listWorshipWorkOrders: function () {
+            return loadMain().worship_work_orders.slice();
+        },
+
+        getWorshipWorkOrder: function (workOrderId) {
+            var id = String(workOrderId || '');
+            return (
+                loadMain().worship_work_orders.filter(function (w) {
+                    return String(w.work_order_id) === id;
+                })[0] || null
+            );
+        },
+
+        saveWorshipWorkOrder: function (order) {
+            if (!order || !order.work_order_id) return { success: false, error: 'missing_work_order_id' };
+            var m = loadMain();
+            var rec = {
+                work_order_id: String(order.work_order_id),
+                title: String(order.title || ''),
+                when: String(order.when || ''),
+                plan_id: String(order.plan_id || ''),
+                scene_id: String(order.scene_id || ''),
+                roles_needed: Array.isArray(order.roles_needed) ? order.roles_needed.slice() : [],
+                theme_hint_ids: Array.isArray(order.theme_hint_ids) ? order.theme_hint_ids.slice() : [],
+                status: order.status || 'open',
+                signups: Array.isArray(order.signups) ? order.signups : [],
+                assignee_talent_ids: Array.isArray(order.assignee_talent_ids) ? order.assignee_talent_ids : [],
+                allow_cross_help: !!order.allow_cross_help,
+                notes: String(order.notes || ''),
+                created_at: order.created_at || nowIso(),
+                updated_at: nowIso()
+            };
+            var idx = -1;
+            m.worship_work_orders.forEach(function (w, i) {
+                if (String(w.work_order_id) === rec.work_order_id) idx = i;
+            });
+            if (idx >= 0) {
+                rec.created_at = m.worship_work_orders[idx].created_at || rec.created_at;
+                if (order.allow_cross_help == null && m.worship_work_orders[idx].allow_cross_help) {
+                    rec.allow_cross_help = true;
+                }
+                m.worship_work_orders[idx] = rec;
+            } else m.worship_work_orders.unshift(rec);
+            saveMain(m);
+            return { success: true, record: rec };
+        },
+
+        createWorshipWorkOrder: function (fields) {
+            fields = fields || {};
+            return this.saveWorshipWorkOrder({
+                work_order_id: uid('wo'),
+                title: fields.title || '崇拜服事工單',
+                when: fields.when || '',
+                plan_id: fields.plan_id || '',
+                scene_id: fields.scene_id || '',
+                roles_needed: fields.roles_needed || ['song_leader'],
+                theme_hint_ids: fields.theme_hint_ids || [],
+                status: 'open',
+                signups: [],
+                assignee_talent_ids: [],
+                allow_cross_help: !!fields.allow_cross_help,
+                notes: fields.notes || ''
+            });
+        },
+
+        signupWorshipWorkOrder: function (workOrderId, talentId, role) {
+            var tid = String(talentId || '');
+            if (!tid) return { success: false, error: 'missing_talent_id' };
+            var m = loadMain();
+            var idx = m.worship_work_orders.findIndex(function (w) {
+                return String(w.work_order_id) === String(workOrderId);
+            });
+            if (idx < 0) return { success: false, error: 'not_found' };
+            var w = m.worship_work_orders[idx];
+            if (w.status !== 'open') return { success: false, error: 'not_open' };
+            w.signups = w.signups || [];
+            var dup = w.signups.some(function (s) {
+                return String(s.talent_id) === tid && String(s.role) === String(role || '') && s.status !== 'withdrawn';
+            });
+            if (dup) return { success: false, error: 'already_signed' };
+            w.signups.push({
+                talent_id: tid,
+                role: String(role || ''),
+                status: 'applied',
+                at: nowIso()
+            });
+            w.updated_at = nowIso();
+            m.worship_work_orders[idx] = w;
+            saveMain(m);
+            return { success: true, record: w };
+        },
+
+        setSignupStatus: function (workOrderId, talentId, role, status) {
+            var m = loadMain();
+            var idx = m.worship_work_orders.findIndex(function (w) {
+                return String(w.work_order_id) === String(workOrderId);
+            });
+            if (idx < 0) return { success: false, error: 'not_found' };
+            var w = m.worship_work_orders[idx];
+            var hit = (w.signups || []).filter(function (s) {
+                return String(s.talent_id) === String(talentId) && String(s.role) === String(role || '');
+            })[0];
+            if (!hit) return { success: false, error: 'signup_not_found' };
+            hit.status = status;
+            hit.reviewed_at = nowIso();
+            if (status === 'confirmed') {
+                w.assignee_talent_ids = w.assignee_talent_ids || [];
+                if (w.assignee_talent_ids.indexOf(String(talentId)) < 0) {
+                    w.assignee_talent_ids.push(String(talentId));
+                }
+            }
+            w.updated_at = nowIso();
+            m.worship_work_orders[idx] = w;
+            saveMain(m);
+            return { success: true, record: w };
+        },
+
+        /** 工找人：依裝備 roles／theme 輕量加分；不自動指派 */
+        suggestForWorshipWorkOrder: function (workOrderId) {
+            var w = this.getWorshipWorkOrder(workOrderId);
+            if (!w) return [];
+            var equip = this.listHymnEquipmentAll();
+            var talents = this.listTalents();
+            var nameOf = {};
+            talents.forEach(function (t) {
+                nameOf[String(t.talent_id)] = t.name || t.talent_id;
+            });
+            var needed = w.roles_needed || [];
+            var themes = w.theme_hint_ids || [];
+            var out = [];
+            equip.forEach(function (eq) {
+                var t = talents.filter(function (x) {
+                    return String(x.talent_id) === String(eq.talent_id);
+                })[0];
+                if (t && (t.status === 'pause_service' || t.service_status === 'pause')) return;
+                var mc = t && t.matching_constraints;
+                if (typeof mc === 'string') {
+                    try {
+                        mc = JSON.parse(mc);
+                    } catch (e) {
+                        mc = {};
+                    }
+                }
+                if (mc && mc.hard_stop) return;
+                var pl = eq.payload || {};
+                var roles = pl.roles || [];
+                var score = 0;
+                var reasons = [];
+                needed.forEach(function (r) {
+                    if (roles.indexOf(r) >= 0) {
+                        score += 3;
+                        reasons.push('角色:' + r);
+                    }
+                });
+                themes.forEach(function (th) {
+                    if ((pl.theme_ids || []).indexOf(th) >= 0) {
+                        score += 2;
+                        reasons.push('主題:' + th);
+                    }
+                });
+                if (score <= 0 && needed.length) return;
+                if (score <= 0) {
+                    score = 1;
+                    reasons.push('有聖詩裝備');
+                }
+                out.push({
+                    talent_id: eq.talent_id,
+                    name: nameOf[String(eq.talent_id)] || eq.talent_id,
+                    score: score,
+                    reasons: reasons,
+                    roles: roles,
+                    theme_ids: pl.theme_ids || []
+                });
+            });
+            out.sort(function (a, b) {
+                return b.score - a.score;
+            });
+            return out;
         },
 
         /** 以技能列陣列覆寫該人才之 talent_skill（canonical 唯一真相） */

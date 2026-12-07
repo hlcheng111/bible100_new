@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>服事工單／聖詩裝備 | Smart Ministry</title>
+  <link rel="stylesheet" href="../church_ministry/css/worship_theme.css" />
+  <style>
+    * { box-sizing: border-box; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-bottom:8px; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:var(--text-muted); font-weight:700; }
+    .grow { flex:1 1 140px; }
+    input, select, textarea {
+      font:inherit; border:1px solid var(--border); border-radius:8px;
+      padding:8px 10px; background:#fff; color:var(--text-main);
+    }
+    textarea { min-height:52px; width:100%; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+    button.act, .btn {
+      font:inherit; font-weight:700; font-size:0.88rem; padding:8px 12px;
+      border-radius:8px; border:1px solid var(--border); background:#fff;
+      cursor:pointer; text-decoration:none; color:var(--text-main);
+    }
+    .msg { font-size:0.85rem; color:var(--zone-create-deep); min-height:1.2em; margin-top:8px; }
+    .msg.err { color:#b91c1c; }
+    .checks { display:flex; flex-wrap:wrap; gap:10px; font-size:0.88rem; margin:8px 0; }
+    .checks label { flex-direction:row; align-items:center; color:var(--text-main); font-size:0.88rem; }
+    .panel { display:none; } .panel.on { display:block; }
+    .plan-grid {
+      display:grid; grid-template-columns:1.1fr 0.9fr; gap:14px; align-items:start;
+    }
+    @media (max-width:820px) { .plan-grid { grid-template-columns:1fr; } }
+    .field-ex { font-weight:500; color:var(--text-faint); font-size:0.72rem; }
+  </style>
+  <script src="../js/shell_nav.js"></script>
+  <script src="../church_ministry/js/ae_worship_content_nav.js"></script>
+</head>
+<body class="worship-theme" data-b100-module="smart_ministry" data-b100-page="worship_workbench">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="崇拜工作流導覽">
+      <div class="brand">
+        <strong>服事工單 · 聖詩裝備</strong>
+        <span>Smart Ministry · 只換右欄</span>
+      </div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="../church_ministry/modules/worship/worship-set-editor.html">崇拜詩單</a>
+        <a class="on" href="worship_workbench.html">服事工單</a>
+        <a data-b100-nav="content" target="contentFrame" href="../church_ministry/modules/worship/worship-guide.html">操作指引</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../church_ministry/workbenches/dept_A_worship.html">← A 部門台</a>
+      </div>
+    </nav>
+
+    <header class="worship-hero">
+      <h1>服事工單 · 聖詩裝備</h1>
+      <p>幫某場崇拜徵求服事人手。建議先綁定詩單，才會出現「本場配套資源」。系統不會自動派工，也不會改詩歌庫。</p>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="on" data-tab="plan">排服事需求（策劃）</button>
+      <button type="button" data-tab="mine">同工認領與裝備</button>
+    </div>
+
+    <div class="panel on" id="panel-plan">
+      <div class="plan-grid">
+        <section class="zone-card zone-create">
+          <h2>① 建立服事工單</h2>
+          <p class="zone-hint">上方必填；選填可略過。確認指派才會標記人選——不會自動派人。</p>
+          <div class="row">
+            <label class="grow">標題（必填）
+              <span class="field-ex">例：主日早堂 · 領詩與司琴</span>
+              <input id="woTitle" value="主日領詩／司琴" />
+            </label>
+            <label class="grow">日期時間
+              <span class="field-ex">例：2026-05-10 09:00</span>
+              <input id="woWhen" placeholder="2026-05-10 09:00" />
+            </label>
+          </div>
+          <p class="zone-hint" style="margin-bottom:4px">需要哪些角色？（可多選）</p>
+          <div class="checks" id="woRoles">
+            <label><input type="checkbox" value="song_leader" checked /> 領詩</label>
+            <label><input type="checkbox" value="pianist" /> 司琴</label>
+            <label><input type="checkbox" value="organist" /> 風琴</label>
+            <label><input type="checkbox" value="choir_director" /> 詩班指揮</label>
+            <label><input type="checkbox" value="hymn_teacher" /> 教詩</label>
+          </div>
+          <div class="optional-block">
+            <p class="opt-title">關聯詩單（建議綁定）</p>
+            <div class="row">
+              <label class="grow">選擇本場詩單
+                <span class="field-ex">來自崇拜詩單庫；綁定後下方出現本場資源</span>
+                <select id="woPlan">
+                  <option value="">— 暫不綁定 —</option>
+                </select>
+              </label>
+              <label class="grow">場景編號
+                <span class="field-ex">可留空</span>
+                <input id="woScene" placeholder="可留空" />
+              </label>
+            </div>
+            <div id="createResourcePack" class="resource-pack" hidden>
+              <h4>本場配套資源</h4>
+              <p class="res-meta">綁定成功才顯示。標「僅入口」＝有連結與參數，尚不自動預載本場資料。</p>
+              <div id="createResLinks"></div>
+            </div>
+            <p class="res-empty" id="createResHint">尚未綁定詩單：仍可開工單；綁定後才顯示本場配套資源（唱／懂／活／服、團隊、工作坊）。</p>
+            <label>主題關鍵字
+              <span class="field-ex">例：grace, sending</span>
+              <input id="woThemes" placeholder="grace, sending" />
+            </label>
+            <label>備註
+              <textarea id="woNotes" placeholder="例如：崇拜前 30 分鐘集合練唱"></textarea>
+            </label>
+            <div class="checks" style="margin:8px 0 0">
+              <label><input type="checkbox" id="woCross" /> 可跨堂求助（須先開跨教會開關；預設不勾）</label>
+            </div>
+          </div>
+          <div class="btns">
+            <button type="button" class="act primary btn-worship-primary" id="btnCreateWo">建立徵求工單</button>
+            <button type="button" class="act btn-worship-guide" id="btnDemoWo">一鍵載入示範工單</button>
+            <a class="btn" href="../church_ministry/modules/worship/worship-set-editor.html">去建詩單 →</a>
+          </div>
+          <div class="msg" id="planMsg"></div>
+        </section>
+
+        <section class="zone-card zone-guide">
+          <h2>建立後會怎樣？</h2>
+          <p class="zone-hint">
+            按下建立後，這張單會出現在下方「開放中的工單」，狀態為<strong>徵求中</strong>。
+            系統<strong>不會自動派工</strong>，也<strong>不會改動詩歌庫</strong>。同工可在「同工認領與裝備」報名，再由策劃手動確認。
+          </p>
+          <div class="demo-preview" id="demoPreview">
+            <strong>示範預覽：主日早堂 · 領詩與司琴</strong>
+            <span class="badge open">徵求中</span>
+            <p class="hint" style="margin:8px 0 0">
+              2026-05-10 09:00｜所需角色：領詩、司琴<br>
+              主題關鍵字 grace, sending｜可未綁定詩單<br>
+              早堂崇拜前 30 分鐘集合練唱（示範說明）
+            </p>
+            <p class="hint" style="margin:8px 0 0">不確定怎填？按左側「一鍵載入示範工單」立刻看真實清單。</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="zone-card zone-list">
+        <h2>② 開放中的工單</h2>
+        <p class="zone-hint">這裡列出已建立的徵求單；狀態徽章一眼可辨。</p>
+        <div id="woList"></div>
+      </section>
+    </div>
+
+    <div class="panel" id="panel-mine">
+      <section class="zone-card zone-create">
+        <h2>選擇同工</h2>
+        <p class="zone-hint">請選擇已在智慧事奉登錄的同工。還沒有名單時，請先到註冊／人才頁。</p>
+        <div class="row">
+          <label class="grow">同工
+            <select id="talentSel"><option value="">— 選擇 —</option></select>
+          </label>
+          <button type="button" class="act" id="btnRefreshTalents">重新載入名單</button>
+        </div>
+      </section>
+      <section class="zone-card zone-create">
+        <h2>我的聖詩裝備</h2>
+        <p class="zone-hint">填一次即可；之後工單建議人選會參考這裡（仍可忽略）。</p>
+        <div class="checks" id="eqRoles">
+          <label><input type="checkbox" value="song_leader" /> 領詩</label>
+          <label><input type="checkbox" value="pianist" /> 司琴</label>
+          <label><input type="checkbox" value="organist" /> 風琴</label>
+          <label><input type="checkbox" value="choir_director" /> 詩班指揮</label>
+          <label><input type="checkbox" value="hymn_teacher" /> 教詩</label>
+        </div>
+        <label>擅長主題關鍵字（選填）<input id="eqThemes" placeholder="grace, sending" /></label>
+        <label>擅長節期關鍵字（選填）<input id="eqSeasons" placeholder="easter, advent" /></label>
+        <label>可應付最高難度
+          <select id="eqDiff">
+            <option value="easy">易</option>
+            <option value="medium" selected>中</option>
+            <option value="hard">較難</option>
+            <option value="unknown">未標</option>
+          </select>
+        </label>
+        <label>已完成學習單元（選填）<input id="eqUnits" placeholder="unit-07" /></label>
+        <label>備註<textarea id="eqNotes"></textarea></label>
+        <div class="btns"><button type="button" class="act primary" id="btnSaveEq">儲存裝備</button></div>
+        <div class="msg" id="eqMsg"></div>
+      </section>
+      <section class="zone-card zone-list">
+        <h2>開放工單（我要報名）</h2>
+        <div id="openList"></div>
+      </section>
+    </div>
+
+    <details class="tech-footer">
+      <summary>技術與資料資訊（進階）</summary>
+      <p style="margin:8px 0 0">
+        契約 <a href="../church_ministry/docs/WORSHIP_WORK_ORDER_V1.md" target="_blank" rel="noopener">WORSHIP_WORK_ORDER_V1</a>
+        · 資料鍵 <code>bible100_smart_ministry_main</code>
+        · <a data-b100-nav="content" target="contentFrame" href="../church_ministry/modules/worship/worship-cross-hub.html">跨教會 Hub（預設關）</a>
+        · <a data-b100-nav="content" target="contentFrame" href="talent_ministry_matching.html">一般配對台</a>
+      </p>
+    </details>
+  </div>
+
+  <script src="../js/smart_ministry_canonical_store.js"></script>
+  <script src="../church_ministry/js/ae_worship_sunday_plan.js"></script>
+  <script src="../church_ministry/js/ae_worship_cross_church.js"></script>
+  <script>
+    (function () {
+      var C = window.SmartMinistryCanonical;
+      if (!C) {
+        document.body.innerHTML = "<p style='padding:16px'>缺少 SmartMinistryCanonical</p>";
+        return;
+      }
+      var P = window.WorshipSundayPlan || null;
+
+      var ROLE_ZH = {
+        song_leader: "領詩",
+        pianist: "司琴",
+        organist: "風琴",
+        choir_director: "詩班指揮",
+        hymn_teacher: "教詩"
+      };
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      }
+      function msg(id, t, err) {
+        var el = document.getElementById(id);
+        el.textContent = t || "";
+        el.className = "msg" + (err ? " err" : "");
+      }
+      function checkedValues(hostId) {
+        return Array.prototype.slice
+          .call(document.querySelectorAll("#" + hostId + ' input[type="checkbox"]:checked'))
+          .map(function (c) { return c.value; });
+      }
+      function setChecked(hostId, values) {
+        var set = {};
+        (values || []).forEach(function (v) { set[v] = true; });
+        document.querySelectorAll("#" + hostId + ' input[type="checkbox"]').forEach(function (c) {
+          c.checked = !!set[c.value];
+        });
+      }
+      function splitIds(s) {
+        return String(s || "").split(/[,，\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      }
+      function statusBadge(st) {
+        if (st === "open") return '<span class="worship-tag tag-pending badge open">徵求中</span>';
+        if (st === "filled") return '<span class="worship-tag tag-ready badge filled">已安排</span>';
+        return '<span class="worship-tag tag-closed badge closed">已關閉</span>';
+      }
+      function rolesZh(arr) {
+        return (arr || [])
+          .map(function (r) {
+            return ROLE_ZH[r] || r;
+          })
+          .join("、");
+      }
+
+      function planLabel(plan) {
+        if (!plan) return "";
+        var bits = [];
+        if (plan.date) bits.push(plan.date);
+        if (plan.theme) bits.push(plan.theme);
+        else if (plan.pulpit && plan.pulpit.sermonTitle) bits.push(plan.pulpit.sermonTitle);
+        bits.push(plan.id);
+        return bits.join(" · ");
+      }
+
+      function listPlanOptions() {
+        if (!P || typeof P.listPlans !== "function") return [];
+        try {
+          return P.listPlans() || [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function fillPlanSelect(sel, selectedId) {
+        if (!sel) return;
+        var keep = selectedId != null ? String(selectedId) : String(sel.value || "");
+        sel.innerHTML = '<option value="">— 暫不綁定 —</option>';
+        listPlanOptions().forEach(function (p) {
+          var o = document.createElement("option");
+          o.value = p.id;
+          o.textContent = planLabel(p);
+          sel.appendChild(o);
+        });
+        if (keep) sel.value = keep;
+      }
+
+      function buildContextQuery(planId, workOrderId) {
+        var pid = String(planId || "");
+        var parts = [
+          "plan_id=" + encodeURIComponent(pid),
+          "worship_set_id=" + encodeURIComponent(pid),
+          "crm_from=workbench"
+        ];
+        if (workOrderId) parts.splice(2, 0, "work_order_id=" + encodeURIComponent(workOrderId));
+        return parts.join("&");
+      }
+
+      function resLink(href, label, entryOnly) {
+        return (
+          '<a data-b100-nav="content" target="contentFrame" href="' +
+          href +
+          '"' +
+          (entryOnly ? ' class="is-wip" title="僅入口：尚未依參數自動預載本場資料"' : "") +
+          ">" +
+          label +
+          (entryOnly ? " · 僅入口" : "") +
+          "</a>"
+        );
+      }
+
+      function resourcePackHtml(planId, workOrderId) {
+        var pid = String(planId || "");
+        if (!pid) return "";
+        var q = buildContextQuery(pid, workOrderId);
+        var meta =
+          '<p class="res-meta">參數：plan_id / worship_set_id=' +
+          esc(pid) +
+          (workOrderId ? " · work_order_id=" + esc(workOrderId) : "") +
+          " · crm_from=workbench</p>";
+        var sing =
+          '<div class="res-group"><div class="res-label">🎤 唱 <span class="entry-only">僅入口</span></div><div class="res-links">' +
+          resLink("../hymn_management/ppt_generator.html?" + q, "投影歌詞", true) +
+          resLink("../church_ministry/modules/worship/song-library.html?" + q, "曲庫／樂譜", true) +
+          "</div></div>";
+        var understand =
+          '<div class="res-group"><div class="res-label">📖 懂 <span class="entry-only">僅入口</span></div><div class="res-links">' +
+          resLink("../hymn_management/practical_hymnology/resource_selector.html?" + q, "聖詩工作台／十五看法", true) +
+          resLink("../hymn_management/practical_hymnology/landing.html?" + q, "樂以載道總覽", true) +
+          "</div></div>";
+        var live =
+          '<div class="res-group"><div class="res-label">💛 活 <span class="entry-only">僅入口</span></div><div class="res-links">' +
+          resLink("../church_ministry/modules/worship/worship-scene-devotion.html?" + q, "靈修場景", true) +
+          resLink("../church_ministry/modules/worship/worship-scene-group.html?" + q, "小組／禮儀", true) +
+          "</div></div>";
+        var serve =
+          '<div class="res-group"><div class="res-label">🤝 服 <span class="entry-only">僅入口</span></div><div class="res-links">' +
+          resLink("../church_ministry/modules/worship/worship-set-editor.html?" + q, "本場詩單／程序", false) +
+          resLink("../church_ministry/modules/worship/worship-feedback-inbox.html?" + q, "提交反饋", true) +
+          "</div></div>";
+        var team =
+          '<div class="res-group"><div class="res-label">📋 團隊與主日桌 <span class="entry-only">僅入口</span></div><div class="res-links">' +
+          resLink("../church_ministry/modules/worship/worship-sunday-desk.html?" + q, "主日敬拜桌", true) +
+          resLink("../church_ministry/modules/worship/choir-team.html?" + q, "詩班團隊", true) +
+          resLink("../church_ministry/modules/worship/instrument-team.html?" + q, "樂器團隊", true) +
+          resLink("../church_ministry/modules/worship/worship-scene-choir.html?" + q, "詩班場景", true) +
+          "</div></div>";
+        var workshop =
+          '<div class="res-group"><div class="res-label">🎓 工作坊 <span class="entry-only">僅入口</span></div><div class="res-links">' +
+          resLink(
+            "../hymn_management/practical_hymnology/Applied-Hymnology/index.html?" + q,
+            "8 週 Applied Hymnology",
+            true
+          ) +
+          "</div></div>";
+        return meta + sing + understand + live + serve + team + workshop;
+      }
+
+      function refreshCreateResources() {
+        var planId = document.getElementById("woPlan").value;
+        var pack = document.getElementById("createResourcePack");
+        var links = document.getElementById("createResLinks");
+        var hint = document.getElementById("createResHint");
+        if (!planId) {
+          if (pack) pack.hidden = true;
+          if (hint) hint.hidden = false;
+          if (links) links.innerHTML = "";
+          return;
+        }
+        if (hint) hint.hidden = true;
+        if (pack) pack.hidden = false;
+        if (links) links.innerHTML = resourcePackHtml(planId, "");
+      }
+
+      fillPlanSelect(document.getElementById("woPlan"), "");
+      var params = new URLSearchParams(location.search);
+      var inboundPlan = params.get("plan_id") || params.get("worship_set_id") || "";
+      if (inboundPlan) {
+        fillPlanSelect(document.getElementById("woPlan"), inboundPlan);
+      } else if (P && typeof P.getActivePlan === "function") {
+        var active = P.getActivePlan();
+        if (active && active.id) fillPlanSelect(document.getElementById("woPlan"), active.id);
+      }
+      refreshCreateResources();
+      document.getElementById("woPlan").addEventListener("change", refreshCreateResources);
+
+      document.querySelectorAll(".tabs button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tabs button").forEach(function (b) { b.classList.remove("on"); });
+          btn.classList.add("on");
+          document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("on"); });
+          document.getElementById("panel-" + btn.getAttribute("data-tab")).classList.add("on");
+        });
+      });
+
+      function talentName(tid) {
+        var t = C.loadTalentById(tid);
+        return (t && (t.name || t.talent_id)) || tid;
+      }
+
+      function refreshTalents() {
+        var sel = document.getElementById("talentSel");
+        var cur = sel.value;
+        sel.innerHTML = '<option value="">— 選擇 —</option>';
+        C.listTalents().forEach(function (t) {
+          var o = document.createElement("option");
+          o.value = t.talent_id;
+          o.textContent = (t.name || t.talent_id) + " (" + t.talent_id + ")";
+          sel.appendChild(o);
+        });
+        if (cur) sel.value = cur;
+      }
+
+      function loadEquipmentForm() {
+        var tid = document.getElementById("talentSel").value;
+        if (!tid) return;
+        var eq = C.getHymnEquipment(tid);
+        var pl = (eq && eq.payload) || {};
+        setChecked("eqRoles", pl.roles || []);
+        document.getElementById("eqThemes").value = (pl.theme_ids || []).join(", ");
+        document.getElementById("eqSeasons").value = (pl.season_ids || []).join(", ");
+        document.getElementById("eqDiff").value = pl.difficulty_max || "medium";
+        document.getElementById("eqUnits").value = (pl.unit_done || []).join(", ");
+        document.getElementById("eqNotes").value = pl.notes || "";
+      }
+
+      function renderWoList() {
+        var host = document.getElementById("woList");
+        var list = C.listWorshipWorkOrders();
+        if (!list.length) {
+          host.innerHTML =
+            '<div class="empty"><h3>還沒有服事工單</h3><p class="hint">建立第一張徵求單，或先載入示範看看完成會長怎樣。</p><div class="btns" style="justify-content:center"><button type="button" class="act primary" id="btnEmptyCreate">立即建立第一張</button><button type="button" class="act" id="btnEmptyDemo">載入示範工單</button></div></div>';
+          var ec = document.getElementById("btnEmptyCreate");
+          var ed = document.getElementById("btnEmptyDemo");
+          if (ec) ec.addEventListener("click", function () { document.getElementById("woTitle").focus(); });
+          if (ed) ed.addEventListener("click", loadDemoWo);
+          return;
+        }
+        host.innerHTML = list
+          .map(function (w) {
+            var sug = C.suggestForWorshipWorkOrder(w.work_order_id);
+            var sugHtml = sug.length
+              ? "<p class='hint'><strong>建議人選（可忽略）</strong>：" +
+                sug
+                  .slice(0, 6)
+                  .map(function (s) {
+                    return esc(s.name) + "（" + esc(s.reasons.join("·")) + "）";
+                  })
+                  .join("； ") +
+                "</p>"
+              : "<p class='hint'>尚無裝備相符建議（請同工先填聖詩裝備）。</p>";
+            var signs = (w.signups || [])
+              .filter(function (s) { return s.status !== "withdrawn"; })
+              .map(function (s) {
+                return (
+                  "<div class='hint'>" +
+                  esc(talentName(s.talent_id)) +
+                  " · " +
+                  esc(ROLE_ZH[s.role] || s.role) +
+                  " · " +
+                  esc(s.status === "confirmed" ? "已確認" : s.status === "applied" ? "已報名" : s.status) +
+                  ' <button type="button" class="act" data-confirm="' +
+                  esc(w.work_order_id) +
+                  '" data-tid="' +
+                  esc(s.talent_id) +
+                  '" data-role="' +
+                  esc(s.role) +
+                  '">確認</button> <button type="button" class="act" data-reject="' +
+                  esc(w.work_order_id) +
+                  '" data-tid="' +
+                  esc(s.talent_id) +
+                  '" data-role="' +
+                  esc(s.role) +
+                  '">撤回標示</button></div>'
+                );
+              })
+              .join("");
+            var planBlock = w.plan_id
+              ? '<div class="resource-pack"><h4>本場配套資源 · 詩單 ' +
+                esc(w.plan_id) +
+                "</h4>" +
+                resourcePackHtml(w.plan_id, w.work_order_id) +
+                "</div>"
+              : '<div class="resource-pack"><h4>尚未綁定詩單</h4><p class="res-empty">綁定成功後才顯示唱／懂／活／服、團隊、工作坊入口。</p>' +
+                '<div class="row" style="margin-top:6px"><label class="grow">選擇詩單<select data-bind-plan="' +
+                esc(w.work_order_id) +
+                '"><option value="">— 選擇 —</option></select></label>' +
+                '<button type="button" class="act primary" data-do-bind="' +
+                esc(w.work_order_id) +
+                '">綁定</button></div></div>';
+            return (
+              '<div class="item"><strong>' +
+              esc(w.title) +
+              "</strong> " +
+              statusBadge(w.status) +
+              "<br><span class='hint'>" +
+              esc(w.when || "時間未填") +
+              "｜所需角色：" +
+              esc(rolesZh(w.roles_needed) || "—") +
+              "<br>" +
+              (w.plan_id ? "關聯詩單 " + esc(w.plan_id) : "未綁定詩單") +
+              (w.theme_hint_ids && w.theme_hint_ids.length
+                ? "｜主題 " + esc(w.theme_hint_ids.join(", "))
+                : "") +
+              (w.allow_cross_help ? "｜可跨堂求助" : "") +
+              "</span>" +
+              planBlock +
+              sugHtml +
+              (signs || "<p class='hint'>尚無報名</p>") +
+              '<div class="btns"><button type="button" class="act" data-close="' +
+              esc(w.work_order_id) +
+              '">關閉工單</button>' +
+              (w.allow_cross_help
+                ? '<button type="button" class="act" data-pub="' +
+                  esc(w.work_order_id) +
+                  '">發佈／更新互助板</button>'
+                : "") +
+              "</div></div>"
+            );
+          })
+          .join("");
+
+        host.querySelectorAll("select[data-bind-plan]").forEach(function (sel) {
+          fillPlanSelect(sel, "");
+        });
+        host.querySelectorAll("[data-do-bind]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var wid = btn.getAttribute("data-do-bind");
+            var sel = host.querySelector('select[data-bind-plan="' + wid + '"]');
+            var pid = sel ? sel.value : "";
+            if (!pid) {
+              msg("planMsg", "請先選擇詩單再綁定", true);
+              return;
+            }
+            var w = C.getWorshipWorkOrder(wid);
+            if (!w) return;
+            w.plan_id = pid;
+            C.saveWorshipWorkOrder(w);
+            msg("planMsg", "已綁定詩單 " + pid + "，本場資源已出現。");
+            renderWoList();
+            renderOpen();
+          });
+        });
+
+        host.querySelectorAll("[data-confirm]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            C.setSignupStatus(btn.getAttribute("data-confirm"), btn.getAttribute("data-tid"), btn.getAttribute("data-role"), "confirmed");
+            msg("planMsg", "已確認指派（手動）。同工可在認領頁看到結果。");
+            renderWoList();
+            renderOpen();
+          });
+        });
+        host.querySelectorAll("[data-reject]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            C.setSignupStatus(btn.getAttribute("data-reject"), btn.getAttribute("data-tid"), btn.getAttribute("data-role"), "withdrawn");
+            renderWoList();
+            renderOpen();
+          });
+        });
+        host.querySelectorAll("[data-close]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var w = C.getWorshipWorkOrder(btn.getAttribute("data-close"));
+            if (!w) return;
+            w.status = "closed";
+            C.saveWorshipWorkOrder(w);
+            if (window.WorshipCrossChurch && w.allow_cross_help) {
+              window.WorshipCrossChurch.publishWorkOrderHelp(w);
+            }
+            renderWoList();
+            renderOpen();
+          });
+        });
+        host.querySelectorAll("[data-pub]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var w = C.getWorshipWorkOrder(btn.getAttribute("data-pub"));
+            if (!w || !window.WorshipCrossChurch) return;
+            w.allow_cross_help = true;
+            C.saveWorshipWorkOrder(w);
+            var pub = window.WorshipCrossChurch.publishWorkOrderHelp(w);
+            msg(
+              "planMsg",
+              pub.success
+                ? "已更新互助板"
+                : "失敗：" +
+                    (pub.error === "cross_disabled" ? "請先開啟跨教會開關" : pub.error || ""),
+              !pub.success
+            );
+          });
+        });
+      }
+
+      function renderOpen() {
+        var host = document.getElementById("openList");
+        var tid = document.getElementById("talentSel").value;
+        var open = C.listWorshipWorkOrders().filter(function (w) { return w.status === "open"; });
+        if (!open.length) {
+          host.innerHTML = "<p class='hint'>目前沒有徵求中的工單。</p>";
+          return;
+        }
+        host.innerHTML = open
+          .map(function (w) {
+            var roleOpts = (w.roles_needed || [])
+              .map(function (r) {
+                return '<option value="' + esc(r) + '">' + esc(ROLE_ZH[r] || r) + "</option>";
+              })
+              .join("");
+            return (
+              '<div class="item"><strong>' +
+              esc(w.title) +
+              "</strong> " +
+              statusBadge("open") +
+              "<br><span class='hint'>" +
+              esc(w.when || "") +
+              " · " +
+              (w.plan_id ? "詩單 " + esc(w.plan_id) : "未綁定詩單") +
+              '</span><div class="row"><label>報名角色<select data-role-for="' +
+              esc(w.work_order_id) +
+              '">' +
+              roleOpts +
+              '</select></label><button type="button" class="act primary" data-apply="' +
+              esc(w.work_order_id) +
+              '">我要報名</button></div></div>'
+            );
+          })
+          .join("");
+        host.querySelectorAll("[data-apply]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (!tid) {
+              msg("eqMsg", "請先選擇同工", true);
+              return;
+            }
+            var wid = btn.getAttribute("data-apply");
+            var roleSel = host.querySelector('select[data-role-for="' + wid + '"]');
+            var r = C.signupWorshipWorkOrder(wid, tid, roleSel ? roleSel.value : "");
+            if (!r.success) msg("eqMsg", "報名失敗：" + (r.error || ""), true);
+            else msg("eqMsg", "已報名（待策劃確認）");
+            renderWoList();
+            renderOpen();
+          });
+        });
+      }
+
+      function loadDemoWo() {
+        document.getElementById("woTitle").value = "主日早堂：領詩與司琴服事";
+        document.getElementById("woWhen").value = "2026-05-10 09:00";
+        document.getElementById("woThemes").value = "grace, sending";
+        document.getElementById("woNotes").value = "早堂崇拜前 30 分鐘集合練唱，歌單已初步安排聖靈降臨主題詩歌。";
+        document.getElementById("woCross").checked = false;
+        setChecked("woRoles", ["song_leader", "pianist"]);
+        var plans = listPlanOptions();
+        if (plans.length && !document.getElementById("woPlan").value) {
+          fillPlanSelect(document.getElementById("woPlan"), plans[0].id);
+          refreshCreateResources();
+        }
+        document.getElementById("btnCreateWo").click();
+        msg(
+          "planMsg",
+          document.getElementById("woPlan").value
+            ? "已依示範內容建立工單並綁定詩單；下方可見本場資源。"
+            : "已建立示範工單（尚無詩單可綁；可先到詩單編輯器建一張）。"
+        );
+      }
+
+      document.getElementById("btnCreateWo").addEventListener("click", function () {
+        var cross = !!document.getElementById("woCross").checked;
+        var r = C.createWorshipWorkOrder({
+          title: document.getElementById("woTitle").value,
+          when: document.getElementById("woWhen").value,
+          plan_id: document.getElementById("woPlan").value,
+          scene_id: document.getElementById("woScene").value,
+          roles_needed: checkedValues("woRoles"),
+          theme_hint_ids: splitIds(document.getElementById("woThemes").value),
+          allow_cross_help: cross,
+          notes: document.getElementById("woNotes").value
+        });
+        if (r.success) {
+          var note = "工單已建立，狀態為徵求中。同工可在「同工認領與裝備」看到邀請。";
+          if (cross && window.WorshipCrossChurch) {
+            var pub = window.WorshipCrossChurch.publishWorkOrderHelp(r.record);
+            if (pub.success) note += "（已發佈互助板）";
+            else if (pub.error === "cross_disabled") note += "（跨教會開關未開，未上互助板）";
+          }
+          msg("planMsg", note);
+        } else msg("planMsg", "建立失敗", true);
+        renderWoList();
+        renderOpen();
+      });
+
+      document.getElementById("btnDemoWo").addEventListener("click", loadDemoWo);
+
+      document.getElementById("btnSaveEq").addEventListener("click", function () {
+        var tid = document.getElementById("talentSel").value;
+        if (!tid) {
+          msg("eqMsg", "請先選擇同工", true);
+          return;
+        }
+        var r = C.saveHymnEquipment(tid, {
+          roles: checkedValues("eqRoles"),
+          theme_ids: splitIds(document.getElementById("eqThemes").value),
+          season_ids: splitIds(document.getElementById("eqSeasons").value),
+          difficulty_max: document.getElementById("eqDiff").value,
+          unit_done: splitIds(document.getElementById("eqUnits").value),
+          notes: document.getElementById("eqNotes").value
+        });
+        msg("eqMsg", r.success ? "裝備已儲存" : "失敗", !r.success);
+      });
+
+      document.getElementById("talentSel").addEventListener("change", function () {
+        loadEquipmentForm();
+        renderOpen();
+      });
+      document.getElementById("btnRefreshTalents").addEventListener("click", refreshTalents);
+
+      refreshTalents();
+      renderWoList();
+      renderOpen();
+    })();
+  </script>
+</body>
+</html>

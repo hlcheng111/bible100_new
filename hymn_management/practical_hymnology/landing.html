@@ -6,8 +6,15 @@
   <title>樂以載道 · 總地圖</title>
   <link rel="stylesheet" href="door.css" />
   <style>
-    #tasks { display: none; }
+    /* 頂部 ph-bar 與本頁 #tasks 並存：殼內可二選一切區，避免只亮頂欄卻右欄空白 */
+    #tasks { display: flex; margin-top: 4px; }
+    .shell-note {
+      margin: 0 0 12px; padding: 10px 12px; border-radius: 10px;
+      background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;
+      font-size: 13px; line-height: 1.45;
+    }
     .walk { margin-top: 18px; background: #fffaf3; border-radius: 12px; padding: 12px 14px; }
+    .walk[hidden] { display: none !important; }
     .walk h2 { margin: 0 0 4px; font-size: 1rem; color: #3f2e22; }
     .walk-lead { margin: 8px 0 6px; font-size: 13px; color: #44403c; line-height: 1.45; }
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
@@ -25,6 +32,12 @@
     .kind { font-style: normal; font-size: 11px; font-weight: 800; margin-right: 6px; }
     .kind.lesson { color: #166534; }
     .kind.ask { color: #9a3412; }
+    #panel { min-height: 120px; }
+    #panel:empty::before {
+      content: "載入分區內容中…若一直空白，請 Ctrl+F5 或改點下方按鈕。";
+      display: block; padding: 12px; color: #9a3412; background: #fff7ed;
+      border-radius: 10px; border: 1px dashed #fdba74; font-size: 13px;
+    }
   </style>
   <script src="../data/ph_search_index.js"></script>
   <script src="data/disciplines_index.js"></script>
@@ -36,17 +49,17 @@
   <div class="wrap">
     <section class="hero">
       <h1>樂以載道</h1>
-      <p>你今天想做什麼？選一項，下面就展開。不用先跳去另一頁。</p>
+      <p id="heroLead">你今天想做什麼？選一項，下面就展開。不用先跳去另一頁。</p>
     </section>
     <p class="where" id="where">總地圖</p>
-    <div class="tasks" id="tasks">
+    <div class="tasks" id="tasks" role="tablist" aria-label="樂以載道分區">
       <button type="button" data-zone="find">找聖詩<small class="en">Explore Hymns</small></button>
       <button type="button" data-zone="learn">學聖詩<small class="en">Learn Through Hymns</small></button>
       <button type="button" data-zone="research">研究聖詩<small class="en">Research Hymns</small></button>
       <button type="button" data-zone="use">使用聖詩<small class="en">Use Hymns</small></button>
       <button type="button" data-zone="workshop">聖詩工作坊<small class="en">Hymn Workshop</small></button>
     </div>
-    <div id="panel"></div>
+    <div id="panel"><p class="shell-note">正在展開分區…</p></div>
     <section class="walk" id="walk" aria-labelledby="walk-title">
       <h2 id="walk-title">一首歌，也可以這樣看</h2>
       <p class="walk-lead">五站是看一首歌的順序。點一站，進前言。</p>
@@ -183,12 +196,15 @@
         "<p class='quiet'>一百一十一科全表：<a data-b100-nav='content' href='disciplines/index.html#c'>名錄 · C 學科山脈</a>。十五個方向與六條小路也在同一頁。<a data-b100-nav='content' href='resource_selector.html#sets'>課題選歌</a>仍在工作台。</p>";
     }
     function findHtml() {
-      return "<p class='lead'>找一首歌：在框裡打歌名、編號或作者。要瀏覽整本，打開全部聖詩。</p>" +
-        "<div class='search'><input id='q' type='search' placeholder='歌名、編號或作者' autocomplete='off' /></div>" +
+      var shellHint = inShell()
+        ? "<p class='shell-note'><strong>右欄沒壞。</strong>搜尋請打在<strong>左欄</strong>「找聖詩：歌名或編號」；結果留在左欄。下面兩張卡可開整本曲庫／外站索引。</p>"
+        : "<p class='lead'>找一首歌：在框裡打歌名、編號或作者。要瀏覽整本，打開全部聖詩。</p>";
+      return shellHint +
+        "<div class='search'><input id='q' type='search' placeholder='歌名、編號或作者（殼內會同步到左欄）' autocomplete='off' /></div>" +
         "<div class='local' id='local' hidden></div>" +
         "<div class='grid'><a class='card' data-b100-nav='content' href='../hymn_catalog_sort.html'><strong>全部聖詩</strong><span>打開現有曲譜表，點一列進入那一頁。</span></a>" +
         "<a class='card' data-b100-nav='content' href='explore/index.html'><strong>外站詩集索引</strong><span>十一本目錄都能點去 Hymnary。其中生命聖詩、聖徒詩歌已有前 25 首。詞和譜在外站，不下載。</span></a></div>" +
-        "<p class='quiet'>上面的框搜本站曲庫。外站詩集請開「外站詩集索引」。作者若本站歌頁上有寫，打在上面那個框就會出現。</p>";
+        "<p class='quiet'>左欄／上面的框搜本站曲庫。外站詩集請開「外站詩集索引」。</p>";
     }
     function lessonOf(s) {
       if (s.id === "hymn_most_0001") return { href: "lessons/lesson_01_all_people.html", kind: "lesson", tag: "有課", name: "普天之下萬民萬族" };
@@ -223,7 +239,7 @@
         "<a class='card' href='http://127.0.0.1:3000' target='_blank' rel='noopener noreferrer'><strong>分析這份印刷譜（草稿）</strong><span>這台電腦要另開工具才有。沒開那台機器，這裡是空的。把 MusicXML 放進去，看五線譜和音程草稿。報告要人看過，才自己抄進聖詩頁。</span></a>" +
         "<a class='card' data-b100-nav='content' href='../hymn_editor.html'><strong>編輯歌詞</strong><span>改本站某一頁。存的是本機稿。</span></a>" +
         "<a class='card' data-b100-nav='content' href='../ppt_generator.html'><strong>投影歌詞</strong><span>做成大字，可列印或存 PDF。</span></a>" +
-        "<div class='later'><strong>崇拜歌單</strong><span>未來。主日程序還沒有這一頁。</span></div>" +
+        "<a class='card' href='../../church_ministry/modules/worship/worship-set-editor.html' onclick=\"return bible100ShellNav(event,{sidebarUrl:'church_ministry/sidebar_church_layout_v1.html',contentUrl:'church_ministry/modules/worship/worship-set-editor.html'})\"><strong>崇拜詩單（A／F）</strong><span>主入口在教會敬拜桌。這裡只深鏈過去，不另做策劃系統。</span></a>" +
         "</div>" +
         "<p class='quiet'>工作空間：<a data-b100-nav='content' href='resource_selector.html#guide'>怎樣使用？</a>。課題選歌在「學聖詩」。</p>";
     }
@@ -259,28 +275,48 @@
     function render() {
       readHash();
       markTasks();
+      var walk = document.getElementById("walk");
+      var heroLead = document.getElementById("heroLead");
       function trail(item) {
         if (!item) return "";
         return esc(item.zh) + " <small class='en'>" + esc(item.en) + "</small>";
       }
-      if (zone === "find") {
-        where.innerHTML = trail(ZONES.find);
-        panel.innerHTML = findHtml();
-        bindFind();
-      } else if (zone === "learn") {
-        var g = GATES.filter(function (x) { return x.id === gate; })[0];
-        where.innerHTML = trail(ZONES.learn) + (g ? " → " + esc(g.label) + " <small class='en'>" + esc(g.en) + "</small>" : "");
-        panel.innerHTML = learnHtml();
-      } else if (zone === "research") {
-        where.innerHTML = trail(ZONES.research);
-        panel.innerHTML = researchHtml();
-      } else if (zone === "use") {
-        where.innerHTML = trail(ZONES.use);
-        panel.innerHTML = useHtml();
-      } else {
-        where.textContent = "總地圖 · 選一件事，下面展開";
-        panel.innerHTML = mapHtml();
+      try {
+        if (zone === "find") {
+          where.innerHTML = trail(ZONES.find);
+          if (heroLead) heroLead.textContent = "找聖詩：用左欄搜尋，或打開下面的曲庫入口。";
+          if (walk) walk.hidden = true;
+          panel.innerHTML = findHtml();
+          bindFind();
+        } else if (zone === "learn") {
+          var g = GATES.filter(function (x) { return x.id === gate; })[0];
+          where.innerHTML = trail(ZONES.learn) + (g ? " → " + esc(g.label) + " <small class='en'>" + esc(g.en) + "</small>" : "");
+          if (heroLead) heroLead.textContent = "學聖詩：七門課題在這一頁展開，點課題才離開。";
+          if (walk) walk.hidden = true;
+          panel.innerHTML = learnHtml();
+        } else if (zone === "research") {
+          where.innerHTML = trail(ZONES.research);
+          if (heroLead) heroLead.textContent = "研究聖詩：先看已有課文與提問入口。";
+          if (walk) walk.hidden = true;
+          panel.innerHTML = researchHtml();
+        } else if (zone === "use") {
+          where.innerHTML = trail(ZONES.use);
+          if (heroLead) heroLead.textContent = "使用聖詩：投影、編輯、帶到難題桌或崇拜詩單。";
+          if (walk) walk.hidden = true;
+          panel.innerHTML = useHtml();
+        } else {
+          where.textContent = "總地圖 · 選一件事，下面展開";
+          if (heroLead) heroLead.textContent = "你今天想做什麼？選一項，下面就展開。不用先跳去另一頁。";
+          if (walk) walk.hidden = false;
+          panel.innerHTML = mapHtml();
+        }
+      } catch (err) {
+        panel.innerHTML = "<p class='shell-note'>分區渲染失敗：" + esc(err && err.message) + "。請改點上方按鈕，或 Ctrl+F5。</p>" + mapHtml();
+        if (walk) walk.hidden = false;
       }
+      try {
+        window.parent.postMessage({ type: "ph-zone", zone: zone === "map" ? "" : zone }, "*");
+      } catch (e) {}
     }
     document.getElementById("tasks").addEventListener("click", function (e) {
       var b = e.target.closest("[data-zone]");

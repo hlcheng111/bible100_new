@@ -4,108 +4,235 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>F 詩歌應用 · 部門工作臺</title>
+  <link rel="stylesheet" href="../css/worship_theme.css" />
   <script src="../../js/shell_nav.js"></script>
   <script src="../js/decision_pack_v0.js"></script>
   <style>
-    :root { --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --accent:#4f46e5; --ok:#059669; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-      background: linear-gradient(165deg, #f8fafc, #eef2ff 40%, #ecfdf5);
-      color: var(--ink); padding: 18px 14px 40px;
+    .view-toggle {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      justify-content: space-between; margin-bottom: 12px;
+      padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; font-size: 0.85rem; box-shadow: var(--shadow-card);
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
-    .banner {
-      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
-      border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px;
+    .view-toggle label {
+      display: flex; flex-direction: row; align-items: center; gap: 6px;
+      color: var(--text-main); margin: 0; font-weight: 700; font-size: 0.85rem;
     }
-    h1 { margin: 0 0 4px; font-size: 1.35rem; }
-    .meta { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
-    .card {
-      background: #fff; border: 1px solid var(--line); border-radius: 12px;
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15,23,42,.04);
+    body.view-staff .admin-only { display: none !important; }
+    .grid3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
     }
-    .card h2 { margin: 0 0 8px; font-size: 1rem; }
-    .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; line-height: 1.5; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width:640px){ .grid3 { grid-template-columns: 1fr; } }
-    .todo {
-      border: 1px dashed #cbd5e1; border-radius: 10px; padding: 10px; background: #f8fafc;
-      font-size: 13px; min-height: 72px;
+    @media (max-width: 640px) { .grid3 { grid-template-columns: 1fr; } }
+    .week-card {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 14px; border-radius: 12px; border: 1px solid var(--zone-create-mid);
+      background: #fff; text-decoration: none; color: inherit;
+      box-shadow: var(--shadow-card); min-height: 110px;
+      transition: border-color 0.15s, transform 0.15s;
     }
-    .todo a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .week-card:hover {
+      border-color: var(--zone-create);
+      transform: translateY(-2px);
+    }
+    .week-card strong {
+      font-size: 1rem; color: var(--zone-create-deep);
+    }
+    .week-card span {
+      font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; flex: 1;
+    }
+    .week-card .go {
+      font-size: 0.82rem; font-weight: 800; color: var(--zone-create);
+    }
     .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-    a.btn, button.btn {
-      display: inline-block; padding: 8px 12px; border-radius: 8px; font-size: 13px;
-      font-weight: 700; text-decoration: none; border: 1px solid var(--line);
-      background: #fff; color: var(--ink); cursor: pointer; font-family: inherit;
+    a.btn, button.btn, span.btn {
+      display: inline-block; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem;
+      font-weight: 700; text-decoration: none; border: 1px solid var(--border);
+      background: #fff; color: var(--text-main); cursor: pointer; font-family: inherit;
     }
-    a.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    a.btn-primary {
+      background: var(--zone-create); color: #fff; border-color: var(--zone-create-deep);
+    }
+    span.btn.is-dev {
+      opacity: 0.55; cursor: default; background: var(--bg-soft); color: var(--text-faint);
+    }
+    .link-group { margin-bottom: 12px; }
+    .link-group h3 {
+      margin: 0 0 8px; font-size: 0.88rem; color: var(--text-muted); font-weight: 800;
+    }
     .goal {
-      border-left: 3px solid var(--ok); padding: 8px 10px; margin-bottom: 8px;
-      background: #f0fdf4; border-radius: 0 8px 8px 0; font-size: 13px;
+      border-left: 4px solid var(--zone-list);
+      padding: 10px 12px; margin-bottom: 8px;
+      background: var(--zone-list-soft); border-radius: 0 10px 10px 0; font-size: 0.88rem;
     }
     .goal strong { display: block; margin-bottom: 2px; }
-    .empty { font-size: 13px; color: var(--muted); }
-    .navline { font-size: 12px; margin-top: 8px; }
-    .navline a { color: var(--accent); font-weight: 600; }
+    .empty { font-size: 0.88rem; color: var(--text-muted); }
+    .navline { font-size: 0.85rem; margin-top: 8px; }
+    .navline a { color: var(--zone-create-deep); font-weight: 600; }
+    details.more-panel {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 14px; margin-bottom: 14px;
+    }
+    details.more-panel > summary {
+      cursor: pointer; font-weight: 800; font-size: 0.95rem;
+      color: var(--text-muted); padding: 6px 0;
+    }
+    details.more-panel[open] > summary { margin-bottom: 10px; color: var(--text-main); }
   </style>
 </head>
-<body data-b100-page="dept_F_hymns" data-dept="F">
-  <div class="wrap">
-    <div class="banner"><strong>示範｜正式</strong> — F 詩歌應用臺（結構同 A–E）。對齊頂欄「F 詩歌應用」；<strong>詩歌亦可從 A 敬拜臺進入</strong>。<strong>不自動改會友庫</strong>。</div>
+<body class="worship-theme view-staff" data-b100-page="dept_F_hymns" data-dept="F" data-b100-module="church_ministry">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="崇拜工作流導覽">
+      <div class="brand">
+        <strong>F 詩歌應用台</strong>
+        <span>敬拜部門總入口</span>
+      </div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="../modules/worship/worship-set-editor.html">崇拜詩單</a>
+        <a data-b100-nav="content" target="contentFrame" href="../../smart_ministry/worship_workbench.html">服事工單</a>
+        <a data-b100-nav="content" target="contentFrame" href="../modules/worship/worship-guide.html">操作指引</a>
+        <a class="on" href="dept_F_hymns.html">F 部門台</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="dept_A_worship.html">← A 敬拜臺</a>
+      </div>
+    </nav>
 
-    <h1>F 詩歌應用 · 部門工作臺</h1>
-    <p class="meta">目前規模：<strong id="sizeLabel">—</strong> · 鍵 <code>b100_planning_preview_size</code> · 切片 <code>bible100_dept_slices.F</code></p>
+    <header class="worship-hero">
+      <h1>F 詩歌應用 · 部門工作臺</h1>
+      <p>敬拜部門總入口。常用排歌與服事工具在上方；部門規劃、全貌地圖可切換管理視圖查看。不自動改會友庫。</p>
+    </header>
 
-    <section class="card">
-      <h2>本週三卡</h2>
-      <p class="hint">佔位待辦＋深鏈真頁；尚未接線的標灰。</p>
+    <div class="view-toggle">
+      <span><strong>同工視圖</strong>（預設只看本週常用）· 勾選右側展開規劃、地圖與全部入口</span>
+      <label>
+        <input type="checkbox" id="chkAdminView" />
+        部門管理視圖
+      </label>
+    </div>
+
+    <!-- ① 本週常用：穩定三卡 -->
+    <section class="zone-card zone-create">
+      <h2>本週常用</h2>
+      <p class="zone-hint">已驗收穩定，同工每天會用。點卡片直接進入。</p>
       <div class="grid3">
-        <div class="todo">
-          <strong>① 曲譜表選歌</strong><br>
-          <a href="../_landing/hymns.html">開 F 曲譜表</a>
-        </div>
-        <div class="todo">
-          <strong>② 聖詩學習</strong><br>
-          <a href="../../hymn_management/landing.html">開聖詩怎麼用</a>
-        </div>
-        <div class="todo">
-          <strong>③ 主日敬拜桌</strong><br>
-          <a href="../modules/worship/worship-sunday-desk.html">開敬拜工作桌（A）</a>
-        </div>
+        <a class="week-card" data-b100-nav="content" target="contentFrame" href="../modules/worship/worship-set-editor.html">
+          <strong>① 崇拜詩單</strong>
+          <span>建立本場歌單、調順序、匯出。只影響這一場，不改中央歌庫。</span>
+          <span class="go">打開詩單編輯器 →</span>
+        </a>
+        <a class="week-card" data-b100-nav="content" target="contentFrame" href="../../smart_ministry/worship_workbench.html">
+          <strong>② 服事工單</strong>
+          <span>徵求領詩／司琴等人手；可綁定詩單後開本場資源。不會自動派工。</span>
+          <span class="go">打開服事工單 →</span>
+        </a>
+        <a class="week-card" data-b100-nav="content" target="contentFrame" href="../modules/worship/worship-guide.html">
+          <strong>③ 操作指引</strong>
+          <span>3–5 分鐘看懂全貌與情境，再動手實作。本頁不改資料。</span>
+          <span class="go">打開培訓頁 →</span>
+        </a>
       </div>
     </section>
 
-    <section class="card">
-      <h2>規劃切片（來自決策包 · 已接受）</h2>
-      <p class="hint">讀取 <code>bible100_dept_slices.F</code>。空＝尚無長執確認項。</p>
+    <!-- ② 部門規劃與審核（管理視圖） -->
+    <section class="zone-card zone-guide admin-only" id="planSection">
+      <h2>部門規劃與審核</h2>
+      <p class="zone-hint">給部門負責人／長執：已接受的規劃切片與決策包收件。普通排歌同工不必天天看。</p>
       <div id="sliceBox" class="empty">載入中…</div>
-      <p class="navline"><a href="../../church_planning/decision_pack_inbox.html" id="linkPack">去決策待確認 →</a></p>
+      <p class="navline">
+        <a href="../../church_planning/decision_pack_inbox.html" id="linkPack">去決策待確認 →</a>
+      </p>
     </section>
 
-    <section class="card">
-      <h2>深鏈工具</h2>
-      <div class="btns">
-        <a class="btn" href="../_landing/hymns.html">F 曲譜表</a>
-        <a class="btn" href="../../hymn_management/landing.html">聖詩學習</a>
-        <a class="btn" href="../../hymn_management/hymn/default.htm">default.htm 原文索引</a>
-        <a class="btn" href="../modules/worship/song-library.html">歌譜／曲庫</a>
-        <a class="btn" href="../modules/worship/choir-team.html">詩班／團隊</a>
-        <a class="btn" href="../modules/worship/worship-sunday-desk.html">主日敬拜桌</a>
-        <a class="btn" href="dept_A_worship.html">A 敬拜臺</a>
-        <a class="btn" data-size-feature="shift_suggest" href="../tools/volunteer_shift/index.html">義工排班</a>
-        <span class="btn" style="opacity:.55;cursor:default" title="發展中">直播／媒體連動（發展中）</span>
+    <!-- ③ 敬拜事工地圖（管理視圖） -->
+    <section class="zone-card zone-list admin-only" id="mapSection">
+      <h2>敬拜事工地圖</h2>
+      <p class="zone-hint">把遠境釘死成狀態，避免把「規劃」當成「今天就能用」。完整願景見 PRODUCT_ROADMAP。</p>
+      <div class="worship-map">
+        <div class="map-legend">
+          <span><span class="map-status live">✅ 已上線</span> 今天可用</span>
+          <span><span class="map-status wip">🔧 開發中</span> 有入口／可接線</span>
+          <span><span class="map-status plan">📋 規劃</span> 尚未開工</span>
+        </div>
+        <div class="map-grid">
+          <div class="map-col exec">
+            <h3>🟦 執行層 · 本週崇拜</h3>
+            <ul>
+              <li><span class="map-status live">✅</span> <a data-b100-nav="content" target="contentFrame" href="../modules/worship/worship-set-editor.html">崇拜詩單</a></li>
+              <li><span class="map-status live">✅</span> <a data-b100-nav="content" target="contentFrame" href="../../smart_ministry/worship_workbench.html">服事工單</a></li>
+              <li><span class="map-status live">✅</span> <a data-b100-nav="content" target="contentFrame" href="../modules/worship/worship-guide.html">操作指引</a></li>
+              <li><span class="map-status live">✅</span> 詩單 ↔ 工單綁定／本場資源</li>
+              <li class="is-muted"><span class="map-status wip">🔧</span> <a href="../modules/worship/worship-sunday-desk.html">主日敬拜桌</a></li>
+              <li class="is-muted"><span class="map-status wip">🔧</span> 場景殼（詩班／小組／靈修）</li>
+              <li class="is-muted"><span class="map-status plan">📋</span> 衝突推薦／資源包打包</li>
+            </ul>
+          </div>
+          <div class="map-col equip">
+            <h3>🟩 裝備層 · 唱懂活服</h3>
+            <ul>
+              <li><span class="map-status live">✅</span> <a href="../../hymn_management/practical_hymnology/landing.html">樂以載道學習</a></li>
+              <li><span class="map-status live">✅</span> 工單內聖詩裝備表單</li>
+              <li class="is-muted"><span class="map-status wip">🔧</span> 詩單 hymn_id 深鏈齊套</li>
+              <li class="is-muted"><span class="map-status wip">🔧</span> <a href="../modules/worship/worship-feedback-inbox.html">實務反饋／pit</a></li>
+              <li class="is-muted"><span class="map-status plan">📋</span> 工找人智能匹配</li>
+              <li class="is-muted"><span class="map-status plan">📋</span> 靈修／小組迷你詩單</li>
+            </ul>
+          </div>
+          <div class="map-col expand">
+            <h3>🟠 拓展層 · 治理與跨堂</h3>
+            <ul>
+              <li><span class="map-status live">✅</span> 決策包／規劃切片</li>
+              <li><span class="map-status live">✅</span> AI 草稿抽屜（人審）</li>
+              <li class="is-muted"><span class="map-status wip">🔧</span> <a href="../modules/worship/worship-cross-hub.html">跨教會選配（預設關）</a></li>
+              <li class="is-muted"><span class="map-status plan">📋</span> 公開詩單交換</li>
+              <li class="is-muted"><span class="map-status plan">📋</span> 人材互助池</li>
+              <li class="is-muted"><span class="map-status plan">📋</span> 跨堂專家審核池</li>
+            </ul>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <!-- ④ 其他入口｜開發中（管理視圖，預設摺疊） -->
+    <details class="more-panel admin-only" id="morePanel">
+      <summary>其他入口｜開發中（可用與待接線）</summary>
+
+      <div class="link-group">
+        <h3><span class="worship-tag tag-ready">可用</span> 延伸工具</h3>
+        <div class="btns">
+          <a class="btn" href="../modules/worship/worship-feedback-inbox.html">實務反饋審核池</a>
+          <a class="btn" href="../../hymn_management/practical_hymnology/landing.html">樂以載道（聖詩學習）</a>
+          <a class="btn" href="../../hymn_management/landing.html">聖詩學習總覽</a>
+          <a class="btn" href="../_landing/hymns.html">F 曲譜表</a>
+          <a class="btn" href="../modules/worship/song-library.html">歌譜／曲庫</a>
+          <a class="btn" href="../../hymn_management/hymn/default.htm">default.htm 原文索引</a>
+          <a class="btn" href="../modules/worship/worship-cross-hub.html">跨教會選配（預設關）</a>
+          <a class="btn" href="dept_A_worship.html">A 敬拜臺</a>
+          <a class="btn" data-size-feature="shift_suggest" href="../tools/volunteer_shift/index.html">義工排班</a>
+        </div>
+      </div>
+
+      <div class="link-group">
+        <h3><span class="worship-tag tag-closed">開發中</span> 場景與桌面（灰標＝尚未當主線）</h3>
+        <div class="btns">
+          <a class="btn" href="../modules/worship/worship-sunday-desk.html" style="opacity:.7">主日敬拜桌</a>
+          <a class="btn" href="../modules/worship/worship-scene-choir.html" style="opacity:.7">詩班場景</a>
+          <a class="btn" href="../modules/worship/worship-scene-group.html" style="opacity:.7">小組／禮儀</a>
+          <a class="btn" href="../modules/worship/worship-scene-devotion.html" style="opacity:.7">靈修場景</a>
+          <a class="btn" href="../modules/worship/choir-team.html" style="opacity:.7">詩班／團隊</a>
+          <span class="btn is-dev" title="發展中">直播／媒體連動（發展中）</span>
+        </div>
+      </div>
+
+      <div class="link-group">
+        <h3>AI 草稿抽屜</h3>
+        <p class="hint" style="margin:0 0 8px">只產 Prompt 草稿，複製到外站；需人審。無 API、不自動執行。</p>
+        <div class="btns">
+          <a class="btn btn-primary" href="ai_drafts_pastoral.html?dept=F">開 F 區 AI 草稿（長執摘要／週報）</a>
+        </div>
+      </div>
+
       <button type="button" class="btn" data-size-reveal-btn hidden style="margin-top:8px">顯示更多工具</button>
       <p class="hint" data-size-reveal-hint hidden style="margin:6px 0 0">依教會規模先顯示常用工具；其他的在「顯示更多工具」，功能都還在。</p>
-    </section>
-
-    <section class="card">
-      <h2>AI 抽屜</h2>
-      <p class="hint">只產 Prompt 草稿，複製到外站；需人審。無 API。</p>
-      <a class="btn btn-primary" href="ai_drafts_pastoral.html?dept=F">開 F 區 AI 草稿（長執摘要／週報）</a>
-    </section>
+    </details>
 
     <p class="navline">
       <a href="../church_main_rail.html" id="backRail">← 回教會主航道</a>
@@ -114,19 +241,51 @@
       ·
       <a href="dept_A_worship.html">A 敬拜臺</a>
     </p>
+
+    <details class="tech-footer admin-only">
+      <summary>技術與資料資訊（進階）</summary>
+      <p style="margin:8px 0 0">
+        目前規模：<strong id="sizeLabel">—</strong>
+        · 鍵 <code>b100_planning_preview_size</code>
+        · 切片 <code>bible100_dept_slices.F</code>
+        · 視圖偏好 <code>dept_F_view_mode_v1</code>
+      </p>
+    </details>
   </div>
 
   <script>
     (function () {
       var DEPT = "F";
+      var VIEW_KEY = "dept_F_view_mode_v1";
+
       function labelSize(s) {
         return ({ micro: "微型 · 不滿 50 人", small: "小型 · 50–149 人", medium: "中型 · 150–499 人", large: "大型 · 500 人以上" })[s] || s;
       }
       var size = (window.DecisionPackV0 && DecisionPackV0.churchSize()) || "micro";
-      document.getElementById("sizeLabel").textContent = labelSize(size);
+      var sizeEl = document.getElementById("sizeLabel");
+      if (sizeEl) sizeEl.textContent = labelSize(size);
+
+      function applyViewMode(isAdmin) {
+        document.body.classList.toggle("view-admin", !!isAdmin);
+        document.body.classList.toggle("view-staff", !isAdmin);
+        try {
+          localStorage.setItem(VIEW_KEY, isAdmin ? "admin" : "staff");
+        } catch (e) {}
+      }
+      var chkAdmin = document.getElementById("chkAdminView");
+      if (chkAdmin) {
+        var saved = "";
+        try { saved = localStorage.getItem(VIEW_KEY) || ""; } catch (e) {}
+        chkAdmin.checked = saved === "admin";
+        applyViewMode(chkAdmin.checked);
+        chkAdmin.addEventListener("change", function () {
+          applyViewMode(chkAdmin.checked);
+        });
+      }
 
       function renderSlice() {
         var box = document.getElementById("sliceBox");
+        if (!box) return;
         var slice = window.DecisionPackV0 ? DecisionPackV0.getDeptSlice(DEPT) : { goals: [] };
         var goals = slice.goals || [];
         if (!goals.length) {
@@ -174,6 +333,7 @@
   </script>
   <script src="../js/cm_size_tier_config.js?v=20261124p6"></script>
   <script src="../js/church_size_nav.js?v=20261124p6b"></script>
+  <script src="../js/ae_worship_content_nav.js"></script>
   <script>
     (function () {
       if (!window.B100ChurchSize) return;

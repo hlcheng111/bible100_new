@@ -41,15 +41,19 @@
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 1.1,
   "talents": [],
   "talent_skill": [],
   "ministry_assignment": [],
   "ministries": [],
   "assessments": [],
+  "worship_work_orders": [],
   "meta": {}
 }
 ```
+
+- `schema_version` **1.1**：新增 `worship_work_orders`；缺陣列時載入補 `[]`。  
+- 崇拜工單／聖詩裝備細則：`church_ministry/docs/WORSHIP_WORK_ORDER_V1.md`。
 
 - `ministries`：本模組內使用之事工／崗位**目錄**（配對 UI 用）；日後若抽出至 `bible100_ministry_catalog`，以規格升級為準。
 - `meta.updated_at`：最後寫入時間（由 API 維護）。
@@ -107,11 +111,36 @@
 
 | 欄位 | 說明 |
 |------|------|
-| `talent_id`, `type`（如 `questionnaire_general` / `gifts_test` / `MBTI`）, `payload`, `summary` | 問卷與測驗結果 |
+| `talent_id`, `type`（如 `questionnaire_general` / `gifts_test` / `MBTI` / **`hymn_equipment`**）, `payload`, `summary` | 問卷與測驗結果；聖詩裝備見下 |
+
+**`hymn_equipment`（階段 3.3）**
+
+| payload 欄 | 說明 |
+|------------|------|
+| `roles[]` | `song_leader`／`pianist`／`choir_director`／`hymn_teacher`／`organist` 等 |
+| `theme_ids[]`／`season_ids[]` | 僅 CONTROLLED_VOCAB id |
+| `difficulty_max` | `easy`／`medium`／`hard`／`unknown` |
+| `unit_done[]` | 樂以載道 Unit 短碼（可空） |
+| `notes` | 本堂備註 |
+
+API：`getHymnEquipment`／`saveHymnEquipment`／`listHymnEquipmentAll`（每位 talent 覆寫同 type 一筆）。
+
+**worship_work_orders（階段 3.3）**
+
+| 欄位 | 說明 |
+|------|------|
+| `work_order_id`, `title`, `when`, `plan_id`, `scene_id` | 綁主日詩單或場景 id |
+| `roles_needed[]`, `theme_hint_ids[]` | 需求角色／主題提示 |
+| `status` | `open`／`filled`／`closed`／`cancelled` |
+| `signups[]` | `{ talent_id, role, status: applied\|confirmed\|withdrawn, at }` |
+| `assignee_talent_ids[]` | 僅手動確認後寫入 |
+
+API：`createWorshipWorkOrder`／`saveWorshipWorkOrder`／`signupWorshipWorkOrder`／`setSignupStatus`／`suggestForWorshipWorkOrder`。  
+**禁止**自動指派；建議可忽略。
 
 ### 禁止
 
-- 不得在其他 localStorage key 建立**平行的**正式 `talents` / `talent_skill` / `ministry_assignment`。
+- 不得在其他 localStorage key 建立**平行的**正式 `talents` / `talent_skill` / `ministry_assignment`／**崇拜人材主檔**。
 - 允許非正式 key：表單草稿、一次性匯入暫存，且**不得**被視為真相來源。
 
 ---
@@ -125,6 +154,8 @@
 | `loadTalentById(talent_id)` | 讀單筆人才 |
 | `listTalents()` | 列表 |
 | `attachAssessmentToTalent(talent_id, type, payload, summary)` | 寫入 `assessments` |
+| `getHymnEquipment`／`saveHymnEquipment`／`listHymnEquipmentAll` | 聖詩裝備（`type=hymn_equipment`） |
+| `createWorshipWorkOrder`／`saveWorshipWorkOrder`／`listWorshipWorkOrders`／`signupWorshipWorkOrder`／`setSignupStatus`／`suggestForWorshipWorkOrder` | 崇拜工單（建議＋報名） |
 | `setTalentSkills(talent_id, skillsArray)` | 覆寫該員 `talent_skill` |
 | `addTalentSkillLink(talent_id, skillRow)` | 單筆新增映射 |
 | `removeTalentSkillLink(talent_id, skill_id_ref)` | 單筆移除 |
@@ -147,6 +178,7 @@
 |------|------|
 | `registration.html` | 寫入 `memberSystemData` 後 **`saveOrUpdateTalent`**（✅ 已接） |
 | `questionnaire_system.html` | 草稿仍存 localStorage；有 `talent_id` 時 **`attachAssessmentToTalent`**（✅） |
+| `worship_workbench.html` | 聖詩裝備／崇拜工單雙 Tab；只寫 canonical（✅ 3.3） |
 | `spiritual_gifts.html`（原 assessment 導向） | 草稿 LS + 有 `talent_id` 時 **`attachAssessmentToTalent('gifts_test')`**（✅） |
 | `mbti_test.html` | 草稿 LS + 有 `talent_id` 時 **`attachAssessmentToTalent('MBTI')`**（✅） |
 | `talent_skill_unified.html` | 只透過 **`addTalentSkillLink` / `remove` / `clear`** 寫 `talent_skill`（✅ 已接；技能主檔仍用 unified 表） |
