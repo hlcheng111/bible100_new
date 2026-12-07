@@ -12,6 +12,28 @@
   var _templatesPromise = null;
   var EMBEDDED_SEASON_TEMPLATES = {"version":1,"updated":"2026-12-06","note":"本堂節期／場合範本。只存受控 id 與 link_map 已有 hymn_id。套用＝複製進草稿，可改可刪，不鎖定。","templates":[{"id":"tpl_advent","title_zh":"將臨期 · 等候與盼望","season_id":"advent","theme_ids":["christmas_nativity","peace"],"note":"示範曲目可換；建議可忽略。","songs":[{"hymn_id":"hymn_most_0017","slot_zh":"開場","note":"懇求以馬內利"},{"hymn_id":"hymn_most_0020","slot_zh":"敬拜","note":"當世界還未曾創造"},{"hymn_id":"hymn_most_0025","slot_zh":"回應","note":"平安夜（亦可留聖誕）"}]},{"id":"tpl_lent","title_zh":"預苦期 · 十架與悔改","season_id":"lent","theme_ids":["cross","repentance","grace"],"note":"受難氣氛；避免主打復活歡慶（見 conflict_hints）。","songs":[{"hymn_id":"hymn_most_0121","slot_zh":"敬拜","note":"奇異恩典"},{"hymn_id":"hymn_00_0012","slot_zh":"回應","note":"你是否在場"},{"hymn_id":"hymn_most_0122","slot_zh":"差遣","note":"怎能如此"}]},{"id":"tpl_easter","title_zh":"復活節 · 復活歡慶","season_id":"easter","theme_ids":["resurrection","praise"],"songs":[{"hymn_id":"hymn_most_0046","slot_zh":"開場","note":"基督耶穌今復生"},{"hymn_id":"hymn_pwc_0001","slot_zh":"敬拜","note":"祂是主"},{"hymn_id":"hymn_most_0122","slot_zh":"回應","note":"怎能如此"}]},{"id":"tpl_communion","title_zh":"聖餐主日","season_id":"ordinary","theme_ids":["communion","grace","cross"],"songs":[{"hymn_id":"hymn_most_0133","slot_zh":"聖餐","note":"凡有血氣皆當靜默"},{"hymn_id":"hymn_most_0121","slot_zh":"回應","note":"奇異恩典"},{"hymn_id":"hymn_00_0001","slot_zh":"差遣","note":"主耶和華求祢引領"}]},{"id":"tpl_wedding","title_zh":"婚禮／誓約（示範）","season_id":"","theme_ids":["church","peace","comfort"],"note":"場合範本；無專屬 season_id。曲目請本堂替換。","songs":[{"hymn_id":"hymn_most_0077","slot_zh":"開場","note":"神聖主愛"},{"hymn_id":"hymn_most_0095","slot_zh":"回應","note":"與主同住"},{"hymn_id":"hymn_most_0001","slot_zh":"差遣","note":"普天之下萬民萬族"}]},{"id":"tpl_funeral","title_zh":"追思／安葬（示範）","season_id":"","theme_ids":["comfort","pilgrimage","peace"],"note":"安慰為主；請按牧養情境調整。","songs":[{"hymn_id":"hymn_00_0093","slot_zh":"開場","note":"主是我牧者"},{"hymn_id":"hymn_00_0001","slot_zh":"回應","note":"主耶和華求祢引領"},{"hymn_id":"hymn_most_0095","slot_zh":"差遣","note":"與主同住"}]},{"id":"tpl_confirmation","title_zh":"堅信／堅信禮（示範）","season_id":"ordinary","theme_ids":["lordship","church","sending"],"songs":[{"hymn_id":"hymn_pwc_0001","slot_zh":"敬拜","note":"祂是主"},{"hymn_id":"hymn_most_0131","slot_zh":"回應","note":"堅固保障"},{"hymn_id":"hymn_00_0117","slot_zh":"差遣","note":"我，海天之主（Here I Am, Lord）"}]}]};
 
+  /** file:// 讀不到 JSON 時的節期擋歌規則 */
+  var EMBEDDED_CONFLICT_HINTS = [
+    {
+      id: "lent_vs_resurrection_joy",
+      when_season: ["lent", "holy_week", "good_friday"],
+      avoid_themes: ["resurrection"],
+      note: "預苦／受難不宜主打復活歡慶；建議池預設排除，策劃可勾選仍顯示後手動加入"
+    },
+    {
+      id: "advent_vs_easter_only",
+      when_season: ["advent"],
+      avoid_themes: ["resurrection"],
+      note: "將臨期焦點在等候／降生預備，不宜主打復活歡慶"
+    },
+    {
+      id: "lent_vs_christmas_nativity",
+      when_season: ["lent", "holy_week", "good_friday"],
+      avoid_themes: ["christmas_nativity"],
+      note: "預苦／受難不宜主打聖誕降生歡慶"
+    }
+  ];
+
   function P() {
     return win.WorshipSundayPlan || null;
   }
@@ -28,11 +50,14 @@
         return r.ok ? r.json() : null;
       })
       .then(function (data) {
-        _vocab = data || { dimensions: {}, conflict_hints: [], slot_zh_to_id: {} };
+        _vocab = data || { dimensions: {}, conflict_hints: EMBEDDED_CONFLICT_HINTS.slice(), slot_zh_to_id: {} };
+        if (!_vocab.conflict_hints || !_vocab.conflict_hints.length) {
+          _vocab.conflict_hints = EMBEDDED_CONFLICT_HINTS.slice();
+        }
         return _vocab;
       })
       .catch(function () {
-        _vocab = { dimensions: {}, conflict_hints: [], slot_zh_to_id: {} };
+        _vocab = { dimensions: {}, conflict_hints: EMBEDDED_CONFLICT_HINTS.slice(), slot_zh_to_id: {} };
         return _vocab;
       });
     return _vocabPromise;
@@ -116,7 +141,8 @@
         slot: opts.slot,
         difficulty: opts.difficulty,
         excludeIds: exclude,
-        limit: opts.limit || 12
+        limit: opts.limit || 12,
+        includeSeasonBlocked: !!opts.includeSeasonBlocked
       }).forEach(function (row) {
         var prev = merged[row.hymn_id];
         if (!prev || row.score > prev.score) {
@@ -190,8 +216,9 @@
   }
 
   /**
-   * opts: { season, theme, slot, difficulty, excludeIds, limit }
+   * opts: { season, theme, slot, difficulty, excludeIds, limit, includeSeasonBlocked }
    * season/slot 可中文或 id；theme/difficulty 用詞表 id
+   * 預設排除節期衝突曲目；includeSeasonBlocked=true 時改為黃標仍列出
    */
   function suggestHymns(linkMap, vocab, opts) {
     opts = opts || {};
@@ -205,8 +232,10 @@
       if (id) exclude[String(id)] = true;
     });
     var limit = opts.limit || 12;
-    var hints = (vocab && vocab.conflict_hints) || [];
+    var includeBlocked = !!opts.includeSeasonBlocked;
+    var hints = (vocab && vocab.conflict_hints) || EMBEDDED_CONFLICT_HINTS;
     var rows = [];
+    var blocked = [];
 
     Object.keys(linkMap || {}).forEach(function (hid) {
       if (exclude[hid]) return;
@@ -244,31 +273,40 @@
         if (seasonId && when.indexOf(seasonId) >= 0) {
           avoid.forEach(function (t) {
             if (themes.indexOf(t) >= 0) {
-              warnings.push(h.note || h.id || "標籤衝突提示");
+              warnings.push(h.note || h.id || "節期不合適");
             }
           });
         }
       });
 
-      rows.push({
+      var item = {
         hymn_id: hid,
         title_zh: row.title_zh || hid,
         score: score,
         reasons: reasons,
         warnings: warnings,
+        season_blocked: warnings.length > 0,
         seasons: seasons,
         themes: themes,
         slots: slots,
         difficulty: row.difficulty || "",
         core_index: row.core_index || ""
-      });
+      };
+      if (warnings.length && !includeBlocked) {
+        blocked.push(item);
+        return;
+      }
+      rows.push(item);
     });
 
     rows.sort(function (a, b) {
       if (b.score !== a.score) return b.score - a.score;
       return String(a.title_zh).localeCompare(String(b.title_zh), "zh");
     });
-    return rows.slice(0, limit);
+    var sliced = rows.slice(0, limit);
+    sliced._blocked_count = blocked.length;
+    sliced._blocked_sample = blocked.slice(0, 5);
+    return sliced;
   }
 
   /** 檢查詩單內既有列相對本場節期的衝突提示 */

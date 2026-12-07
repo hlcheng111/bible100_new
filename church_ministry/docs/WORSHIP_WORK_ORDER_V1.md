@@ -15,8 +15,9 @@
 
 `assessments[]` 中 `type: "hymn_equipment"`（每位 talent 邏輯上一筆，API 覆寫）。
 
-`payload`：`roles[]`、`theme_ids[]`、`season_ids[]`、`difficulty_max`、`unit_done[]`、`notes`  
-角色建議碼：`song_leader`｜`pianist`｜`choir_director`｜`hymn_teacher`｜`organist`
+`payload`：`roles[]`、`theme_ids[]`、`season_ids[]`、`available_slots[]`、`difficulty_max`、`unit_done[]`、`notes`  
+角色建議碼：`song_leader`｜`pianist`｜`choir_director`｜`hymn_teacher`｜`organist`  
+時段碼：`sunday_am`｜`sunday_pm`｜`saturday`｜`weekday_eve`｜`flexible`（建議人選會對工單 `when` 文字）
 
 ## 工單
 

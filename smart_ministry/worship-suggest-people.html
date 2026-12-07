@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>看看誰較合 · 建議人選</title>
+  <link rel="stylesheet" href="../church_ministry/css/worship_theme.css" />
+  <script src="../js/shell_nav.js"></script>
+  <script src="../church_ministry/js/ae_worship_content_nav.js"></script>
+  <script src="../js/smart_ministry_canonical_store.js"></script>
+  <style>
+    table.plain { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    table.plain th, table.plain td { border-bottom:1px solid var(--border); padding:8px 6px; text-align:left; }
+    .muted { color:var(--text-muted); font-size:0.85rem; }
+    select, button.act { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); }
+    button.act.primary { background:var(--zone-list); color:#fff; border-color:var(--zone-list-deep); font-weight:700; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-bottom:10px; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:0.8rem; font-weight:700; color:var(--text-muted); }
+  </style>
+</head>
+<body class="worship-theme">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="導覽">
+      <div class="brand"><strong>看看誰較合</strong><span>只建議 · 不自動派人</span></div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="worship_workbench.html#plan">回服事徵求</a>
+        <a data-b100-nav="content" target="contentFrame" href="worship_workbench.html#mine">填我的裝備</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../hymn_management/practical_hymnology/landing.html">← 樂以載道</a>
+      </div>
+    </nav>
+    <header class="worship-hero">
+      <h1>這一張徵求，誰比較對得上？</h1>
+      <p>先看建議名單（會看裝備、主題、可服事時段、過往履歷）。滿意就按「試用：填入第一位」——只安排一位，之後還能改。不會改詩歌庫。</p>
+    </header>
+    <section class="zone-card zone-list">
+      <div class="row">
+        <label class="grow">選一張徵求中的工單
+          <select id="woSel"></select>
+        </label>
+        <button type="button" class="act primary" id="btnGo">重新建議</button>
+        <button type="button" class="act" id="btnFill">試用：填入第一位</button>
+      </div>
+      <p class="muted" id="msg"></p>
+      <div id="list"></div>
+    </section>
+    <p class="muted">怎麼連三邊：詩單在教會頁；人與裝備在智慧事奉；課文與工作坊在樂以載道。這裡只把「人」與「這一場需要」對一下。</p>
+  </div>
+  <script>
+    (function () {
+      var C = window.SmartMinistryCanonical;
+      var ROLE_ZH = { song_leader: "領詩", pianist: "司琴", organist: "風琴", choir_director: "詩班指揮", hymn_teacher: "教詩" };
+      function reasonZh(arr) {
+        return (arr || []).map(function (raw) {
+          var s = String(raw || "");
+          if (s.indexOf("角色:") === 0) return "會" + (ROLE_ZH[s.slice(3)] || s.slice(3));
+          if (s.indexOf("主題:") === 0) return "主題對得上「" + s.slice(3) + "」";
+          if (s === "有聖詩裝備") return "有填過聖詩裝備";
+          if (s === "時段對得上") return "可服事時段對得上";
+          if (s === "時段可能不合") return "可服事時段可能不合（請再確認）";
+          if (s === "時段彈性") return "標了時段彈性";
+          if (s === "未填可服事時段") return "還沒填可服事時段";
+          if (s === "工單未標時段") return "工單時間較模糊，時段僅供參考";
+          if (s === "有過往同類服事") return "以前做過同類服事";
+          if (s.indexOf("有過往服事履歷:") === 0) return "有過往服事紀錄（" + s.slice("有過往服事履歷:".length) + " 場）";
+          if (s === "尚無服事履歷") return "本系統尚無服事紀錄";
+          if (s === "近期服事較多請再核") return "近期場次較多，請再核負荷";
+          return s;
+        }).join("；");
+      }
+      var sel = document.getElementById("woSel");
+      var list = document.getElementById("list");
+      var msg = document.getElementById("msg");
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      }
+      if (!C) { msg.textContent = "讀不到智慧事奉資料。"; return; }
+      function refreshSel() {
+        var orders = (C.listWorshipWorkOrders() || []).filter(function (w) { return w.status === "open"; });
+        sel.innerHTML = "";
+        if (!orders.length) {
+          sel.innerHTML = "<option value=''>— 目前沒有徵求中的工單 —</option>";
+          msg.textContent = "請先到「服事徵求」建立一張工單，並請同工填「我的聖詩裝備」。";
+          list.innerHTML = "";
+          return;
+        }
+        orders.forEach(function (w) {
+          var o = document.createElement("option");
+          o.value = w.work_order_id;
+          o.textContent = (w.when || "") + " · " + (w.title || w.work_order_id);
+          sel.appendChild(o);
+        });
+      }
+      function run() {
+        var id = sel.value;
+        if (!id) { list.innerHTML = ""; return; }
+        var w = C.getWorshipWorkOrder(id);
+        var rows = C.suggestForWorshipWorkOrder(id) || [];
+        var need = (w && w.roles_needed || []).map(function (r) { return ROLE_ZH[r] || r; }).join("、");
+        msg.textContent = "需要：" + (need || "（未標角色）") + " · 建議 " + rows.length + " 位（分數僅供參考）";
+        if (!rows.length) {
+          list.innerHTML = "<p class='muted'>還沒有對得上的人。請同工先在「同工認領與裝備」填角色與主題。</p>";
+          return;
+        }
+        var html = "<table class='plain'><thead><tr><th>同工</th><th>分數</th><th>為什麼</th><th></th></tr></thead><tbody>";
+        rows.forEach(function (r) {
+          html += "<tr><td>" + esc(r.name) + "</td><td>" + r.score + "</td><td>" + esc(reasonZh(r.reasons)) +
+            "<div class='muted'>仍請與同工確認最終時間；按一下填入後還可改。</div></td><td><a data-b100-nav='content' target='contentFrame' href='worship_workbench.html#mine'>去工單手動確認</a></td></tr>";
+        });
+        html += "</tbody></table>";
+        list.innerHTML = html;
+      }
+      document.getElementById("btnGo").onclick = run;
+      document.getElementById("btnFill").onclick = function () {
+        var id = sel.value;
+        if (!id || !C.trialAssignTopForWorshipWorkOrder) {
+          msg.textContent = "這張單還不能填入。";
+          return;
+        }
+        var r = C.trialAssignTopForWorshipWorkOrder(id);
+        if (!r.success) {
+          msg.textContent = r.error === "no_candidate" ? "還沒有填過裝備的人可對上。" : ("沒填進去：" + (r.error || ""));
+          return;
+        }
+        var who = r.picked.name || "";
+        refreshSel();
+        run();
+        msg.textContent = "已填入「" + who + "」。這張單改為已安排，所以不再出現在「徵求中」。";
+      };
+      sel.onchange = run;
+      refreshSel();
+      run();
+    })();
+  </script>
+</body>
+</html>

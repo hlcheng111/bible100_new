@@ -36,9 +36,33 @@
     return path + query + hash;
   }
 
+  function ensureSundayL4Styles() {
+    if (document.getElementById("ph-sunday-l4-css")) return;
+    var st = document.createElement("style");
+    st.id = "ph-sunday-l4-css";
+    st.textContent =
+      "details.l3-blue > summary{border-left:4px solid #0284c7!important}" +
+      "details.l3-green > summary{border-left:4px solid #059669!important}" +
+      "details.l3-amber > summary{border-left:4px solid #d97706!important}" +
+      "details.l3-guide > summary{border-left:4px solid #64748b!important}" +
+      ".group-mini{font-size:10px;font-weight:800;margin:8px 0 2px 8px;padding:2px 6px;border-radius:4px}" +
+      ".group-mini.g-sing{color:#0369a1;background:#e0f2fe}" +
+      ".group-mini.g-know{color:#047857;background:#d1fae5}" +
+      ".group-mini.g-live{color:#b45309;background:#fef3c7}" +
+      ".group-mini.g-serve{color:#6d28d9;background:#ede9fe}" +
+      ".group-mini.g-team{color:#0f766e;background:#ccfbf1}" +
+      ".group-mini.g-learn{color:#9a3412;background:#ffedd5}" +
+      ".soon-item{display:block;color:#a8a29e;font-size:10px;padding:2px 8px 2px 16px;line-height:1.35}" +
+      "a.pack-need-plan.is-off{opacity:.55;pointer-events:none;cursor:not-allowed;background:#f5f5f4;color:#78716c}" +
+      ".pack-need-hint{display:none;font-size:10px;color:#9a3412;background:#fff7ed;border:1px dashed #fdba74;border-radius:6px;padding:4px 8px;margin:2px 0 6px 8px;line-height:1.35}" +
+      ".pack-need-hint.show{display:block}";
+    document.head.appendChild(st);
+  }
+
   function mount(el, opts) {
     if (!el || el.getAttribute("data-ph-side") === "1") return;
     el.setAttribute("data-ph-side", "1");
+    ensureSundayL4Styles();
     opts = opts || {};
     var inline = opts.place === "inline";
     var root = opts.root || "";
@@ -60,14 +84,9 @@
       "<button type='button' data-scope='samples'>分析範例</button>" +
       "<button type='button' data-scope='disciplines'>學科</button>" +
       "<a class='scope-go' data-b100-nav='content' href='" + esc(hrefOf("hymn_catalog_sort.html#author")) + "'>作者 · 曲庫篩</a>" +
-      "<button type='button' disabled>曲調 · 以後</button>" +
-      "<button type='button' disabled>聖詩集 · 以後</button>" +
-      "<button type='button' disabled>聖經 · 以後</button>" +
-      "<button type='button' disabled>主題 · 以後</button>" +
       "</div></div>" +
-      "<div class='sec' id='ph-results'><p class='hint'>這裡只搜站內曲庫（約兩千首）。結果留在這一欄，一次最多 12 筆。外站詩集不在這裡。</p><div id='ph-hits'></div></div>" +
-      "<div class='sec' id='ph-tree'><h3>你今天想做什麼？</h3><p class='hint'>先選事，再展開到這一頁。</p></div>" +
-      "<div class='sec'><a href='" + esc(hrefOf("../church_ministry/modules/worship/worship-sunday-desk.html")) + "' data-b100-nav='module' data-b100-sidebar='church_ministry/sidebar_church_layout_v1.html?focus=a' data-b100-content='church_ministry/modules/worship/worship-sunday-desk.html'>教會事工 · A 敬拜台</a></div>";
+      "<div class='sec' id='ph-results'><div id='ph-hits'></div></div>" +
+      "<div class='sec' id='ph-tree'><h3>分區（點開一項）</h3></div>";
 
     var scope = "all";
     var qEl = el.querySelector("#ph-q");
@@ -90,7 +109,7 @@
       var S = global.PhSearch;
       if (!S) { hits.innerHTML = "<p class='empty'>索引未載入</p>"; return; }
       if (!q) {
-        hits.innerHTML = "<p class='empty'>可搜站內約兩千首曲名、已有分析、111 學科。已確認影音會顯示「也可聽」。</p>";
+        hits.innerHTML = "";
         return;
       }
       var r = S.search(q, scope);
@@ -250,6 +269,63 @@
       html += "<a class='ph-line' data-b100-nav='content' href='" + esc(hrefOf(item.href)) + "'><span class='kind " + item.kind + "'>" + item.tag + "</span>" + esc(item.name) + "</a>";
     });
     html += "<p class='soon-note'>按科目請到學聖詩。這裡沒有另一套庫。</p></details>";
+    function mini(label, cls) {
+      return "<div class='group-mini" + (cls ? " " + cls : "") + "'>" + esc(label) + "</div>";
+    }
+    html += "<details data-zone='sunday'>" + sum("主日詩單／工單", "Sunday Set & Orders") +
+      "<p class='soon-note'>展開①②③：一點就到。左欄不換、只換右欄。</p>" +
+      "<details class='l3-blue'>" + sum("① 本場詩單 · 排出要唱的歌", "This Sunday’s songs") +
+      link("../church_ministry/modules/worship/worship-set-editor.html", "去編這一場詩單") +
+      link("../church_ministry/modules/worship/worship-set-history.html", "看看以前排過什麼") +
+      link("../church_ministry/modules/worship/worship-set-export.html", "下載本場資料（程序／清單）") +
+      link("../church_ministry/modules/worship/worship-set-copyright.html", "詩集編號與版權提醒") +
+      "</details>" +
+      "<details class='l3-green'>" + sum("② 服事徵求 · 找人與裝備", "Ask for helpers") +
+      link("../smart_ministry/worship_workbench.html#plan", "發出徵求（開單）") +
+      link("../smart_ministry/worship_workbench.html#mine", "我要報名、填裝備") +
+      link("../smart_ministry/worship-suggest-people.html", "看看誰較合（試用可填入）") +
+      link("../smart_ministry/worship-service-resume.html", "服事紀錄與八週分數") +
+      link("../smart_ministry/talent_ministry_matching.html", "一般配對台") +
+      "</details>" +
+      "<details class='l3-amber'>" + sum("③ 本場資源 · 工具與這一場", "This set’s tools") +
+      "<p class='soon-note'>「隨時可用」不需綁詩單。專屬那一條要先有①的一場。</p>" +
+      "<a class='pack-need-plan' id='phPackBound' data-b100-nav='content' href='" + esc(hrefOf("../smart_ministry/worship_workbench.html#sunday-resources")) + "' title='先到①排出一場'>打開「這一場」專屬資源</a>" +
+      "<p class='pack-need-hint' id='phPackHint'>請先到①建立並儲存一場，再到②開單時選好這一場。</p>" +
+      mini("歌唱準備 · 隨時可用", "g-sing") +
+      link("ppt_generator.html", "投影歌詞") +
+      link("../church_ministry/modules/worship/song-library.html", "曲譜與歌庫") +
+      link("practical_hymnology/ai_youtube_music_library_ai_parser_ironclad_153_proof_edition.html", "聖詩影音庫") +
+      mini("認識詩歌 · 隨時可用", "g-know") +
+      link("practical_hymnology/resource_selector.html", "課題選歌／十五看法") +
+      link("practical_hymnology/landing.html", "樂以載道總地圖") +
+      mini("生活實踐 · 隨時可用", "g-live") +
+      link("../church_ministry/modules/worship/worship-scene-devotion.html", "個人靈修用詩") +
+      link("../church_ministry/modules/worship/worship-scene-group.html", "小組／禮儀用詩") +
+      mini("服事流程", "g-serve") +
+      link("../church_ministry/modules/worship/worship-set-editor.html", "本場程序與詩單") +
+      link("../church_ministry/modules/worship/worship-feedback-inbox.html", "現場意見回報") +
+      mini("團隊與主日", "g-team") +
+      link("../church_ministry/modules/worship/worship-sunday-desk.html", "主日一桌（點名）") +
+      link("../church_ministry/modules/worship/choir-team.html", "詩班同工") +
+      link("../church_ministry/modules/worship/instrument-team.html", "樂器同工") +
+      link("../church_ministry/modules/worship/worship-scene-choir.html", "詩班練唱場景") +
+      mini("學習工作坊 · 隨時可用", "g-learn") +
+      link("practical_hymnology/Applied-Hymnology/index.html", "八週聖詩工作坊") +
+      "</details>" +
+      "<details class='l3-guide'>" + sum("④ 怎麼用 · 三分鐘看懂", "Quick guide") +
+      link("../church_ministry/modules/worship/worship-guide.html", "打開簡易說明") +
+      link("../church_ministry/modules/worship/worship-trial-brief.html", "試跑說明（能做／不能做）") +
+      "</details>" +
+      link("practical_hymnology/landing.html", "回樂以載道總地圖") +
+      "</details>";
+    html += "<details data-zone='use'>" + sum("使用聖詩", "Use Hymns") +
+      link("practical_hymnology/landing.html#use", "這一區的地圖") +
+      link("practical_hymnology/ai_youtube_music_library_ai_parser_ironclad_153_proof_edition.html", "聖詩影音庫（貼章節聽歌）") +
+      link("hymn_ai_tools.html", "AI 工具") +
+      link("hymn_editor.html", "編輯歌詞") +
+      link("ppt_generator.html", "投影歌詞") +
+      link("practical_hymnology/resource_selector.html#guide", "怎樣使用？") +
+      "</details>";
     html += "<details data-zone='workshop'>" + sum("聖詩工作坊", "Hymn Workshop") +
       link("practical_hymnology/Applied-Hymnology/index.html", "八週清單") +
       link("practical_hymnology/Applied-Hymnology/week1.html", "第1週 · 奇妙恩典") +
@@ -261,16 +337,27 @@
       link("practical_hymnology/Applied-Hymnology/week7.html", "第7週 · 我心獻曲") +
       link("practical_hymnology/Applied-Hymnology/week8.html", "第8週 · 綜合敬拜") +
       "</details>";
-    html += "<details data-zone='use'>" + sum("使用聖詩", "Use Hymns") +
-      link("practical_hymnology/landing.html#use", "這一區的地圖") +
-      link("hymn_ai_tools.html", "AI 工具") +
-      link("practical_hymnology/ai_youtube_music_library_ai_parser_ironclad_153_proof_edition.html", "影音庫（貼章節聽歌）") +
-      link("hymn_editor.html", "編輯歌詞") +
-      link("ppt_generator.html", "投影歌詞") +
-      link("practical_hymnology/resource_selector.html#guide", "怎樣使用？") +
-      "<p class='soon-note'>崇拜歌單：以後</p></details>";
     var tree = el.querySelector("#ph-tree");
     tree.insertAdjacentHTML("beforeend", html);
+    function syncPackGate() {
+      var a = el.querySelector("#phPackBound");
+      var hint = el.querySelector("#phPackHint");
+      if (!a) return;
+      var has = false;
+      try {
+        var P = global.WorshipSundayPlan;
+        if (P && typeof P.listPlans === "function") has = (P.listPlans() || []).length > 0;
+      } catch (e) {}
+      if (has) {
+        a.classList.remove("is-off");
+        if (hint) hint.classList.remove("show");
+      } else {
+        a.classList.add("is-off");
+        if (hint) hint.classList.add("show");
+      }
+    }
+    syncPackGate();
+    global.addEventListener("focus", syncPackGate);
 
     function openZone(zone) {
       var nodes = tree.querySelectorAll("details[data-zone]");
@@ -298,14 +385,15 @@
       });
       if (/Applied-Hymnology/i.test(path)) return "workshop";
       if (/hymn_catalog_sort|\/explore\//i.test(path)) return "find";
+      if (/worship-set-|worship_workbench|worship-suggest|worship-service-resume|worship-guide|worship-sunday-desk|choir-team|instrument-team|worship-scene-|song-library|talent_ministry_matching/i.test(path)) return "sunday";
       if (/hymn_ai_tools|hymn_editor|ppt_generator|ai_youtube_music_library/i.test(path)) return "use";
       if (/resource_selector/i.test(path)) return hash.indexOf("sets") === 0 ? "learn" : "use";
       if (/analyze\.html|core_hymns|\/lessons\/|hymn_amazing_grace/i.test(path)) return "research";
       if (/journey_intro|\/disciplines\/|learn_catalog|\/prisms\//i.test(path)) return "learn";
       if (/landing\.html/i.test(path)) {
         if (hash.indexOf("learn") === 0 || zq === "learn") return "learn";
-        if (hash === "find" || hash === "research" || hash === "use") return hash;
-        if (zq === "find" || zq === "research" || zq === "use") return zq;
+        if (hash === "find" || hash === "research" || hash === "use" || hash === "sunday") return hash;
+        if (zq === "find" || zq === "research" || zq === "use" || zq === "sunday") return zq;
       }
       return "";
     }

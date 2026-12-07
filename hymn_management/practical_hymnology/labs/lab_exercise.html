@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>八週 Lab 習題 · 樂以載道</title>
+  <script src="../../../js/shell_nav.js"></script>
+  <style>
+    :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#0d9488; --bg:#f8fafc; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--ink); font-size:15px; }
+    .wrap { max-width:760px; margin:0 auto; padding:16px 14px 48px; }
+    .hero { background:linear-gradient(135deg,#0f766e,#134e4a); color:#fff; border-radius:14px; padding:16px; margin-bottom:12px; }
+    .hero h1 { margin:0 0 6px; font-size:1.25rem; }
+    .hero p { margin:0; opacity:.92; line-height:1.45; font-size:13px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .card h2 { margin:0 0 8px; font-size:1rem; }
+    ol, ul { margin:0; padding-left:1.2em; line-height:1.55; }
+    li { margin:0.4em 0; }
+    .links a { display:inline-block; margin:4px 8px 4px 0; padding:8px 12px; border-radius:8px; background:#ecfdf5; color:#065f46; font-weight:700; text-decoration:none; font-size:13px; }
+    .muted { color:var(--muted); font-size:13px; }
+    label { font-size:12px; font-weight:700; color:var(--muted); }
+    select { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line); max-width:100%; }
+    textarea { width:100%; min-height:96px; font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    button { font:inherit; font-weight:700; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+    button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .msg { font-size:12px; color:#0369a1; min-height:1.2em; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1 id="title">Lab 習題</h1>
+      <p id="sub">對應八週工作坊 · 本機草稿 · 不會改中央曲庫</p>
+    </div>
+    <div class="card">
+      <label>選週
+        <select id="weekSel" style="display:block;margin-top:4px;width:100%"></select>
+      </label>
+      <div class="links" id="links" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>三題小練習</h2>
+      <ol id="qs"></ol>
+      <p class="muted">寫在下面即可（存在本機瀏覽器）。交給導師時可複製貼上。</p>
+      <textarea id="ans" placeholder="第1題…&#10;第2題…&#10;第3題…"></textarea>
+      <div class="btns">
+        <button type="button" class="primary" id="btnSave">儲存草稿</button>
+        <button type="button" id="btnCopy">複製答案</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <p class="muted">
+      <a data-b100-nav="content" target="contentFrame" href="../Applied-Hymnology/index.html">← 八週工作坊</a>
+      ·
+      <a data-b100-nav="content" target="contentFrame" href="../landing.html">樂以載道</a>
+    </p>
+  </div>
+  <script>
+    (function () {
+      var WEEKS = [
+        { n: 1, name: "奇妙恩典", hymn_id: "hymn_most_0121", lesson: "../lessons/lesson_amazing_grace.html", analyze: "../analyze.html?id=hymn_most_0121", week: "../Applied-Hymnology/week1.html",
+          qs: ["這首詩哪一句最能說明「恩典」？為什麼？", "若教初學者唱，你會先練哪一段旋律？", "主日回應詩歌用這首時，你會配哪一段經文？"] },
+        { n: 2, name: "聖哉三一", hymn_id: "hymn_most_0102", lesson: null, analyze: "../analyze.html?id=hymn_most_0102", week: "../Applied-Hymnology/week2.html",
+          qs: ["歌詞如何指向三位一體？請各舉一句。", "詩班／會眾難唱處在哪？你怎麼帶？", "若講道主題是「聖潔」，這首適合放在程序哪一段？"] },
+        { n: 3, name: "堅固保障", hymn_id: "hymn_most_0131", lesson: null, analyze: "../analyze.html?id=hymn_most_0131", week: "../Applied-Hymnology/week3.html",
+          qs: ["這首與詩篇有何呼應？", "「保障」在今天教會生活可怎麼應用？", "若會眾不熟德文聖詩風格，你會怎麼介紹？"] },
+        { n: 4, name: "心靈安寧", hymn_id: "", lesson: null, analyze: null, week: "../Applied-Hymnology/week4.html",
+          qs: ["「安寧」不是逃避痛苦——歌詞哪裡看出來？", "安慰場景（探訪／追思）可怎麼用這首？", "寫一句你自己的回應短禱。"] },
+        { n: 5, name: "教會年曆", hymn_id: "hymn_most_0025", lesson: null, analyze: "../analyze.html?id=hymn_most_0025", week: "../Applied-Hymnology/week5.html",
+          qs: ["將臨／聖誕／預苦／復活各適合哪類詩歌氣氛？", "為什麼預苦期不宜主打復活歡慶？", "為下一個主日寫一個「節期＋主題＋一首建議」小卡。"] },
+        { n: 6, name: "耶穌恩友", hymn_id: "", lesson: null, analyze: null, week: "../Applied-Hymnology/week6.html",
+          qs: ["這首如何把禱告與友誼連起來？", "福音友伴／慕道友場合，你會選哪一段詞先唱？", "設計一個 3 分鐘小組分享題。"] },
+        { n: 7, name: "我心獻曲", hymn_id: "", lesson: null, analyze: null, week: "../Applied-Hymnology/week7.html",
+          qs: ["「獻上」在歌詞裡指什麼？", "若本堂司琴人力有限，你會怎麼簡化伴奏？", "寫一則給詩班的兩句鼓勵。"] },
+        { n: 8, name: "綜合敬拜", hymn_id: "", lesson: null, analyze: null, week: "../Applied-Hymnology/week8.html",
+          qs: ["為一場主日排出「開場－敬拜－回應－差遣」四首（可寫歌名）。", "說明為何這四首彼此銜接。", "列出你還想補的一項裝備（W1–W8）。"] }
+      ];
+
+      var sel = document.getElementById("weekSel");
+      var params = new URLSearchParams(location.search);
+      var start = parseInt(params.get("week") || "1", 10);
+      if (!(start >= 1 && start <= 8)) start = 1;
+
+      WEEKS.forEach(function (w) {
+        var o = document.createElement("option");
+        o.value = String(w.n);
+        o.textContent = "第 " + w.n + " 週 · " + w.name;
+        sel.appendChild(o);
+      });
+      sel.value = String(start);
+
+      function key(n) { return "ph_lab_exercise_w" + n; }
+
+      function paint() {
+        var n = parseInt(sel.value, 10) || 1;
+        var w = WEEKS[n - 1];
+        document.getElementById("title").textContent = "第 " + w.n + " 週 Lab · " + w.name;
+        document.getElementById("sub").textContent = "對應工作坊第 " + w.n + " 課 · 草稿存本機";
+        document.getElementById("qs").innerHTML = w.qs.map(function (q) { return "<li>" + q + "</li>"; }).join("");
+        var links = '<a data-b100-nav="content" target="contentFrame" href="' + w.week + '">打開當週課頁</a>';
+        if (w.lesson) links += '<a data-b100-nav="content" target="contentFrame" href="' + w.lesson + '">課文</a>';
+        if (w.analyze) links += '<a data-b100-nav="content" target="contentFrame" href="' + w.analyze + '">分析頁</a>';
+        if (w.hymn_id) {
+          links += '<a data-b100-nav="content" target="contentFrame" href="../../../church_ministry/modules/worship/worship-set-editor.html">帶回詩單編輯</a>';
+        }
+        document.getElementById("links").innerHTML = links;
+        try {
+          document.getElementById("ans").value = localStorage.getItem(key(n)) || "";
+        } catch (e) {
+          document.getElementById("ans").value = "";
+        }
+        document.getElementById("msg").textContent = "";
+        try {
+          history.replaceState(null, "", "?week=" + n);
+        } catch (e2) {}
+      }
+
+      sel.onchange = paint;
+      document.getElementById("btnSave").onclick = function () {
+        var n = parseInt(sel.value, 10) || 1;
+        try {
+          localStorage.setItem(key(n), document.getElementById("ans").value || "");
+          document.getElementById("msg").textContent = "已儲存第 " + n + " 週草稿。";
+        } catch (e) {
+          document.getElementById("msg").textContent = "無法寫入本機儲存。";
+        }
+      };
+      document.getElementById("btnCopy").onclick = function () {
+        var t = document.getElementById("ans").value || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(function () {
+            document.getElementById("msg").textContent = "已複製。";
+          }).catch(function () {
+            document.getElementById("msg").textContent = "請手動全選複製。";
+          });
+        } else {
+          document.getElementById("ans").select();
+          document.getElementById("msg").textContent = "請手動複製（Ctrl+C）。";
+        }
+      };
+      paint();
+    })();
+  </script>
+</body>
+</html>

@@ -409,6 +409,15 @@
     return (raw || h.number || h.id || "").slice(0, 40);
   }
 
+  /** 八週 Lab：link_map 缺 lab 時依 hymn_id 補上（file:// 友善） */
+  var FALLBACK_LAB_BY_HYMN = {
+    hymn_most_0121: "practical_hymnology/labs/lab_exercise.html?week=1",
+    hymn_most_0102: "practical_hymnology/labs/lab_exercise.html?week=2",
+    hymn_most_0131: "practical_hymnology/labs/lab_exercise.html?week=3",
+    hymn_most_0025: "practical_hymnology/labs/lab_exercise.html?week=5",
+    hymn_most_0046: "practical_hymnology/labs/lab_exercise.html?week=8"
+  };
+
   function resolveHymnLinks(hymnId, pageHref) {
     hymnId = String(hymnId || "").trim();
     return Promise.all([loadLinkMap(pageHref), loadHymnIndex(pageHref)]).then(function (pair) {
@@ -426,6 +435,7 @@
         var sp = String(src.sourcePath).replace(/^\.\.\//, "");
         sourcePage = "hymn/" + sp;
       }
+      var labRel = row.lab || FALLBACK_LAB_BY_HYMN[hymnId] || null;
       function abs(rel) {
         return rel ? resolveHymnMgmtUrl(rel, pageHref) : "";
       }
@@ -436,11 +446,11 @@
         ppt_rel: pptRel,
         lesson: abs(row.lesson || null),
         analyze: abs(row.analyze || null),
-        lab: abs(row.lab || null),
+        lab: abs(labRel),
         source_page: abs(sourcePage),
         has_lesson: !!row.lesson,
         has_analyze: !!row.analyze,
-        has_lab: !!row.lab,
+        has_lab: !!labRel,
         has_source: !!sourcePage,
         has_ppt: !!pptRel,
         seasons: Array.isArray(row.seasons) ? row.seasons.slice() : [],

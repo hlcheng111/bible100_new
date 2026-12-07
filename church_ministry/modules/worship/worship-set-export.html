@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>下載本場資料 · 程序與清單</title>
+  <link rel="stylesheet" href="../../css/worship_theme.css" />
+  <script src="../../../js/shell_nav.js"></script>
+  <script src="../../js/ae_worship_content_nav.js"></script>
+  <script src="../../js/ae_worship_sunday_plan.js"></script>
+  <style>
+    textarea#out { width:100%; min-height:280px; font-family:ui-monospace,Consolas,monospace; font-size:12px; padding:10px; border-radius:10px; border:1px solid var(--border); }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-bottom:10px; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:0.8rem; font-weight:700; color:var(--text-muted); }
+    select, button.act { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); }
+    button.act.primary { background:var(--zone-create); color:#fff; border-color:var(--zone-create-deep); font-weight:700; }
+  </style>
+</head>
+<body class="worship-theme">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="導覽">
+      <div class="brand"><strong>下載本場資料</strong><span>程序表 · 投影清單 · 司琴備註</span></div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="worship-set-editor.html">詩單編輯</a>
+        <a data-b100-nav="content" target="contentFrame" href="../../../hymn_management/ppt_generator.html">投影歌詞</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../../../hymn_management/practical_hymnology/landing.html">← 樂以載道</a>
+      </div>
+    </nav>
+    <header class="worship-hero">
+      <h1>打包這一場給同工</h1>
+      <p>選一場 → 看預覽 → 複製或下載。投影歌詞請再到「投影歌詞」。不改曲庫。</p>
+    </header>
+    <section class="zone-card zone-create">
+      <div class="row">
+        <label class="grow">選哪一場
+          <select id="planSel"></select>
+        </label>
+        <button type="button" class="act primary" id="btnBuild">重新整理預覽</button>
+        <button type="button" class="act" id="btnCopy">複製全文</button>
+        <button type="button" class="act" id="btnDl">下載 .txt</button>
+      </div>
+      <p class="zone-hint" id="msg"></p>
+      <textarea id="out" readonly placeholder="選一場詩單後會出現可下載內容"></textarea>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var P = window.WorshipSundayPlan;
+      var sel = document.getElementById("planSel");
+      var out = document.getElementById("out");
+      var msg = document.getElementById("msg");
+      function esc(s) { return String(s == null ? "" : s); }
+      if (!P) { msg.textContent = "讀不到詩單庫。"; return; }
+      if (typeof P.ensureDemoSeed === "function") { try { P.ensureDemoSeed(); } catch (e) {} }
+      else if (typeof P.seedDemoPentecost === "function" && !(P.listPlans() || []).length) {
+        try { P.seedDemoPentecost(); } catch (e2) {}
+      }
+      var plans = P.listPlans() || [];
+      var q = new URLSearchParams(location.search);
+      var prefer = q.get("plan_id") || q.get("worship_set_id") || (P.getActivePlan() && P.getActivePlan().id) || "";
+      sel.innerHTML = "";
+      plans.forEach(function (p) {
+        var o = document.createElement("option");
+        o.value = p.id;
+        o.textContent = (p.date || "") + " · " + (p.theme || p.id);
+        sel.appendChild(o);
+      });
+      if (prefer) sel.value = prefer;
+
+      function build() {
+        var p = P.getPlanById(sel.value) || P.getActivePlan();
+        if (!p) { out.value = ""; msg.textContent = "沒有可匯出的詩單。"; return; }
+        var lines = [];
+        lines.push("【崇拜程序表】");
+        lines.push("日期：" + esc(p.date || "（未填）"));
+        lines.push("主題：" + esc(p.theme || "（未填）"));
+        lines.push("節期：" + esc(p.liturgySeason || "（未填）"));
+        if (p.pulpit) {
+          lines.push("講員：" + esc(p.pulpit.speaker || "—") + "　講題：" + esc(p.pulpit.sermonTitle || "—"));
+          lines.push("經文：" + esc(p.pulpit.scripture || "—"));
+        }
+        lines.push("");
+        lines.push("【詩歌程序】");
+        (p.songs || []).forEach(function (s, i) {
+          lines.push((i + 1) + ". [" + esc(s.slot || "其他") + "] " + esc(s.title_cache || s.title || "（無歌名）") +
+            (s.hymn_id ? "　編號：" + s.hymn_id : "　（尚無編號）") +
+            (s.note ? "　備註：" + s.note : ""));
+        });
+        if (!(p.songs || []).length) lines.push("（尚未選歌）");
+        lines.push("");
+        lines.push("【投影清單】（請到樂以載道 → 投影歌詞）");
+        (p.songs || []).forEach(function (s, i) {
+          lines.push((i + 1) + ". " + esc(s.title_cache || s.title || "—") + (s.hymn_id ? " [" + s.hymn_id + "]" : ""));
+        });
+        lines.push("");
+        lines.push("【司琴／領詩備註】");
+        var t = p.teams || {};
+        lines.push("領詩：" + esc(t.worship_lead || "—"));
+        lines.push("詩班：" + esc(t.choir || "—"));
+        lines.push("影音：" + esc(t.sound || "—"));
+        if (p.rehearsal && (p.rehearsal.date || p.rehearsal.place)) {
+          lines.push("練唱：" + esc(p.rehearsal.date || "") + " " + esc(p.rehearsal.time || "") + " @" + esc(p.rehearsal.place || ""));
+        }
+        lines.push("");
+        lines.push("【本場捷徑參數】plan_id=" + p.id);
+        lines.push("產生時間：" + new Date().toLocaleString());
+        out.value = lines.join("\n");
+        msg.textContent = "已整理：「" + (p.theme || p.id) + "」。可複製或下載。";
+      }
+
+      document.getElementById("btnBuild").onclick = build;
+      sel.onchange = build;
+      document.getElementById("btnCopy").onclick = function () {
+        out.select();
+        try { document.execCommand("copy"); msg.textContent = "已複製到剪貼簿。"; } catch (e) { msg.textContent = "請手動全選複製。"; }
+      };
+      document.getElementById("btnDl").onclick = function () {
+        if (!out.value) build();
+        var blob = new Blob([out.value], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "worship-pack-" + (sel.value || "plan") + ".txt";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        msg.textContent = "已開始下載文字檔。";
+      };
+      build();
+    })();
+  </script>
+</body>
+</html>

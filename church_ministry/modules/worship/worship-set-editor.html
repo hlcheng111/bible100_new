@@ -144,8 +144,9 @@
       </div>
       <div class="nav-links">
         <a class="on" href="worship-set-editor.html">崇拜詩單</a>
-        <a data-b100-nav="content" target="contentFrame" href="../../../smart_ministry/worship_workbench.html">服事工單</a>
+        <a data-b100-nav="content" target="contentFrame" href="../../../smart_ministry/worship_workbench.html">崇拜工單</a>
         <a data-b100-nav="content" target="contentFrame" href="worship-guide.html">操作指引</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../../../hymn_management/practical_hymnology/landing.html">← 樂以載道</a>
         <a data-b100-nav="content" target="contentFrame" class="back" href="../../workbenches/dept_A_worship.html">← A 敬拜臺</a>
         <a data-b100-nav="content" target="contentFrame" class="back" href="../../workbenches/dept_F_hymns.html">← F 詩歌台</a>
       </div>
@@ -250,7 +251,7 @@
         <p class="soft"><em>以下為建議／範本，可自行修改；系統不強制。</em></p>
         <section class="zone-card zone-guide card" id="suggestCard">
           <h2>參考建議（可全部不用）</h2>
-          <p class="hint">只從已標籤曲目建議。沒有標籤的歌不會出現在建議裡。</p>
+          <p class="hint">只從已標籤曲目建議。節期不合適的歌預設會擋掉；需要時可勾選仍顯示。</p>
           <div class="row">
             <label class="grow">篩選主題（詞表 id）
               <select id="sugTheme"><option value="">（不限）</option></select>
@@ -268,6 +269,9 @@
             </label>
             <button type="button" class="primary" id="btnSuggest">產生建議</button>
           </div>
+          <label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:var(--text-muted,#64748b)">
+            <input type="checkbox" id="sugShowBlocked" /> 仍顯示「節期已擋」的曲目（黃標，請策劃確認）
+          </label>
           <div id="suggestResults"></div>
           <div class="msg" id="suggestMsg"></div>
         </section>
@@ -774,7 +778,8 @@
             slot: document.getElementById("sugSlot").value,
             difficulty: document.getElementById("sugDiff").value,
             excludeIds: exclude,
-            limit: 12
+            limit: 12,
+            includeSeasonBlocked: !!(document.getElementById("sugShowBlocked") && document.getElementById("sugShowBlocked").checked)
           });
           document.getElementById("sermonMatched").textContent = packSug.theme_ids.length
             ? "對到 theme：" + packSug.theme_ids.join(", ")
@@ -936,7 +941,7 @@
           }
           box.hidden = false;
           box.innerHTML =
-            "<strong>標籤衝突提示（可仍保留，請策劃確認）</strong><ul style='margin:6px 0 0;padding-left:1.2em'>" +
+            "<strong>節期擋歌／衝突提示</strong><span class='soft'>（建議先拿掉；若堅持保留請策劃確認）</span><ul style='margin:6px 0 0;padding-left:1.2em'>" +
             hits
               .map(function (h) {
                 return (
@@ -964,22 +969,31 @@
           var exclude = (current.songs || []).map(function (s) {
             return s.hymn_id;
           });
+          var showBlocked = !!(document.getElementById("sugShowBlocked") && document.getElementById("sugShowBlocked").checked);
           var rows = S.suggestHymns(pack.linkMap, pack.vocab, {
             season: current.liturgySeason,
             theme: document.getElementById("sugTheme").value,
             slot: document.getElementById("sugSlot").value,
             difficulty: document.getElementById("sugDiff").value,
             excludeIds: exclude,
-            limit: 12
+            limit: 12,
+            includeSeasonBlocked: showBlocked
           });
+          var blockedN = rows._blocked_count || 0;
           var host = document.getElementById("suggestResults");
           if (!rows.length) {
             host.innerHTML =
-              "<p class='hint'>沒有符合的已標籤曲目（或條件過窄）。資料尚無標籤者不進建議池。</p>";
-            msg(document.getElementById("suggestMsg"), "0 筆建議");
+              "<p class='hint'>沒有符合的已標籤曲目（或條件過窄）" +
+              (blockedN ? "；另有 " + blockedN + " 首因節期不合已擋。" : "。") +
+              " 資料尚無標籤者不進建議池。</p>";
+            msg(document.getElementById("suggestMsg"), "0 筆建議" + (blockedN ? " · 已擋 " + blockedN : ""));
             return;
           }
-          host.innerHTML = rows
+          host.innerHTML =
+            (blockedN && !showBlocked
+              ? "<p class='hint'>已依本場節期擋掉 " + blockedN + " 首不合適聖詩。若要看，請勾「仍顯示節期已擋」。</p>"
+              : "") +
+            rows
             .map(function (r) {
               return (
                 '<div class="suggest-item" data-hid="' +
@@ -993,7 +1007,7 @@
                 " · 分 " +
                 r.score +
                 (r.warnings && r.warnings.length
-                  ? '</span><div class="warn-chip">⚠ ' + esc(r.warnings[0]) + "</div>"
+                  ? '</span><div class="warn-chip">⚠ 節期已擋／慎用：' + esc(r.warnings[0]) + "</div>"
                   : "</span>") +
                 '</div><button type="button" data-add="' +
                 esc(r.hymn_id) +
@@ -1007,7 +1021,10 @@
               runSuggest();
             });
           });
-          msg(document.getElementById("suggestMsg"), "建議 " + rows.length + " 筆（可忽略）");
+          msg(
+            document.getElementById("suggestMsg"),
+            "建議 " + rows.length + " 筆（可忽略）" + (blockedN && !showBlocked ? " · 已擋 " + blockedN + " 首" : "")
+          );
         });
       }
 
@@ -1493,6 +1510,12 @@
           searchHymns();
         }
       });
+      var sugBlockedEl = document.getElementById("sugShowBlocked");
+      if (sugBlockedEl) {
+        sugBlockedEl.addEventListener("change", function () {
+          if (current) runSuggest();
+        });
+      }
       document.getElementById("btnSuggest").addEventListener("click", function () {
         var b = document.getElementById("btnSuggest");
         setBtnLoading(b, true);
