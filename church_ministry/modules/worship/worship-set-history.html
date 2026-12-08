@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>以前排過的詩單 · 常唱與缺口</title>
+  <link rel="stylesheet" href="../../css/worship_theme.css" />
+  <script src="../../../js/shell_nav.js"></script>
+  <script src="../../js/ae_worship_content_nav.js"></script>
+  <script src="../../js/ae_worship_sunday_plan.js"></script>
+  <style>
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:720px){ .stat-grid{ grid-template-columns:1fr; } }
+    table.plain { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    table.plain th, table.plain td { border-bottom:1px solid var(--border); padding:8px 6px; text-align:left; }
+    .muted { color:var(--text-muted); font-size:0.85rem; }
+  </style>
+</head>
+<body class="worship-theme">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="導覽">
+      <div class="brand"><strong>以前排過的詩單</strong><span>本堂紀錄 · 只換右欄</span></div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="worship-set-editor.html">去編這一場</a>
+        <a data-b100-nav="content" target="contentFrame" href="worship-set-export.html">下載本場資料</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../../../hymn_management/practical_hymnology/landing.html">← 樂以載道</a>
+      </div>
+    </nav>
+    <header class="worship-hero">
+      <h1>以前排過什麼？</h1>
+      <p>看本堂以前排過的場次：常唱哪些、哪些還只有歌名。不改曲庫。</p>
+    </header>
+    <section class="zone-card zone-list">
+      <h2>各場詩單</h2>
+      <p class="zone-hint muted" id="planCount">載入中…</p>
+      <div id="planList"></div>
+    </section>
+    <div class="stat-grid" style="margin-top:14px">
+      <section class="zone-card zone-create">
+        <h2>常唱的歌（有編號）</h2>
+        <div id="freqHot"></div>
+      </section>
+      <section class="zone-card zone-guide">
+        <h2>很久沒排／只有歌名</h2>
+        <div id="freqGap"></div>
+      </section>
+    </div>
+    <p class="muted" style="margin-top:12px">資料來自教會詩單；歌詞課文在樂以載道；找人去智慧事奉工單。</p>
+  </div>
+  <script>
+    (function () {
+      var P = window.WorshipSundayPlan;
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      }
+      if (!P) {
+        document.getElementById("planCount").textContent = "讀不到詩單庫。請先開過「崇拜詩單」頁一次。";
+        return;
+      }
+      if (typeof P.ensureDemoSeed === "function") {
+        try { P.ensureDemoSeed(); } catch (e) {}
+      } else if (typeof P.seedDemoPentecost === "function" && !(P.listPlans() || []).length) {
+        try { P.seedDemoPentecost(); } catch (e2) {}
+      }
+      var plans = P.listPlans() || [];
+      document.getElementById("planCount").textContent = "共 " + plans.length + " 場（本機）。點一場可去編輯。";
+      var html = "<table class='plain'><thead><tr><th>日期</th><th>主題</th><th>首歌</th><th></th></tr></thead><tbody>";
+      if (!plans.length) html += "<tr><td colspan='4'>還沒有詩單。請先到「去編這一場」建立或載入示範。</td></tr>";
+      plans.forEach(function (p) {
+        var n = (p.songs || []).length;
+        html += "<tr><td>" + esc(p.date || "—") + "</td><td>" + esc(p.theme || (p.pulpit && p.pulpit.sermonTitle) || p.id) +
+          "</td><td>" + n + "</td><td><a data-b100-nav='content' target='contentFrame' href='worship-set-editor.html?plan_id=" +
+          encodeURIComponent(p.id) + "'>打開</a></td></tr>";
+      });
+      html += "</tbody></table>";
+      document.getElementById("planList").innerHTML = html;
+
+      var freq = {};
+      var noId = {};
+      plans.forEach(function (p) {
+        (p.songs || []).forEach(function (s) {
+          var title = s.title_cache || s.title || "(無歌名)";
+          if (s.hymn_id) {
+            var k = s.hymn_id + "|" + title;
+            if (!freq[k]) freq[k] = { hymn_id: s.hymn_id, title: title, n: 0, last: p.date || "" };
+            freq[k].n += 1;
+            if (String(p.date || "") > String(freq[k].last || "")) freq[k].last = p.date || "";
+          } else {
+            noId[title] = (noId[title] || 0) + 1;
+          }
+        });
+      });
+      var hot = Object.keys(freq).map(function (k) { return freq[k]; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
+      var hotHtml = hot.length ? "<table class='plain'><thead><tr><th>歌</th><th>次</th><th>最近</th></tr></thead><tbody>" : "<p class='muted'>尚無帶編號的歌可統計。</p>";
+      hot.forEach(function (r) {
+        hotHtml += "<tr><td>" + esc(r.title) + "<div class='muted'>" + esc(r.hymn_id) + "</div></td><td>" + r.n + "</td><td>" + esc(r.last || "—") + "</td></tr>";
+      });
+      if (hot.length) hotHtml += "</tbody></table>";
+      document.getElementById("freqHot").innerHTML = hotHtml;
+
+      var gapKeys = Object.keys(noId).sort(function (a, b) { return noId[b] - noId[a]; }).slice(0, 12);
+      var gapHtml = gapKeys.length ? "<table class='plain'><thead><tr><th>只有歌名</th><th>次</th></tr></thead><tbody>" : "<p class='muted'>很好：目前沒有「只有歌名、沒編號」的列。</p>";
+      gapKeys.forEach(function (t) {
+        gapHtml += "<tr><td>" + esc(t) + "</td><td>" + noId[t] + "</td></tr>";
+      });
+      if (gapKeys.length) gapHtml += "</tbody></table><p class='muted'>請回詩單編輯補上編號，投影與課文才能對上。</p>";
+      document.getElementById("freqGap").innerHTML = gapHtml;
+    })();
+  </script>
+</body>
+</html>

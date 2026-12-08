@@ -80,7 +80,16 @@
   }
   function inOuterFrame() {
     try {
-      return !!(window.parent && window.parent !== window);
+      if (!window.parent || window.parent === window) return false;
+      /* 總站雙欄：有 sidebarFrame / contentFrame 就視為殼內 */
+      try {
+        if (window.parent.document &&
+            (window.parent.document.getElementById("sidebarFrame") ||
+             window.parent.document.getElementById("contentFrame"))) {
+          return true;
+        }
+      } catch (e2) { /* file:// 跨源讀不到 parent.document → 仍可能在 iframe */ }
+      return true;
     } catch (e) {
       return true;
     }
@@ -88,9 +97,10 @@
   function wantSide() {
     var q = location.search || "";
     if (/[?&]in_shell=1/.test(q)) return false;
+    if (inOuterFrame()) return false;
     try { return window.parent === window; } catch (e) { return false; }
   }
-  /* file:// 讀不到外層頁面。人已在總站右欄時，不再畫第二條黑條。 */
+  /* 總站右欄不再畫第二條黑條；獨立開本頁才顯示頂部分區列 */
   if (!inOuterFrame()) document.body.insertBefore(nav, document.body.firstChild);
 
   function keepEmbed(href) {

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>同工服事紀錄與補課</title>
+  <link rel="stylesheet" href="../church_ministry/css/worship_theme.css" />
+  <script src="../js/shell_nav.js"></script>
+  <script src="../church_ministry/js/ae_worship_content_nav.js"></script>
+  <script src="../js/smart_ministry_canonical_store.js"></script>
+  <style>
+    table.plain { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    table.plain th, table.plain td { border-bottom:1px solid var(--border); padding:8px 6px; text-align:left; }
+    .muted { color:var(--text-muted); font-size:0.85rem; }
+    .chips a { display:inline-block; margin:4px 6px 0 0; padding:6px 10px; border-radius:8px; background:var(--zone-create-soft); color:var(--zone-create-deep); text-decoration:none; font-weight:700; font-size:0.85rem; }
+    select { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); max-width:100%; }
+  </style>
+</head>
+<body class="worship-theme">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="導覽">
+      <div class="brand"><strong>服事紀錄與補課</strong><span>人 ↔ 課 ↔ 這一場</span></div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="worship_workbench.html#mine">填裝備</a>
+        <a data-b100-nav="content" target="contentFrame" href="../hymn_management/practical_hymnology/Applied-Hymnology/index.html">八週工作坊</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../hymn_management/practical_hymnology/landing.html">← 樂以載道</a>
+      </div>
+    </nav>
+    <header class="worship-hero">
+      <h1>這位同工走過哪些場？還缺哪課？</h1>
+      <p>讀智慧事奉的工單與聖詩裝備；補課連結開在樂以載道。不自動派工。</p>
+    </header>
+    <section class="zone-card zone-create">
+      <label style="font-weight:700;color:var(--text-muted);font-size:0.8rem">選同工
+        <select id="talentSel" style="display:block;margin-top:4px;width:100%"></select>
+      </label>
+      <div id="equip" style="margin-top:12px"></div>
+    </section>
+    <section class="zone-card zone-list" style="margin-top:12px">
+      <h2>曾報名／被確認的工單</h2>
+      <div id="orders"></div>
+    </section>
+    <section class="zone-card zone-guide" style="margin-top:12px">
+      <h2>八週學了幾週？（試用對分）</h2>
+      <p class="muted" id="scoreLine">依裝備裡填的單元，對上工作坊第 1–8 週。請填 W1 或 unit-01 這類字。</p>
+      <div id="weekBoard"></div>
+      <h2 style="margin-top:14px">去哪裡補</h2>
+      <div class="chips" id="learn"></div>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var C = window.SmartMinistryCanonical;
+      var ROLE_ZH = { song_leader: "領詩", pianist: "司琴", organist: "風琴", choir_director: "詩班指揮", hymn_teacher: "教詩" };
+      var sel = document.getElementById("talentSel");
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      }
+      if (!C) {
+        document.getElementById("equip").textContent = "讀不到智慧事奉資料。";
+        return;
+      }
+      var talents = C.listTalents() || [];
+      sel.innerHTML = "<option value=''>— 請選擇 —</option>";
+      talents.forEach(function (t) {
+        var o = document.createElement("option");
+        o.value = t.talent_id;
+        o.textContent = t.name || t.talent_id;
+        sel.appendChild(o);
+      });
+
+      function paint() {
+        var tid = sel.value;
+        if (!tid) {
+          document.getElementById("equip").innerHTML = "<p class='muted'>請先選一位同工。</p>";
+          document.getElementById("orders").innerHTML = "";
+          document.getElementById("learn").innerHTML = "";
+          return;
+        }
+        var eq = C.getHymnEquipment ? C.getHymnEquipment(tid) : null;
+        if (!eq && C.listHymnEquipmentAll) {
+          eq = (C.listHymnEquipmentAll() || []).filter(function (a) { return String(a.talent_id) === String(tid); })[0] || null;
+        }
+        var pl = (eq && eq.payload) || {};
+        var roles = (pl.roles || []).map(function (r) { return ROLE_ZH[r] || r; }).join("、") || "（尚未填角色）";
+        document.getElementById("equip").innerHTML =
+          "<p><strong>聖詩裝備角色：</strong>" + esc(roles) + "</p>" +
+          "<p class='muted'>主題：" + esc((pl.theme_ids || []).join("、") || "—") +
+          "　節期：" + esc((pl.season_ids || []).join("、") || "—") +
+          "　難度上限：" + esc(pl.difficulty_max || "—") + "</p>" +
+          "<p class='muted'>備註：" + esc(pl.notes || "—") + "</p>";
+
+        var orders = C.listWorshipWorkOrders() || [];
+        var mine = [];
+        orders.forEach(function (w) {
+          var hit = (w.signups || []).filter(function (s) {
+            return String(s.talent_id) === String(tid) && s.status !== "withdrawn";
+          })[0];
+          var assigned = (w.assignee_talent_ids || []).indexOf(String(tid)) >= 0;
+          if (hit || assigned) {
+            mine.push({
+              title: w.title,
+              when: w.when,
+              status: w.status,
+              signup: hit ? hit.status : (assigned ? "confirmed" : ""),
+              role: hit ? hit.role : "",
+              plan_id: w.plan_id
+            });
+          }
+        });
+        if (!mine.length) {
+          document.getElementById("orders").innerHTML = "<p class='muted'>還沒有工單紀錄。可到「服事徵求」報名。</p>";
+        } else {
+          var oh = "<table class='plain'><thead><tr><th>何時</th><th>工單</th><th>角色</th><th>狀態</th><th>詩單</th></tr></thead><tbody>";
+          mine.forEach(function (m) {
+            oh += "<tr><td>" + esc(m.when || "—") + "</td><td>" + esc(m.title || "—") + "</td><td>" +
+              esc(ROLE_ZH[m.role] || m.role || "—") + "</td><td>" + esc(m.signup || m.status) + "</td><td>" +
+              (m.plan_id
+                ? ("<a data-b100-nav='content' target='contentFrame' href='../church_ministry/modules/worship/worship-set-editor.html?plan_id=" +
+                  encodeURIComponent(m.plan_id) + "'>打開詩單</a>")
+                : "—") + "</td></tr>";
+          });
+          oh += "</tbody></table>";
+          document.getElementById("orders").innerHTML = oh;
+        }
+
+        var units = (pl.unit_done || []).map(function (u) { return String(u).toLowerCase(); });
+        var weeks = [
+          { n: 1, name: "奇妙恩典", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week1.html" },
+          { n: 2, name: "聖哉三一", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week2.html" },
+          { n: 3, name: "堅固保障", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week3.html" },
+          { n: 4, name: "心靈安寧", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week4.html" },
+          { n: 5, name: "教會年曆", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week5.html" },
+          { n: 6, name: "耶穌恩友", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week6.html" },
+          { n: 7, name: "我心獻曲", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week7.html" },
+          { n: 8, name: "綜合敬拜", href: "../hymn_management/practical_hymnology/Applied-Hymnology/week8.html" }
+        ];
+        function weekDone(n) {
+          var keys = ["w" + n, "week" + n, "week0" + n, "unit-" + (n < 10 ? "0" + n : n), "unit-" + n, "unit" + n, String(n)];
+          return units.some(function (u) {
+            return keys.indexOf(u) >= 0 || u.indexOf("week" + n) >= 0 || u.indexOf("w" + n) === 0;
+          });
+        }
+        var doneN = 0;
+        var board = "";
+        weeks.forEach(function (w) {
+          var on = weekDone(w.n);
+          if (on) doneN += 1;
+          board += "<div style='margin:6px 0'>" + (on ? "✓ " : "○ ") +
+            "<a data-b100-nav='content' target='contentFrame' href='" + w.href + "'>第" + w.n + "週 · " + esc(w.name) + "</a>" +
+            " <span class='muted'>" + (on ? "已標完成" : "尚未標") + "</span></div>";
+        });
+        document.getElementById("scoreLine").textContent = "試用分數：" + doneN + " / 8 週。W1＝八週第1課（也可寫 unit-01），其餘 W2…W8 同理。";
+        document.getElementById("weekBoard").innerHTML = board;
+        var learn = document.getElementById("learn");
+        var chips = "";
+        chips += "<a data-b100-nav='content' target='contentFrame' href='../hymn_management/practical_hymnology/landing.html#learn-A'>學聖詩總地圖</a>";
+        chips += "<a data-b100-nav='content' target='contentFrame' href='../hymn_management/practical_hymnology/Applied-Hymnology/index.html'>八週工作坊清單</a>";
+        chips += "<a data-b100-nav='content' target='contentFrame' href='../hymn_management/practical_hymnology/labs/lab_exercise.html?week=1'>Lab 習題（從第1週）</a>";
+        chips += "<a data-b100-nav='content' target='contentFrame' href='../hymn_management/practical_hymnology/resource_selector.html'>課題選歌／十五看法</a>";
+        weeks.forEach(function (w) {
+          if (!weekDone(w.n)) {
+            chips += "<a data-b100-nav='content' target='contentFrame' href='../hymn_management/practical_hymnology/labs/lab_exercise.html?week=" +
+              w.n + "'>補 Lab · 第" + w.n + "週</a>";
+          }
+        });
+        if (units.length) {
+          chips += "<span class='muted' style='display:block;margin-top:8px'>裝備裡寫了：" + esc(units.join("、")) + "</span>";
+        } else {
+          chips += "<span class='muted' style='display:block;margin-top:8px'>尚未填單元。可在「同工認領與裝備」補上，例如 W1 或 unit-01。</span>";
+        }
+        learn.innerHTML = chips;
+      }
+      sel.onchange = paint;
+      paint();
+    })();
+  </script>
+</body>
+</html>

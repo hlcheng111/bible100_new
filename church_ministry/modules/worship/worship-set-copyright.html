@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>詩集編號與版權提醒</title>
+  <link rel="stylesheet" href="../../css/worship_theme.css" />
+  <script src="../../../js/shell_nav.js"></script>
+  <script src="../../js/ae_worship_content_nav.js"></script>
+  <script src="../../js/ae_worship_sunday_plan.js"></script>
+  <script src="../../../hymn_management/data/worship_copyright_trial.js"></script>
+  <style>
+    table.plain { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    table.plain th, table.plain td { border-bottom:1px solid var(--border); padding:8px 6px; text-align:left; vertical-align:top; }
+    .ok { color:#047857; font-weight:700; }
+    .warn { color:#b45309; font-weight:700; }
+    .muted { color:var(--text-muted); font-size:0.85rem; }
+    select { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--border); max-width:100%; }
+  </style>
+</head>
+<body class="worship-theme">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="導覽">
+      <div class="brand"><strong>詩集編號與版權</strong><span>投影／印刷前先看一眼</span></div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="worship-set-editor.html">回詩單</a>
+        <a data-b100-nav="content" target="contentFrame" href="../../../hymn_management/ppt_generator.html">投影歌詞</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../../../hymn_management/practical_hymnology/landing.html">← 樂以載道</a>
+      </div>
+    </nav>
+    <header class="worship-hero">
+      <h1>投影前，先看編號與版權</h1>
+      <p>試用庫先收「二十六首」。你填的詩集編號存在這台電腦。系統只提醒，不代替律師判斷，也不會改中央曲庫。</p>
+      <p><strong>本提示僅供參考。</strong>正式投影或印刷前，請向詩集出版社確認授權（中譯、編曲、投影權常與原作分開）。</p>
+      <p>三步：①選這一場 → ②看提醒 → ③有編號就填上並儲存。</p>
+    </header>
+    <section class="zone-card zone-create">
+      <label style="font-weight:700;color:var(--text-muted);font-size:0.8rem">選哪一場
+        <select id="planSel" style="display:block;margin-top:4px;width:100%"></select>
+      </label>
+      <div id="tableHost" style="margin-top:12px"></div>
+      <p class="muted" id="note"></p>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var P = window.WorshipSundayPlan;
+      var coreById = {};
+      var NOTES_KEY = "worship_copyright_notes_v1";
+      var sel = document.getElementById("planSel");
+      var host = document.getElementById("tableHost");
+      function loadNotes() {
+        try { return JSON.parse(localStorage.getItem(NOTES_KEY) || "{}") || {}; } catch (e) { return {}; }
+      }
+      function saveNote(hymnId, hymnalNo) {
+        var all = loadNotes();
+        all[String(hymnId || "")] = String(hymnalNo || "");
+        localStorage.setItem(NOTES_KEY, JSON.stringify(all));
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      }
+      function paint() {
+        if (!P) { host.innerHTML = "<p>讀不到詩單庫。</p>"; return; }
+        var p = P.getPlanById(sel.value) || P.getActivePlan();
+        if (!p) { host.innerHTML = "<p>還沒有詩單。</p>"; return; }
+        var rows = p.songs || [];
+        var html = "<table class='plain'><thead><tr><th>程序</th><th>歌名</th><th>站內編號</th><th>二十六首對照</th><th>提醒</th></tr></thead><tbody>";
+        if (!rows.length) html += "<tr><td colspan='5'>這一場還沒選歌。</td></tr>";
+        rows.forEach(function (s) {
+          var hit = s.hymn_id ? coreById[String(s.hymn_id)] : null;
+          var notes = loadNotes();
+          var mine = s.hymn_id ? (notes[String(s.hymn_id)] || "") : "";
+          var tip = "";
+          var tipClass = "ok";
+          if (!s.hymn_id) {
+            tip = "這一首還沒有站內編號，先回詩單補上。";
+            tipClass = "warn";
+          } else if (hit) {
+            tip = hit.rights_hint || "請核對。";
+            if (mine) tip += "　貴會編號：" + mine;
+          } else {
+            tip = "不在二十六首試用庫。請自行核對詩集與授權。";
+            tipClass = "warn";
+          }
+          var edit = s.hymn_id
+            ? ("<input data-hymn='" + esc(s.hymn_id) + "' value='" + esc(mine) + "' placeholder='例如：生命聖詩 123' style='width:9em;padding:4px' />")
+            : "—";
+          html += "<tr><td>" + esc(s.slot || "—") + "</td><td>" + esc(s.title_cache || s.title || "—") +
+            "</td><td>" + esc(s.hymn_id || "（空）") + "</td><td>" +
+            (hit ? ("#" + esc(hit.core_index) + " " + esc(hit.title_zh)) : "—") +
+            "</td><td class='" + tipClass + "'>" + esc(tip) + "<div style='margin-top:6px'>" + edit + "</div></td></tr>";
+        });
+        html += "</tbody></table><p><button type='button' class='act' id='btnSaveNos' style='margin-top:8px;padding:8px 12px;border-radius:8px;font-weight:700'>儲存我填的詩集編號</button></p>";
+        host.innerHTML = html;
+        var btn = document.getElementById("btnSaveNos");
+        if (btn) btn.onclick = function () {
+          host.querySelectorAll("input[data-hymn]").forEach(function (inp) {
+            saveNote(inp.getAttribute("data-hymn"), inp.value);
+          });
+          document.getElementById("note").textContent = "已存在這台電腦。換電腦不會跟著走。";
+        };
+        document.getElementById("note").textContent =
+          "課文在樂以載道；這一場在教會詩單；找人在智慧事奉。外站目錄：樂以載道 → 外站詩集。";
+      }
+      function bootPlans() {
+        if (!P) return;
+        if (typeof P.ensureDemoSeed === "function") { try { P.ensureDemoSeed(); } catch (e) {} }
+        else if (typeof P.seedDemoPentecost === "function" && !(P.listPlans() || []).length) {
+          try { P.seedDemoPentecost(); } catch (e2) {}
+        }
+        var plans = P.listPlans() || [];
+        var prefer = new URLSearchParams(location.search).get("plan_id") ||
+          (P.getActivePlan() && P.getActivePlan().id) || "";
+        sel.innerHTML = "";
+        plans.forEach(function (p) {
+          var o = document.createElement("option");
+          o.value = p.id;
+          o.textContent = (p.date || "") + " · " + (p.theme || p.id);
+          sel.appendChild(o);
+        });
+        if (prefer) sel.value = prefer;
+        sel.onchange = paint;
+        paint();
+      }
+      var pack = window.WORSHIP_COPYRIGHT_TRIAL || { items: [] };
+      (pack.items || []).forEach(function (it) {
+        if (it.hymn_id) coreById[String(it.hymn_id)] = it;
+      });
+      bootPlans();
+    })();
+  </script>
+</body>
+</html>

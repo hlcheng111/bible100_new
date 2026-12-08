@@ -59,16 +59,24 @@
     var songs = plan.songs || [];
     var t = plan.teams || {};
     var rh = plan.rehearsal || {};
+    var titleOf = function (s) {
+      return (win.WorshipSundayPlan && win.WorshipSundayPlan.displayTitle)
+        ? win.WorshipSundayPlan.displayTitle(s)
+        : s.title_cache || s.title || s.hymn_id || "—";
+    };
     var songsHtml =
       songs.length > 0
         ? "<ul>" +
           songs
             .map(function (s) {
-              return "<li><em>" + esc(s.slot) + "</em> " + esc(s.title) + "</li>";
+              var idBit = s.hymn_id
+                ? ' <code style="font-size:10px">' + esc(s.hymn_id) + "</code>"
+                : ' <span style="color:#b45309;font-size:10px">待補 ID</span>';
+              return "<li><em>" + esc(s.slot) + "</em> " + esc(titleOf(s)) + idBit + "</li>";
             })
             .join("") +
           "</ul>"
-        : "<p class=\"w5-muted\">尚未選歌 · <a href=\"congregational-songs.html\">會眾詩歌</a></p>";
+        : "<p class=\"w5-muted\">尚未選歌 · <a href=\"worship-set-editor.html\">開 Worship Set</a></p>";
     return (
       '<div class="w5-panorama">' +
       '<div class="w5-pane"><h4>📖 講台</h4>' +
@@ -83,7 +91,7 @@
       '</p><a href="pulpit-ministry.html">編輯講台 →</a></div>' +
       '<div class="w5-pane"><h4>🎵 詩歌</h4>' +
       songsHtml +
-      '<a href="song-library.html">詩歌庫 →</a></div>' +
+      '<a href="worship-set-editor.html">Worship Set 編輯 →</a></div>' +
       '<div class="w5-pane"><h4>👥 祭司與兵器</h4>' +
       "<p>主領：" +
       esc(t.worship_lead || "—") +
@@ -131,7 +139,8 @@
         "<h3>🏛️ 主日崇拜一鍵策劃</h3>" +
         "<p>在同一張畫面聯動：講台 · 詩歌 · 敬拜團 · 詩班 · 影音 · 招待。</p>" +
         '<button type="button" class="volunteer-btn" id="w5SeedDemo">🔍 先看示範崇拜（聖靈降臨期）</button> ' +
-        '<button type="button" class="volunteer-btn" id="w5NewPlan">➕ 新建本場策劃</button>' +
+        '<button type="button" class="volunteer-btn" id="w5NewPlan">➕ 新建本場策劃</button> ' +
+        '<a class="volunteer-btn" href="worship-set-editor.html" style="display:inline-block;text-decoration:none;">🎼 Worship Set 選歌</a>' +
         "</div>";
       wireEmpty(host);
       return;
@@ -150,6 +159,7 @@
       '<div class="w5-plan-actions">' +
       '<button type="button" class="volunteer-btn" id="w5SeedDemo">示範</button>' +
       '<button type="button" class="volunteer-btn" id="w5NewPlan">新建</button>' +
+      '<a class="volunteer-btn" href="worship-set-editor.html" style="display:inline-block;text-decoration:none;">🎼 詩單</a>' +
       '<button type="button" class="volunteer-btn" id="w5SyncSub">↻ 從子頁同步</button>' +
       '<button type="button" class="volunteer-btn" id="w5PushSub">↗ 寫回講台</button>' +
       '<button type="button" class="volunteer-btn" id="w5ExportCsv" data-w2-report="worship-plan-csv">⬇ 策劃 CSV</button>' +
@@ -379,6 +389,11 @@
   }
 
   function boot() {
+    try {
+      if (win.WorshipSundayPlan && win.WorshipSundayPlan.migrateFromPlaylistServices) {
+        win.WorshipSundayPlan.migrateFromPlaylistServices(false);
+      }
+    } catch (e) {}
     var hash = (win.location.hash || "").replace(/^#/, "");
     if (hash === "plan") openPlanTab();
     else render("worship-sunday-plan-host");

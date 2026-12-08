@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>現場意見回報 · 主日詩單</title>
+  <link rel="stylesheet" href="../../css/worship_theme.css" />
+  <script src="../../../js/shell_nav.js"></script>
+  <script src="../../js/ae_worship_content_nav.js"></script>
+  <style>
+    .safe-list { margin:0; padding-left:1.2em; }
+    .safe-list li { margin:0.4em 0; line-height:1.45; }
+    label.field { display:flex; flex-direction:column; gap:4px; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:8px; }
+    input, select, textarea { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--border); }
+    textarea { min-height:72px; resize:vertical; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    @media (max-width:640px){ .row2 { grid-template-columns:1fr; } }
+    .item { border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; background:#f8fafc; }
+    .meta { font-size:0.8rem; color:var(--text-muted); margin-top:4px; }
+    .st { display:inline-block; font-size:0.7rem; font-weight:700; padding:2px 7px; border-radius:999px; border:1px solid var(--border); margin-left:6px; }
+    .msg { font-size:0.85rem; color:#0369a1; min-height:1.2em; margin-top:8px; }
+    .msg.warn { color:#b45309; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    button.act, .btn { font:inherit; font-weight:700; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#fff; cursor:pointer; text-decoration:none; color:inherit; }
+    button.primary { background:var(--zone-list,#0d9488); color:#fff; border-color:transparent; }
+    pre.export { font-size:11px; background:#0f172a; color:#e2e8f0; padding:10px; border-radius:8px; overflow:auto; max-height:220px; }
+    details.adv { margin-top:10px; font-size:0.85rem; color:var(--text-muted); }
+  </style>
+</head>
+<body class="worship-theme" data-b100-module="church_ministry" data-b100-page="worship-feedback-inbox">
+  <div class="worship-wrap">
+    <nav class="worship-topnav" aria-label="導覽">
+      <div class="brand">
+        <strong>現場意見回報</strong>
+        <span>寫給本堂策劃／培訓看 · 本機草稿</span>
+      </div>
+      <div class="nav-links">
+        <a data-b100-nav="content" target="contentFrame" href="worship-set-editor.html">回詩單</a>
+        <a data-b100-nav="content" target="contentFrame" href="worship-trial-brief.html">試跑說明</a>
+        <a data-b100-nav="content" target="contentFrame" class="back" href="../../../hymn_management/practical_hymnology/landing.html">← 樂以載道</a>
+      </div>
+    </nav>
+
+    <header class="worship-hero">
+      <h1>這一場唱得怎樣？有哪裡卡？</h1>
+      <p>用白話寫即可。存本機審核池，<strong>不會</strong>自動改中央詩歌庫。正式改標籤／課文仍需維護者手動。</p>
+    </header>
+
+    <section class="zone-card zone-create">
+      <h2>新建一筆回報</h2>
+      <div class="row2">
+        <label class="field">類型
+          <select id="fType">
+            <option value="pit_worship">崇拜現場痛點</option>
+            <option value="congregational_difficulty">會眾難唱／難懂</option>
+            <option value="tag_correction">標籤修正建議</option>
+            <option value="pit_lesson">課／Lab 痛點</option>
+            <option value="link_fix">深鏈／資源缺漏</option>
+          </select>
+        </label>
+        <label class="field">你的稱呼（勿填電話）
+          <input id="fWho" placeholder="如：領詩同工" />
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field">相關詩歌編號（可空）
+          <input id="fHymn" placeholder="如 hymn_most_0121" />
+        </label>
+        <label class="field">本場詩單 id（可空）
+          <input id="fPlan" placeholder="會自動帶入網址參數" />
+        </label>
+      </div>
+      <label class="field">一句話摘要（必填）
+        <input id="fSummary" maxlength="200" placeholder="例如：第三首歌太高、會眾接不上" />
+      </label>
+      <label class="field">細節
+        <textarea id="fDetail" placeholder="現場觀察、建議做法…"></textarea>
+      </label>
+      <details class="adv">
+        <summary>進階（可略過）</summary>
+        <label class="field" style="margin-top:8px">建議詞表 term_id（逗號分隔）
+          <input id="fTerms" placeholder="如 lent, repentance" />
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;margin-top:6px">
+          <input type="checkbox" id="fShareCross" /> 可分享至跨堂審核池（預設不勾；跨教會功能仍預設關閉）
+        </label>
+      </details>
+      <div class="btns">
+        <button type="button" class="act primary" id="btnAdd">送出／存草稿</button>
+        <button type="button" class="act" id="btnExport">匯出 JSON</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <section class="zone-card zone-list">
+      <h2>本機已存的回報</h2>
+      <p class="zone-hint">狀態：草稿 → 送審 → 通過／駁回。通過只代表「可以改中央」，本頁不會代寫檔。</p>
+      <div id="list"></div>
+    </section>
+
+    <section class="zone-card zone-guide" id="exportCard" hidden>
+      <h2>匯出內容</h2>
+      <p class="zone-hint">可複製交給維護者；非中央真相。</p>
+      <pre class="export" id="exportPre"></pre>
+    </section>
+  </div>
+
+  <script src="../../js/ae_worship_cross_church.js"></script>
+  <script>
+    (function () {
+      var KEY = "worship_feedback_review_pool_v1";
+      var X = window.WorshipCrossChurch;
+      var TYPES = {
+        congregational_difficulty: "會眾難唱／難懂",
+        tag_correction: "標籤修正",
+        pit_lesson: "課／Lab 痛點",
+        pit_worship: "崇拜現場",
+        link_fix: "深鏈缺漏"
+      };
+
+      function readPool() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          var data = raw ? JSON.parse(raw) : { version: 1, items: [] };
+          if (!data.items) data.items = [];
+          data.version = 1;
+          return data;
+        } catch (e) {
+          return { version: 1, items: [] };
+        }
+      }
+      function writePool(data) {
+        data.updatedAt = new Date().toISOString();
+        localStorage.setItem(KEY, JSON.stringify(data));
+      }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/"/g, "&quot;");
+      }
+      function msg(t, warn) {
+        var el = document.getElementById("msg");
+        el.textContent = t || "";
+        el.className = "msg" + (warn ? " warn" : "");
+      }
+      function qs(name) {
+        try {
+          return new URLSearchParams(location.search).get(name) || "";
+        } catch (e) {
+          return "";
+        }
+      }
+      (function prefill() {
+        var pid = qs("plan_id") || qs("worship_set_id");
+        if (pid) document.getElementById("fPlan").value = pid;
+        var hid = qs("hymn_id");
+        if (hid) document.getElementById("fHymn").value = hid;
+      })();
+
+      function nextStatus(cur, action) {
+        if (action === "submit") return cur === "draft" ? "pending_review" : cur;
+        if (action === "approve") return "approved";
+        if (action === "reject") return "rejected";
+        if (action === "applied") return cur === "approved" ? "applied" : cur;
+        if (action === "reopen") return "draft";
+        return cur;
+      }
+
+      function updateItem(id, fn) {
+        var pool = readPool();
+        var hit = pool.items.filter(function (x) {
+          return x.feedback_id === id;
+        })[0];
+        if (!hit) return;
+        fn(hit);
+        writePool(pool);
+      }
+
+      function render() {
+        var pool = readPool();
+        var host = document.getElementById("list");
+        if (!pool.items.length) {
+          host.innerHTML = "<p class='zone-hint'>尚無回報。上方寫一筆即可。</p>";
+          return;
+        }
+        host.innerHTML = pool.items
+          .slice()
+          .reverse()
+          .map(function (it) {
+            return (
+              '<div class="item" data-id="' +
+              esc(it.feedback_id) +
+              '"><div><strong>' +
+              esc(it.summary) +
+              '</strong><span class="st">' +
+              esc(it.status) +
+              "</span></div>" +
+              '<div class="meta">' +
+              esc(TYPES[it.type] || it.type) +
+              (it.hymn_id ? " · 詩歌 " + esc(it.hymn_id) : "") +
+              (it.plan_id ? " · 詩單 " + esc(it.plan_id) : "") +
+              " · " +
+              esc(it.submitted_at || "") +
+              "</div>" +
+              (it.detail ? '<div class="meta">' + esc(it.detail) + "</div>" : "") +
+              '<div class="btns">' +
+              '<button type="button" class="act" data-act="submit">送審</button>' +
+              '<button type="button" class="act" data-act="approve">通過</button>' +
+              '<button type="button" class="act" data-act="reject">駁回</button>' +
+              '<button type="button" class="act" data-act="del">刪除</button>' +
+              "</div></div>"
+            );
+          })
+          .join("");
+
+        host.querySelectorAll(".item").forEach(function (card) {
+          var id = card.getAttribute("data-id");
+          card.querySelectorAll("[data-act]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var act = btn.getAttribute("data-act");
+              if (act === "del") {
+                if (!confirm("刪除這筆回報？")) return;
+                var pool2 = readPool();
+                pool2.items = pool2.items.filter(function (x) {
+                  return x.feedback_id !== id;
+                });
+                writePool(pool2);
+                render();
+                return;
+              }
+              updateItem(id, function (it) {
+                it.status = nextStatus(it.status, act);
+                if (act === "approve" || act === "reject") it.reviewed_at = new Date().toISOString();
+              });
+              if (act === "approve") {
+                msg("已標通過。請維護者手動更新中央資料——本頁不會改檔。", true);
+              } else {
+                msg("已更新狀態。");
+              }
+              render();
+            });
+          });
+        });
+      }
+
+      document.getElementById("btnAdd").addEventListener("click", function () {
+        var summary = (document.getElementById("fSummary").value || "").trim();
+        if (!summary) {
+          msg("請填一句話摘要。", true);
+          return;
+        }
+        var terms = (document.getElementById("fTerms").value || "")
+          .split(/[,，\s]+/)
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(Boolean);
+        var item = {
+          feedback_id: "fb-" + Date.now(),
+          hymn_id: (document.getElementById("fHymn").value || "").trim(),
+          plan_id: (document.getElementById("fPlan").value || "").trim(),
+          type: document.getElementById("fType").value,
+          summary: summary,
+          detail: (document.getElementById("fDetail").value || "").trim(),
+          suggested_term_ids: terms,
+          status: "draft",
+          submitted_at: new Date().toISOString(),
+          submitter_label: (document.getElementById("fWho").value || "").trim(),
+          share_cross_church: !!document.getElementById("fShareCross").checked,
+          reviewer_notes: "",
+          review_checks: { beginner_ok: false, theology_ok: false, contract_ok: false }
+        };
+        var pool = readPool();
+        pool.items.push(item);
+        writePool(pool);
+        document.getElementById("fSummary").value = "";
+        document.getElementById("fDetail").value = "";
+        msg("已存草稿。可在下方列表「送審」。");
+        render();
+      });
+
+      document.getElementById("btnExport").addEventListener("click", function () {
+        var pool = readPool();
+        document.getElementById("exportCard").hidden = false;
+        document.getElementById("exportPre").textContent = JSON.stringify(pool, null, 2);
+        msg("已產生匯出 JSON。");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

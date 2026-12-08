@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>跨教會選配 · 4.1／4.2 | Church Ministry</title>
+  <style>
+    :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#0369a1; --ok:#0d9488; --warn:#9a3412; --bg:#f8fafc; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+    .wrap { max-width:960px; margin:0 auto; padding:14px 14px 48px; }
+    .hero { background:linear-gradient(135deg,#1e3a5f,#0f766e); color:#fff; border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+    .hero h1 { margin:0 0 4px; font-size:1.15rem; }
+    .hero p { margin:0; font-size:12px; opacity:.92; line-height:1.45; }
+    .banner { background:#fff7ed; border:1px solid #fed7aa; color:var(--warn); border-radius:10px; padding:8px 12px; font-size:12px; margin-bottom:12px; line-height:1.5; }
+    .banner.ok { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .tabs button { font:inherit; font-weight:700; font-size:13px; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+    .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+    .card h2 { margin:0 0 8px; font-size:.95rem; }
+    .hint { font-size:12px; color:var(--muted); margin:0 0 8px; line-height:1.45; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-bottom:8px; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--muted); font-weight:600; }
+    .grow { flex:1 1 140px; }
+    input, select, textarea { font:inherit; border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
+    textarea { min-height:52px; width:100%; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; }
+    button.act, .btn { font:inherit; font-weight:700; font-size:13px; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; text-decoration:none; color:var(--ink); }
+    button.primary { background:var(--ok); color:#fff; border-color:var(--ok); }
+    .item { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px; background:#f8fafc; }
+    .msg { font-size:12px; color:#0369a1; min-height:1.2em; margin-top:6px; }
+    .msg.err { color:#b91c1c; }
+    .checks { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; }
+    .checks label { flex-direction:row; align-items:center; color:var(--ink); }
+    .panel { display:none; } .panel.on { display:block; }
+    .gate { padding:20px; text-align:center; }
+    .navline { font-size:12px; } .navline a { color:#0369a1; font-weight:600; }
+    code { font-size:11px; }
+  </style>
+</head>
+<body data-b100-module="church_ministry" data-b100-page="worship-cross-hub">
+  <div class="wrap">
+    <div class="hero">
+      <h1>跨教會選配 · 4.1 審核池／4.2 互助</h1>
+      <p>預設關閉 · 只建議不強制 · 不自動改中央詞表／link_map · 本機以不同 church_id 模擬多堂</p>
+    </div>
+    <div class="banner" id="statusBanner">讀取開關…</div>
+
+    <section class="card">
+      <h2>全域開關（本堂）</h2>
+      <p class="hint">關閉時下方跨堂功能全部停用，行為回到階段 3。</p>
+      <div class="row">
+        <label class="grow">本堂代號 church_id<input id="cfgId" placeholder="local_default" /></label>
+        <label class="grow">本堂顯示名<input id="cfgLabel" placeholder="本堂" /></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="cfgEnabled" /> 啟用跨教會選配</label>
+      </div>
+      <div class="btns"><button type="button" class="act primary" id="btnSaveCfg">儲存開關</button></div>
+      <div class="msg" id="cfgMsg"></div>
+    </section>
+
+    <div id="gated">
+      <div class="tabs">
+        <button type="button" class="on" data-tab="review">4.1 跨堂審核池</button>
+        <button type="button" data-tab="help">4.2 跨堂互助</button>
+      </div>
+
+      <div class="panel on" id="panel-review">
+        <section class="card">
+          <h2>共享池列表</h2>
+          <p class="hint">來自各堂勾選「可分享」的去識別反饋。三角色結果＝建議；<strong>不會</strong>寫入中央庫。</p>
+          <div class="btns" style="margin-bottom:8px">
+            <button type="button" class="act" id="btnRefreshReview">重新整理</button>
+            <a class="btn" href="worship-feedback-inbox.html">← 本堂反饋池（勾選分享）</a>
+          </div>
+          <div id="reviewList"></div>
+        </section>
+      </div>
+
+      <div class="panel" id="panel-help">
+        <section class="card">
+          <h2>我發出的求助（主辦核准）</h2>
+          <p class="hint">須在崇拜工單勾選「可跨堂求助」並發佈。外堂報名後由此確認。</p>
+          <div id="myHelpList"></div>
+        </section>
+        <section class="card">
+          <h2>其他堂的求助（人找工）</h2>
+          <div class="row">
+            <label class="grow">我的 talent_id（外堂報名用）
+              <input id="helpTalent" placeholder="須為本機 Smart Ministry 人才 id" />
+            </label>
+            <a class="btn" href="../../../smart_ministry/worship_workbench.html">崇拜工單工作台</a>
+          </div>
+          <div id="otherHelpList"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="card gate" id="closedGate" hidden>
+      <p><strong>跨教會功能已關閉</strong></p>
+      <p class="hint">上方啟用開關後才顯示 4.1／4.2。關閉時與階段 3 本堂模式相同。</p>
+    </div>
+
+    <p class="navline">
+      <a href="../../docs/WORSHIP_CROSS_CHURCH_V1.md" target="_blank" rel="noopener">契約</a>
+      · <a href="worship-feedback-inbox.html">本堂反饋</a>
+      · <a href="worship-set-editor.html">詩單</a>
+      · <a href="../../workbenches/dept_A_worship.html">A 敬拜臺</a>
+      · <a href="../../workbenches/dept_F_hymns.html">F 詩歌台</a>
+    </p>
+  </div>
+
+  <script src="../../js/ae_worship_cross_church.js"></script>
+  <script>
+    (function () {
+      var X = window.WorshipCrossChurch;
+      if (!X) {
+        document.body.innerHTML = "<p style='padding:16px'>缺少 WorshipCrossChurch</p>";
+        return;
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      }
+      function msg(id, t, err) {
+        var el = document.getElementById(id);
+        el.textContent = t || "";
+        el.className = "msg" + (err ? " err" : "");
+      }
+
+      function paintCfg() {
+        var s = X.getSettings();
+        document.getElementById("cfgEnabled").checked = !!s.enabled;
+        document.getElementById("cfgId").value = s.church_id || "";
+        document.getElementById("cfgLabel").value = s.church_label || "";
+        var ban = document.getElementById("statusBanner");
+        if (s.enabled) {
+          ban.className = "banner ok";
+          ban.innerHTML =
+            "跨教會<strong>已啟用</strong> · church_id=<code>" +
+            esc(s.church_id) +
+            "</code> · " +
+            esc(s.church_label) +
+            " · 契約 <a href='../../docs/WORSHIP_CROSS_CHURCH_V1.md' target='_blank' rel='noopener'>V1</a>";
+          document.getElementById("gated").hidden = false;
+          document.getElementById("closedGate").hidden = true;
+        } else {
+          ban.className = "banner";
+          ban.innerHTML =
+            "跨教會<strong>已關閉</strong>（預設）。啟用前看不到跨堂審核／互助內容。· <a href='../../docs/WORSHIP_CROSS_CHURCH_V1.md' target='_blank' rel='noopener'>契約</a>";
+          document.getElementById("gated").hidden = true;
+          document.getElementById("closedGate").hidden = false;
+        }
+      }
+
+      document.querySelectorAll(".tabs button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tabs button").forEach(function (b) {
+            b.classList.remove("on");
+          });
+          btn.classList.add("on");
+          document.querySelectorAll(".panel").forEach(function (p) {
+            p.classList.remove("on");
+          });
+          document.getElementById("panel-" + btn.getAttribute("data-tab")).classList.add("on");
+        });
+      });
+
+      document.getElementById("btnSaveCfg").addEventListener("click", function () {
+        X.saveSettings({
+          enabled: document.getElementById("cfgEnabled").checked,
+          church_id: document.getElementById("cfgId").value,
+          church_label: document.getElementById("cfgLabel").value
+        });
+        msg("cfgMsg", "已儲存");
+        paintCfg();
+        renderReview();
+        renderHelp();
+      });
+
+      function renderReview() {
+        var host = document.getElementById("reviewList");
+        if (!X.isEnabled()) {
+          host.innerHTML = "";
+          return;
+        }
+        var list = X.listCrossReviews();
+        if (!list.length) {
+          host.innerHTML =
+            "<p class='hint'>池內尚無共享件。請到本堂反饋池勾選「可分享至跨堂」並按分享。</p>";
+          return;
+        }
+        var me = X.getSettings().church_id;
+        host.innerHTML = list
+          .map(function (it) {
+            var mine = it.origin_church_id === me;
+            var tr = it.tri_reviews || {};
+            return (
+              '<div class="item"><strong>' +
+              esc(it.summary) +
+              "</strong> <span class='hint'>" +
+              esc(it.status) +
+              (mine ? " · 本堂發出" : " · 來自 " + esc(it.origin_church_label)) +
+              "</span><br><span class='hint'>type=" +
+              esc(it.type) +
+              " · hymn=" +
+              esc(it.hymn_id || "—") +
+              " · terms=" +
+              esc((it.suggested_term_ids || []).join(", ") || "—") +
+              "</span>" +
+              (it.detail ? "<p class='hint'>" + esc(it.detail) + "</p>" : "") +
+              '<div class="checks">' +
+              '<label><input type="checkbox" data-xr="' +
+              esc(it.cross_id) +
+              '" data-chk="beginner_ok"' +
+              (tr.beginner_ok ? " checked" : "") +
+              "/> 小白</label>" +
+              '<label><input type="checkbox" data-xr="' +
+              esc(it.cross_id) +
+              '" data-chk="theology_ok"' +
+              (tr.theology_ok ? " checked" : "") +
+              "/> 神學</label>" +
+              '<label><input type="checkbox" data-xr="' +
+              esc(it.cross_id) +
+              '" data-chk="contract_ok"' +
+              (tr.contract_ok ? " checked" : "") +
+              "/> 契約</label>" +
+              "</div>" +
+              "<label>跨堂建議備註（不寫中央）<textarea data-note='" +
+              esc(it.cross_id) +
+              "'>" +
+              esc(it.suggestion_note || "") +
+              "</textarea></label>" +
+              '<div class="btns"><button type="button" class="act" data-close-x="' +
+              esc(it.cross_id) +
+              '">標為已建議／關閉</button></div></div>'
+            );
+          })
+          .join("");
+
+        host.querySelectorAll("[data-chk]").forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            X.updateCrossReview(cb.getAttribute("data-xr"), function (it) {
+              it.tri_reviews = it.tri_reviews || {};
+              it.tri_reviews[cb.getAttribute("data-chk")] = cb.checked;
+            });
+          });
+        });
+        host.querySelectorAll("[data-note]").forEach(function (ta) {
+          ta.addEventListener("change", function () {
+            X.updateCrossReview(ta.getAttribute("data-note"), function (it) {
+              it.suggestion_note = ta.value;
+              it.status = "suggested";
+            });
+          });
+        });
+        host.querySelectorAll("[data-close-x]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            X.updateCrossReview(btn.getAttribute("data-close-x"), function (it) {
+              it.status = "closed";
+            });
+            renderReview();
+          });
+        });
+      }
+
+      function renderHelp() {
+        if (!X.isEnabled()) return;
+        var mine = X.listHelpBoard({ only_mine: true, include_closed: true });
+        var others = X.listHelpBoard({ only_others: true });
+        var myHost = document.getElementById("myHelpList");
+        var oHost = document.getElementById("otherHelpList");
+
+        myHost.innerHTML = mine.length
+          ? mine
+              .map(function (h) {
+                var apps = (h.applications || [])
+                  .filter(function (a) {
+                    return a.status !== "withdrawn";
+                  })
+                  .map(function (a) {
+                    return (
+                      "<div class='hint'>" +
+                      esc(a.applicant_church_label) +
+                      " · " +
+                      esc(a.talent_id) +
+                      " · " +
+                      esc(a.role) +
+                      " · " +
+                      esc(a.status) +
+                      ' <button type="button" class="act" data-ok="' +
+                      esc(h.help_id) +
+                      '" data-cid="' +
+                      esc(a.applicant_church_id) +
+                      '" data-tid="' +
+                      esc(a.talent_id) +
+                      '" data-role="' +
+                      esc(a.role) +
+                      '">核准</button></div>'
+                    );
+                  })
+                  .join("");
+                return (
+                  '<div class="item"><strong>' +
+                  esc(h.title) +
+                  "</strong> <span class='hint'>" +
+                  esc(h.status) +
+                  "</span><br><span class='hint'>wo=" +
+                  esc(h.work_order_id) +
+                  " · " +
+                  esc((h.roles_needed || []).join(", ")) +
+                  "</span>" +
+                  (apps || "<p class='hint'>尚無外堂報名</p>") +
+                  "</div>"
+                );
+              })
+              .join("")
+          : "<p class='hint'>尚無已發佈求助。請到崇拜工單勾選「可跨堂求助」並發佈。</p>";
+
+        myHost.querySelectorAll("[data-ok]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            X.setCrossHelpAppStatus(
+              btn.getAttribute("data-ok"),
+              btn.getAttribute("data-cid"),
+              btn.getAttribute("data-tid"),
+              btn.getAttribute("data-role"),
+              "confirmed"
+            );
+            renderHelp();
+          });
+        });
+
+        oHost.innerHTML = others.length
+          ? others
+              .map(function (h) {
+                var roleOpts = (h.roles_needed || ["song_leader"])
+                  .map(function (r) {
+                    return '<option value="' + esc(r) + '">' + esc(r) + "</option>";
+                  })
+                  .join("");
+                return (
+                  '<div class="item"><strong>' +
+                  esc(h.title) +
+                  "</strong> · " +
+                  esc(h.origin_church_label) +
+                  "<br><span class='hint'>" +
+                  esc(h.when || "") +
+                  " · " +
+                  esc((h.roles_needed || []).join(", ")) +
+                  '</span><div class="row"><label>角色<select data-role-for="' +
+                  esc(h.help_id) +
+                  '">' +
+                  roleOpts +
+                  '</select></label><button type="button" class="act primary" data-apply="' +
+                  esc(h.help_id) +
+                  '">報名協助</button></div></div>'
+                );
+              })
+              .join("")
+          : "<p class='hint'>目前沒有其他堂的 open 求助（可另開無痕／改 church_id 模擬友會發佈）。</p>";
+
+        oHost.querySelectorAll("[data-apply]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var hid = btn.getAttribute("data-apply");
+            var tid = document.getElementById("helpTalent").value.trim();
+            var roleSel = oHost.querySelector('select[data-role-for="' + hid + '"]');
+            var r = X.applyCrossHelp(hid, tid, roleSel ? roleSel.value : "");
+            if (!r.success) alert("報名失敗：" + (r.error || ""));
+            else alert("已報名，待主辦堂核准");
+            renderHelp();
+          });
+        });
+      }
+
+      document.getElementById("btnRefreshReview").addEventListener("click", renderReview);
+
+      paintCfg();
+      renderReview();
+      renderHelp();
+    })();
+  </script>
+</body>
+</html>
