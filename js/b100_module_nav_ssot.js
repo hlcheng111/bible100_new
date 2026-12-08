@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var NAV_BUILD = "20260903w1"; // lineage 20260903nav2 · 頂2次序＋文案波
+  var NAV_BUILD = "20261208p0"; // P0 soft landing · school/ai 頂2 先認路
 
   var SIDEBAR_FORBIDDEN = [
     /(^|[/?#])bible_study\/sidebar\.html/i,
@@ -53,9 +53,7 @@
           labelShort: "釋經",
           labelZh: "釋經參讀",
           labelEn: "Commentary",
-          content:
-            "bible_study/comprehensive_exegesis_reader.html?book=創世記&chapter=1",
-          desk: true,
+          content: "bible_study/_landing/commentary.html",
         },
         {
           id: "geo",
@@ -71,7 +69,7 @@
           labelShort: "多語",
           labelZh: "多語查經",
           labelEn: "Versions",
-          content: "bible_app/shell/pages/reader-multilang.html",
+          content: "bible_study/_landing/versions.html",
         },
         {
           id: "deepen",
@@ -79,7 +77,7 @@
           labelShort: "深研",
           labelZh: "深研問答",
           labelEn: "Go deeper",
-          content: "bible_app/shell/pages/ai-tutor.html",
+          content: "bible_study/_landing/deepen.html",
         },
         {
           id: "tools",
@@ -96,7 +94,7 @@
           labelShort: "逐字",
           labelZh: "逐字對照",
           labelEn: "Interlinear",
-          content: "bible_study/interlinear/index.html",
+          content: "bible_study/_landing/interlinear.html",
         },
       ],
     },
@@ -121,7 +119,7 @@
           labelShort: "工作台",
           labelZh: "教務工作台",
           labelEn: "Workbench",
-          content: "school_management/manage/academic_integrated.html",
+          content: "school_management/_landing/workbench.html",
           desk: true,
         },
         {
@@ -149,7 +147,7 @@
           labelShort: "結業",
           labelZh: "結業登記",
           labelEn: "Graduation",
-          content: "school_management/course_completion.html",
+          content: "school_management/_landing/graduation.html",
           desk: true,
           appendChurchId: true,
         },
@@ -176,8 +174,7 @@
           labelShort: "工作台",
           labelZh: "備課創作",
           labelEn: "Workbench",
-          content:
-            "ai_tools/tools/ai_workbench_integrated.html?crm_from=hub_workbench#tab-prompt",
+          content: "ai_tools/_landing/workbench.html",
           desk: true,
         },
         {
@@ -186,7 +183,7 @@
           labelShort: "事工",
           labelZh: "事工應用",
           labelEn: "Ministry AI",
-          content: "ai_tools/pages/crm_automation_console.html",
+          content: "ai_tools/_landing/ministry.html",
         },
         {
           id: "smart",
@@ -194,10 +191,7 @@
           labelShort: "事奉",
           labelZh: "智慧事奉",
           labelEn: "Smart Ministry",
-          content: "smart_ministry/landing.html",
-          moduleNav: true,
-          moduleSidebar: "smart_ministry/sidebar.html",
-          moduleContent: "smart_ministry/landing.html",
+          content: "ai_tools/_landing/smart.html",
         },
         {
           id: "plan",
@@ -205,7 +199,7 @@
           labelShort: "規劃",
           labelZh: "規劃落地",
           labelEn: "Plan",
-          content: "church_planning/index_plan.html",
+          content: "ai_tools/_landing/plan.html",
         },
       ],
     },

@@ -45,7 +45,7 @@
         num: "1",
         summary: "社會服務事工",
         en: "Social Service Ministry",
-        open: true,
+        open: false,
         items: [
           {
             id: "e_shift",

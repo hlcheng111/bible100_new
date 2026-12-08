@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  var KIT_BUILD = "20260811e";
+  var KIT_BUILD = "20261208s1c";
 
   function esc(s) {
     return String(s || "")

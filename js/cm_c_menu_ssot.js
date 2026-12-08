@@ -98,7 +98,7 @@
 
         en: "Sunday School Daily",
 
-        open: true,
+        open: false,
 
         items: [
 
@@ -158,7 +158,7 @@
 
         en: "School roster alignment",
 
-        open: true,
+        open: false,
 
         items: [
 

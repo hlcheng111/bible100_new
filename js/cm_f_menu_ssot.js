@@ -37,7 +37,7 @@
         num: "1",
         summary: "詩歌應用事工",
         en: "Hymn Application Ministry",
-        open: true,
+        open: false,
         items: [
           {
             id: "f_lib",

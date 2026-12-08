@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  var ZONE_BUILD = "20260805e";
+  var ZONE_BUILD = "20261207c";
   var CRM = "a_worship";
 
   function href(path, crm) {
@@ -27,6 +27,22 @@
     headHref: href("_landing/worship.html"),
     primary: [
       {
+        id: "a_set",
+        label: "崇拜詩單",
+        en: "Worship Set",
+        i18nKey: "cm.a.set",
+        href: href("modules/worship/worship-set-editor.html"),
+        primary: true,
+      },
+      {
+        id: "a_wo",
+        label: "崇拜工單",
+        en: "Worship Orders",
+        i18nKey: "cm.a.wo",
+        href: href("../smart_ministry/worship_workbench.html"),
+        primary: true,
+      },
+      {
         id: "a_gathering",
         label: "聚會出席",
         en: "Gathering Attendance",
@@ -41,13 +57,25 @@
         num: "1",
         summary: "敬拜音樂事工",
         en: "Worship Music Ministry",
-        open: true,
+        open: false,
         items: [
           {
             id: "a_sunday",
             label: "敬拜主日",
             en: "Sunday Worship",
             href: href("modules/worship/worship-sunday-desk.html"),
+          },
+          {
+            id: "a_set_cat",
+            label: "崇拜詩單",
+            en: "Worship Set",
+            href: href("modules/worship/worship-set-editor.html"),
+          },
+          {
+            id: "a_wo_cat",
+            label: "崇拜工單 · 聖詩裝備",
+            en: "Worship Orders",
+            href: href("../smart_ministry/worship_workbench.html"),
           },
           {
             id: "a_team",
@@ -60,26 +88,24 @@
             label: "詩班",
             en: "Choir",
             href: href("modules/worship/choir-team.html"),
-            children: [
-              {
-                id: "a_choir_adult",
-                label: "成人詩班",
-                en: "Adult Choir",
-                href: href("modules/worship/choir-team.html#adult"),
-              },
-              {
-                id: "a_choir_child",
-                label: "兒童詩班",
-                en: "Children Choir",
-                href: href("modules/worship/choir-team.html#children"),
-              },
-              {
-                id: "a_choir_praise",
-                label: "敬拜隊",
-                en: "Praise Team",
-                href: href("modules/worship/choir-team.html#praise"),
-              },
-            ],
+          },
+          {
+            id: "a_choir_adult",
+            label: "· 成人詩班",
+            en: "Adult Choir",
+            href: href("modules/worship/choir-team.html#adult"),
+          },
+          {
+            id: "a_choir_child",
+            label: "· 兒童詩班",
+            en: "Children Choir",
+            href: href("modules/worship/choir-team.html#children"),
+          },
+          {
+            id: "a_choir_praise",
+            label: "· 敬拜隊",
+            en: "Praise Team",
+            href: href("modules/worship/choir-team.html#praise"),
           },
           {
             id: "a_av",

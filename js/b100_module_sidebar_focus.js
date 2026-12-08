@@ -4,16 +4,10 @@
 (function (global, doc) {
   "use strict";
 
-  var FOCUS_BUILD = "20260903w1";
+  var FOCUS_BUILD = "20261208s1e";
 
-  /** 點「跑道／深研／創意」時，三區同顯；其餘 focus 只留該區 */
-  var FOCUS_KEEP_OPEN = {
-    study: {
-      track: ["track", "deepen", "tools"],
-      deepen: ["deepen", "track", "tools"],
-      tools: ["tools", "track", "deepen"],
-    },
-  };
+  /** 頂2＝只開對應一區（他區收）；不再三區同開 */
+  var FOCUS_KEEP_OPEN = {};
 
   var FOCUS_LABELS = {
     study: {
@@ -35,15 +29,16 @@
     },
     ai: {
       home: "路線總覽",
-      workbench: "備課創作工作台",
-      ministry: "事工 AI 应用",
-      plan: "規劃落地 Plan",
-      teach: "備課創作工作台",
-      create: "備課創作工作台",
-      learn: "備課創作工作台",
-      serve: "事工 AI 应用",
-      smart: "事工 AI 应用",
-      lab: "備課創作工作台",
+      workbench: "備課 · Prompt",
+      ministry: "事工 AI",
+      plan: "規劃捷徑",
+      journey: "事奉主線",
+      smart: "會友 · 智慧事奉",
+      teach: "備課 · Prompt",
+      create: "備課 · Prompt",
+      learn: "備課 · Prompt",
+      serve: "事工 AI",
+      lab: "備課 · Prompt",
     },
   };
 
@@ -55,11 +50,15 @@
         var m = String(global.location.href).match(/[?&]focus=([^&#]+)/i);
         if (m) raw = "?focus=" + m[1];
       }
-      return String(new URLSearchParams(raw).get("focus") || "").toLowerCase();
+      var f = String(new URLSearchParams(raw).get("focus") || "").toLowerCase();
+      /* 頂2「路線／home」＝全圖收合，不是某個區 */
+      if (f === "home") return "";
+      return f;
     } catch (e) {
       try {
         var m2 = String(global.location.href || "").match(/[?&]focus=([^&#]+)/i);
-        return m2 ? decodeURIComponent(m2[1]).toLowerCase() : "";
+        var f2 = m2 ? decodeURIComponent(m2[1]).toLowerCase() : "";
+        return f2 === "home" ? "" : f2;
       } catch (e2) {
         return "";
       }
@@ -164,7 +163,14 @@
     sections.forEach(function (sec) {
       var zone = String(sec.getAttribute("data-b100-focus-zone") || "").toLowerCase();
       sec.classList.remove("b100-focus-zone--active", "b100-focus-zone--collapsed");
-      if (!focus) return;
+      /* 頂1／無 focus：層1 全收；層2／3 也關 */
+      if (!focus) {
+        if (sec.tagName === "DETAILS") sec.open = false;
+        sec.querySelectorAll("details").forEach(function (d) {
+          d.open = false;
+        });
+        return;
+      }
       var keep =
         keepMap && keepMap.indexOf(zone) >= 0
           ? true
@@ -174,16 +180,19 @@
         if (sec.tagName === "DETAILS") {
           sec.open = true;
         }
+        /* 層2／3 預設收：不再因 data-b100-focus-open-details 全開 */
         sec.querySelectorAll("details").forEach(function (d) {
-          if (sec.getAttribute("data-b100-focus-open-details") === "1") {
-            d.open = true;
-          }
+          if (d === sec) return;
+          d.open = false;
         });
       } else {
         sec.classList.add("b100-focus-zone--collapsed");
         if (sec.tagName === "DETAILS") {
           sec.open = false;
         }
+        sec.querySelectorAll("details").forEach(function (d) {
+          d.open = false;
+        });
       }
     });
   }

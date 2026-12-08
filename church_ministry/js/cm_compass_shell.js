@@ -204,12 +204,13 @@
       nodesHtml(z.nodes) +
       "</div>" +
       '<aside class="cm-panel" id="cm-panel" aria-live="polite">' +
-      emptyPanel("點上方一項，這裡出現入口。") +
+      emptyPanel("點上面一步，這裡會出現可進的頁面按鈕。") +
       "</aside>" +
       '<p class="cm-foot"><a href="gateway.html">總羅盤</a> · <a href="../../hymn_management/practical_hymnology/landing.html">F 樂以載道</a></p>';
 
     bindNodes(root, z.nodes, document.getElementById("cm-panel"));
-    mountRouteKit(zoneId);
+    /* A 區出席路線圖改為可選：避免插在步驟與面板之間像「右欄卡住空白」 */
+    if (zoneId !== "a") mountRouteKit(zoneId);
   }
 
   function renderGateway() {

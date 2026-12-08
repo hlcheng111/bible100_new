@@ -49,7 +49,7 @@
         num: "1",
         summary: "外展差傳事工",
         en: "Outreach & Mission Ministry",
-        open: true,
+        open: false,
         items: [
           {
             id: "d_desk",

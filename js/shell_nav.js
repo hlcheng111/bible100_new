@@ -446,30 +446,26 @@
 
 
 
-    if (inIframe() && postShell(sb, cf)) return true;
-
     if (postShell(sb, cf)) return true;
 
+    /* file:// 偶發 parent 探測失敗：有 frameElement 仍算嵌在殼內，禁止整頁跳走弄丟側欄 */
+    var embedded = false;
+    try {
+      embedded = !!(w.frameElement || (w.parent && w.parent !== w));
+    } catch (eEmb) {
+      embedded = true;
+    }
+    if (embedded || inIframe()) {
+      return false;
+    }
 
-
-    if (!inIframe()) {
-
-      if (cf) {
-
-        w.location.href = resolveToSiteRoot(cf);
-
-        return true;
-
-      }
-
-      if (sb) {
-
-        w.location.href = resolveToSiteRoot(sb);
-
-        return true;
-
-      }
-
+    if (cf) {
+      w.location.href = resolveToSiteRoot(cf);
+      return true;
+    }
+    if (sb) {
+      w.location.href = resolveToSiteRoot(sb);
+      return true;
     }
 
     return false;

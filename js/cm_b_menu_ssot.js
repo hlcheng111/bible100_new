@@ -56,7 +56,7 @@
         num: "1",
         summary: "牧養小組事工",
         en: "Pastoral & Small Groups",
-        open: true,
+        open: false,
         items: [
           {
             id: "b_desk",

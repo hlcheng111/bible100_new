@@ -587,6 +587,23 @@
         const navMode = getNavMode(link);
 
         if (navMode) {
+          /* module：一律攔截，禁止整頁跳走弄丟側欄（file:// 誤判時尤甚） */
+          if (navMode === "module") {
+            e.preventDefault();
+            e.stopPropagation();
+            let okMod = navigateModuleViaShell(link);
+            if (!okMod) {
+              const cu = link.getAttribute("data-b100-content") || resolveNavHref(link);
+              okMod = navigateContentViaShell(cu) || navigateContentViaFrames(cu);
+            }
+            const markHref = pathAttr || link.getAttribute("data-b100-content") || href;
+            try {
+              markActiveLink(new URL(markHref, window.location.href).href);
+            } catch (err) {
+              markActiveLink(markHref);
+            }
+            return;
+          }
           let ok = handleUnifiedNavClick(link);
           if (!ok) ok = fallbackContentViaBase(link);
           if (!ok) ok = navigateContentViaFrames(resolveNavHref(link));

@@ -14,7 +14,15 @@
     'hub.tools': row('工具總覽', 'Tools', 'Tổng quan công cụ', 'Ikhtisar alat'),
     'hub.crm_auto': row('口述預填', 'Prefill', 'Điền trước AI', 'Isi otomatis'),
     'hub.sync': row('⚡ 同步紀錄', '⚡ Sync log', '⚡ Nhật ký đồng bộ', '⚡ Log sinkron'),
-    'hub.lang': row('介面', 'UI', 'Giao diện', 'Antarmuka'),
+    'hub.lang': row('介面語', 'UI lang', 'Giao diện', 'UI'),
+    'hub.lang.track': row('教材語言', 'Lesson language', 'Ngôn ngữ giáo trình', 'Bahasa materi'),
+    'hub.lang.track_hint': row('教材', 'Lessons', 'Giáo trình', 'Materi'),
+    'hub.lang.link_ask': row(
+      '要一併開啟對應教材軌道嗎？',
+      'Also open the matching lesson track?',
+      'Cũng mở lộ trình giáo trình tương ứng?',
+      'Juga buka jalur materi yang cocok?'
+    ),
     'hub.search_ph': row('搜入口／課名…', 'Search menus / lessons…', 'Tìm mục lục / bài…', 'Cari menu / pelajaran…'),
     'hub.loading': row('載入中…', 'Loading…', 'Đang tải…', 'Memuat…'),
     'hub.forms.note': row(
@@ -68,7 +76,7 @@
     'hub.sec.ai.ministry': row('事工應用', 'Ministry AI', 'AI phục vụ', 'AI pelayanan'),
     'hub.sec.ai.plan': row('規劃落地', 'Plan', 'Quy hoạch', 'Perencanaan'),
 
-    'hub.lang.material': row('語言教材', 'Language tracks', 'Giáo trình ngôn ngữ', 'Materi bahasa'),
+    'hub.lang.material': row('教材語言', 'Lesson language', 'Ngôn ngữ giáo trình', 'Bahasa materi'),
   };
 
   /** path（無 query）或 action → pack key */
@@ -77,7 +85,7 @@
     'church_ministry/_landing/planning.html': 'hub.sec.g',
     'hymn_management/dashboard.html': 'hub.sec.f',
     'hymn_management/index.html': 'hub.sec.f',
-    'hymn_management/practical_hymnology/landing.html': 'hub.sec.f',
+    /* 勿把 landing.html?zone=* 一律映成 hub.sec.f（會把頂2「找／學／用」全蓋成「F 樂以載道」） */
     'church_ministry/dashboard.html': 'hub.sec.g',
     'church_ministry/_landing/gateway.html': 'hub.sec.route',
     'church_ministry/_landing/planning.html': 'hub.sec.g',

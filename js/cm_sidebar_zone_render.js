@@ -160,18 +160,32 @@
       'title="Show all A–H zones">📋 展開 A–H 全地圖<small class="sb-kit-en"> · All zones</small></a>';
   }
 
+  function focusBannerTitle(focus) {
+    var titles = {
+      a: "A 敬拜音樂",
+      b: "B 牧養小組",
+      c: "C 聖經門訓",
+      d: "D 外展差傳",
+      e: "E 社會服務",
+      f: "F 樂以載道",
+      g: "G 規劃行政",
+      h: "H 出席系統",
+    };
+    return titles[focus] || (String(focus || "").toUpperCase() + " 區");
+  }
+
   function focusBannerBody(focus) {
     var bodies = {
-      a: "只顯示本區 · 右欄崇拜 landing · This zone only · worship landing",
-      b: "只顯示本區 · 右欄牧養 landing · Pastoral landing",
-      c: "只顯示本區 · 右欄教育 Tab 桌 · Education desk",
-      d: "只顯示本區 · 右欄外展 landing · Outreach landing",
-      e: "只顯示本區 · 右欄社關 landing · Social landing",
-      f: "只顯示本區 · 右欄樂以載道 · Hymnology module",
-      g: "只顯示本區 · 右欄規劃 landing · Planning landing",
-      h: "只顯示本區 · 右欄出席系統 · Attendance System",
+      a: "本區地圖 · 點下方進主日步驟<small class=\"sb-kit-en\">This zone · Sunday steps</small>",
+      b: "本區地圖 · 關懷與小組<small class=\"sb-kit-en\">Care & groups</small>",
+      c: "本區地圖 · 門訓與主日學<small class=\"sb-kit-en\">Discipleship</small>",
+      d: "本區地圖 · 外展與新人<small class=\"sb-kit-en\">Outreach</small>",
+      e: "本區地圖 · 社關服事<small class=\"sb-kit-en\">Social service</small>",
+      f: "本區地圖 · 聖詩與樂以載道<small class=\"sb-kit-en\">Hymns</small>",
+      g: "本區地圖 · 規劃與行政<small class=\"sb-kit-en\">Plan & admin</small>",
+      h: "本區地圖 · 出席與名冊<small class=\"sb-kit-en\">Attendance</small>",
     };
-    return bodies[focus] || "只顯示本區 · This zone only · expand A–H below";
+    return bodies[focus] || "本區地圖 · 下方展開子項<small class=\"sb-kit-en\">This zone</small>";
   }
 
   function applyFocusChrome(focus, useFocus) {
@@ -238,8 +252,8 @@
         banner.setAttribute("aria-hidden", "false");
         banner.innerHTML =
           "<strong>" +
-          (focus.toUpperCase()) +
-          " 區</strong>" +
+          focusBannerTitle(focus) +
+          "</strong>" +
           focusBannerBody(focus);
       } else {
         banner.hidden = true;

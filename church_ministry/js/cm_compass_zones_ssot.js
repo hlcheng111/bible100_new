@@ -144,18 +144,25 @@
       titleZh: "A 崇拜聖樂",
       titleEn: "Worship",
       kicker: "A",
-      lead: "主日要做事：先開工作桌，再管詩班。按時間順序點一步。",
-      leadEn: "Sunday work: desk first, then choir.",
-      primaryHref: "../modules/worship/worship-sunday-desk.html",
-      primaryLabel: "開主日工作桌",
-      primaryLabelEn: "Sunday desk",
-      ghostHref: "gateway.html",
-      ghostLabel: "回總羅盤",
-      ghostLabelEn: "Compass",
-      preface: "下面是這區真功能。點一步，路線出現在下方。",
-      prefaceEn: "Real tools. Tap a step — routes below.",
+      lead: "今天兩件事：排本場歌（詩單）→ 徵求人手（工單）。其餘再點。",
+      leadEn: "Today: set list → service orders.",
+      primaryHref: "../modules/worship/worship-set-editor.html",
+      primaryLabel: "開崇拜詩單",
+      primaryLabelEn: "Worship set",
+      ghostHref: "../../smart_ministry/worship_workbench.html",
+      ghostLabel: "開崇拜工單",
+      ghostLabelEn: "Worship orders",
+      preface: "下面第一步預設已打開。點「崇拜詩單」或「崇拜工單」進頁。",
+      prefaceEn: "First step is open. Tap Set or Orders.",
       nodes: [
-        N("desk", "主日工作桌", "Desk", "今日主日流程", "小白從這裡開始：排流程、看當日提醒。", [
+        N("set", "崇拜詩單", "Set", "排本場歌", "建立／調整這一場要唱的歌。", [
+          R("../modules/worship/worship-set-editor.html", "打開崇拜詩單編輯", "Set editor", "本場歌單"),
+          R("../modules/worship/worship-guide.html", "操作指引", "Guide", "3–5 分鐘"),
+        ]),
+        N("wo", "崇拜工單", "Orders", "聖詩裝備", "綁詩單後發工單；不會自動派人。", [
+          R("../../smart_ministry/worship_workbench.html", "打開崇拜工單 · 聖詩裝備", "Workbench", "徵求人手"),
+        ]),
+        N("desk", "主日工作桌", "Desk", "今日主日流程", "排流程、看當日提醒。", [
           R("../modules/worship/worship-sunday-desk.html", "進入主日工作桌", "Open desk", "正式主入口"),
         ]),
         N("choir", "聖樂詩班", "Choir", "團隊與曲目", "管詩班、曲目，接上主日敬拜。", [

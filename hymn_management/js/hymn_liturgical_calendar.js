@@ -1,4 +1,7 @@
-/* Western church year → CONTROLLED_VOCAB season codes. file:// 可載。 */
+/* Western church year → CONTROLLED_VOCAB season codes.
+ * SSOT ids: hymn_management/data/controlled_vocab_v1.json → dimensions.season
+ * Docs: hymn_management/docs/CONTROLLED_VOCAB.md
+ * file:// 可載。 */
 (function (root) {
   "use strict";
 

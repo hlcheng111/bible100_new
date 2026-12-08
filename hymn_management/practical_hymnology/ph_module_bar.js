@@ -47,14 +47,15 @@
     var zq = queryZone();
     if (/Applied-Hymnology/i.test(path)) return "workshop";
     if (/hymn_catalog_sort|\/explore\//i.test(path)) return "find";
-    if (/hymn_ai_tools|hymn_editor|ppt_generator/i.test(path)) return "use";
+    if (/worship-set-editor|worship_workbench/i.test(path)) return "sunday";
+    if (/hymn_ai_tools|hymn_editor|ppt_generator|ai_youtube_music_library|yt_library/i.test(path)) return "use";
     if (/resource_selector/i.test(path)) return h.indexOf("sets") === 0 ? "learn" : "use";
     if (/analyze\.html|core_hymns|\/lessons\/|hymn_amazing_grace/i.test(path)) return "research";
     if (/journey_intro|\/disciplines\/|learn_catalog|\/prisms\//i.test(path)) return "learn";
     if (/landing\.html/i.test(path)) {
       if (h.indexOf("learn") === 0 || zq === "learn") return "learn";
-      if (h === "find" || h === "research" || h === "use") return h;
-      if (zq === "find" || zq === "research" || zq === "use") return zq;
+      if (h === "find" || h === "research" || h === "use" || h === "sunday") return h;
+      if (zq === "find" || zq === "research" || zq === "use" || zq === "sunday") return zq;
       return "";
     }
     return here && here !== "map" ? here : "";

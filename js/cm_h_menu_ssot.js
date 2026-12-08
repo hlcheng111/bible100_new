@@ -40,7 +40,7 @@
         num: "1",
         summary: "依場合點名",
         en: "By Venue",
-        open: true,
+        open: false,
         items: [
           {
             id: "h_worship",
