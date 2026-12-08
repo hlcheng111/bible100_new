@@ -54,7 +54,9 @@ def test_cm_nav_ssot_forbidden_sidebar_in_content():
     js = read("js/cm_zone_nav_ssot.js")
     assert "isSidebarLayoutUrl" in js
     assert "recoverFromSidebarInContent" in js
-    assert "20260805f" in js
+    # NAV_BUILD 會隨門面版本遞增；鎖定能力標記 + 現行 stamp 前綴
+    assert "NAV_BUILD" in js
+    assert "20261016" in js or "20260805f" in js
 
 
 def test_sidebar_contentframe_guard():

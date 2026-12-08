@@ -27,7 +27,8 @@ function Read-ListFile([string]$path) {
 
 function Invoke-RoboMirror([string]$srcPath, [string]$destPath) {
   $xd = @(".git", ".cursor", "node_modules", "backups", "archive", "_archive", "dist")
-  $xf = @("*.db", "*.mp4", "*.zip", "*.mht", "*.pdf", "*.exe")
+  # 免費站防爆：排除大母檔類型（本機源檔保留；對照 cloud_pack_4p8_exclude.txt）
+  $xf = @("*.db", "*.mp4", "*.zip", "*.mht", "*.pdf", "*.exe", "*.docx", "*.pptx")
   $args = @(
     "`"$srcPath`"", "`"$destPath`"",
     "/E", "/MT:4", "/R:1", "/W:1",
@@ -40,7 +41,17 @@ function Invoke-RoboMirror([string]$srcPath, [string]$destPath) {
   cmd.exe /c "robocopy $argLine"
   $rc = $LASTEXITCODE
   if ($rc -ge 8) {
-    cmd.exe /c "robocopy `"$srcPath`" `"$destPath`" /E /MT:1 /R:1 /W:1 /MIR /NFL /NDL /NJH /NJS"
+    # 重試仍套用同一套 /XF，避免大母檔漏進 mirror
+    $retry = @(
+      "`"$srcPath`"", "`"$destPath`"",
+      "/E", "/MT:1", "/R:1", "/W:1",
+      "/MIR", "/NFL", "/NDL", "/NJH", "/NJS",
+      "/XD"
+    )
+    foreach ($d in $xd) { $retry += $d }
+    $retry += "/XF"
+    foreach ($f in $xf) { $retry += $f }
+    cmd.exe /c ("robocopy " + ($retry -join " "))
     $rc = $LASTEXITCODE
   }
   return $rc

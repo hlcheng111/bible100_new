@@ -17,7 +17,8 @@ def test_shell_nav_blocks_cm_sidebar_in_content():
 
 
 def test_navigate_shell_sanitizes_content():
-    html = read("index_v5.html")
+    # 正式殼＝index.html；index_v5.html 僅舊書籤轉址
+    html = read("index.html")
     assert "CmZoneNavSsot" in html
     assert "sanitizeContentUrl" in html
 
