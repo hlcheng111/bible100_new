@@ -41,11 +41,13 @@ def test_governance_doc_current():
 
 
 def test_index_v5_shell_nav_ssot():
-    html = read("index_v5.html")
+    # 正式殼＝index.html；index_v5.html 僅舊書籤轉址
+    html = read("index.html")
     assert "cm_zone_nav_ssot.js" in html
     assert "navigateShell" in html
     assert "sanitizeContentUrl" in html
     assert "100dvh" in html or "--top-offset" in html
+    assert "data-top2" in html
 
 
 def test_cm_nav_ssot_forbidden_sidebar_in_content():
@@ -89,7 +91,7 @@ def test_standalone_cm_topbar():
 
 
 def test_index_v5_module_nav_ssot():
-    idx = read("index_v5.html")
+    idx = read("index.html")
     assert "b100_module_nav_ssot.js" in idx
 
 

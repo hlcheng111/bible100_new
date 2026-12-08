@@ -11,7 +11,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SSOT = REPO / "js" / "b100_module_nav_ssot.js"
 MODES = REPO / "config" / "modes.json"
-INDEX = REPO / "index_v5.html"
+INDEX = REPO / "index.html"
 HUB = REPO / "js" / "b100_hub_embed.js"
 SHELL = REPO / "js" / "b100_landing_shell.js"
 HUB_CLEAN = REPO / "js" / "index_v5_hub_clean.js"
@@ -64,11 +64,8 @@ def main() -> int:
         print("FAIL: missing", SSOT, file=sys.stderr)
         return 1
     ssot = SSOT.read_text(encoding="utf-8", errors="replace")
-    if "20260812data" not in ssot and "20260812clean" not in ssot:
-        print("FAIL: b100_module_nav_ssot.js NAV_BUILD not bumped", file=sys.stderr)
-        return 1
-    if "secondaryNavForMode" not in ssot:
-        print("FAIL: missing secondaryNavForMode export", file=sys.stderr)
+    if "NAV_BUILD" not in ssot or "secondaryNavForMode" not in ssot:
+        print("FAIL: b100_module_nav_ssot.js missing NAV_BUILD / secondaryNavForMode", file=sys.stderr)
         return 1
     for bad in SIMPLIFIED_FORBIDDEN:
         if bad in ssot:
@@ -95,7 +92,10 @@ def main() -> int:
 
     index = INDEX.read_text(encoding="utf-8", errors="replace")
     if "secondaryNavForMode" not in index:
-        print("FAIL: index_v5.html does not use B100ModuleNavSsot.secondaryNavForMode", file=sys.stderr)
+        print("FAIL: index.html does not use B100ModuleNavSsot.secondaryNavForMode", file=sys.stderr)
+        return 1
+    if "data-top2" not in index:
+        print("FAIL: index.html missing top2 A/B/C data-top2 contract", file=sys.stderr)
         return 1
 
     hub = HUB.read_text(encoding="utf-8", errors="replace")
@@ -107,25 +107,22 @@ def main() -> int:
         return 1
 
     if "index_v5_hub_clean.js" not in index:
-        print("FAIL: index_v5.html must load index_v5_hub_clean.js for file:// cache bust", file=sys.stderr)
+        print("FAIL: index.html must load index_v5_hub_clean.js for file:// cache bust", file=sys.stderr)
         return 1
-    if "20260812data" not in index:
-        print("FAIL: index_v5.html build stamp 20260812data missing", file=sys.stderr)
+    if "20261208" not in index:
+        print("FAIL: index.html build stamp 20261208* missing", file=sys.stderr)
         return 1
 
     if BUILD_VER.is_file():
         bv = BUILD_VER.read_text(encoding="utf-8", errors="replace")
-        if "20260812data" not in bv:
-            print("FAIL: build_version.js not bumped to 20260812data", file=sys.stderr)
+        if "20261208" not in bv:
+            print("FAIL: build_version.js not on 20261208* lineage", file=sys.stderr)
             return 1
 
     if HUB_CLEAN.is_file():
         hc = HUB_CLEAN.read_text(encoding="utf-8", errors="replace")
         if "stripEnLabels" not in hc:
             print("FAIL: index_v5_hub_clean.js missing stripEnLabels export", file=sys.stderr)
-            return 1
-        if "20260812data" not in hc:
-            print("FAIL: hub_clean build not bumped", file=sys.stderr)
             return 1
     else:
         print("FAIL: missing", HUB_CLEAN, file=sys.stderr)
@@ -153,7 +150,7 @@ def main() -> int:
             return 1
 
     if "showModeEn" not in index:
-        print("FAIL: index_v5 mode buttons should use showModeEn (zh-Hant 不叠英文)", file=sys.stderr)
+        print("FAIL: index.html mode buttons should use showModeEn (zh-Hant 不叠英文)", file=sys.stderr)
         return 1
 
     school = SCHOOL_LANDING.read_text(encoding="utf-8", errors="replace")

@@ -91,10 +91,12 @@ def test_watched_sidebars_no_forbidden_patterns():
 
 
 def test_church_layout_g_zone_is_landing_only():
-    """G 工具 IA 僅 sidebar_plan_v5_preview；A–G 大地圖 G 區只留可點標題 ▶。"""
+    """G 區：預設只換右欄；專用側欄須明示 module（會換左欄）。"""
     html = read("church_ministry/sidebar_church_layout_v1.html")
     assert 'data-focus-zone="g"' in html
     assert "sidebar_plan_v5_preview.html" in html
+    assert "只換右欄" in html
+    assert "會換左欄" in html
     assert 'data-b100-nav="module"' in html
     assert "▶" in html
     assert "cm-g-landing-hint" not in html

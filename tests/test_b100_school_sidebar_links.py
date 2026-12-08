@@ -69,9 +69,10 @@ def sidebar_hrefs(html: str) -> list[str]:
 
 def test_school_ssot_zones():
     js = read("js/b100_module_nav_ssot.js")
-    assert "20260903w1" in js
+    assert "20261208p0" in js or "20260903w1" in js
     assert "school:" in js
-    assert "school_management/course_completion.html" in js
+    assert "school_management/_landing/graduation.html" in js
+    assert "school_management/_landing/workbench.html" in js
     assert "school_management/_landing/home.html" in js
     assert 'focus: "graduation"' in js
     assert 'focus: "enrollment"' in js
@@ -85,7 +86,9 @@ def test_school_modes_secondary_nav():
     assert "路線" in labels
     assert "結業" in labels
     graduation = next(x for x in school["secondaryNav"] if x.get("focusZone") == "graduation")
-    assert graduation["path"] == "school_management/course_completion.html"
+    assert graduation["path"] == "school_management/_landing/graduation.html"
+    workbench = next(x for x in school["secondaryNav"] if x.get("focusZone") == "workbench")
+    assert workbench["path"] == "school_management/_landing/workbench.html"
 
 
 def test_school_sidebar_shell_contract():

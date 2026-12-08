@@ -63,19 +63,29 @@ def read(rel: str) -> str:
 def static_checks() -> None:
     print("[靜態] 殼與 landing 的響應式關鍵碼")
     shell = read("index.html")
-    mobile = re.search(r"@media\s*\(max-width:\s*767px\)(.*?)@media\s*\(min-width:\s*768px\)", shell, re.S)
-    check(mobile is not None, "index.html 有手機 (max-width:767px) 與桌面 (min-width:768px) 兩段")
+    mobile = re.search(r"@media\s*\(max-width:\s*1023px\)(.*?)@media\s*\(min-width:\s*1024px\)", shell, re.S)
+    check(mobile is not None, "index.html 有窄屏 (max-width:1023px) 與桌面 (min-width:1024px) 兩段")
     if mobile:
         block = mobile.group(1)
-        check("table.layout > tbody" in block, "手機段含 table.layout > tbody（防右欄只剩七成寬）")
+        check("table.layout > tbody" in block, "窄屏段含 table.layout > tbody（防右欄只剩七成寬）")
         check(re.search(r"td\.left\s*\{[^}]*display:\s*none\s*!important", block) is not None,
-              "手機段側欄關閉時 td.left display:none")
-        check("sidebar-mobile-open" in block, "手機段保留 .sidebar-mobile-open 抽屜")
+              "窄屏段側欄關閉時 td.left display:none")
+        check("sidebar-mobile-open" in block, "窄屏段保留 .sidebar-mobile-open 抽屜")
+        check("sidebar-toggle-btn" in block, "窄屏段保留 ☰ 側欄按鈕規則")
     check(re.search(r"table\.layout > tbody\s*\{[^}]*table-row-group", shell) is not None,
           "桌面段還原 tbody 為 table-row-group")
     check("hubQuickStartBanner" in shell and "function measureStackHeight" in shell,
           "measureStackHeight 計入快速入口橫幅")
     check('name="viewport"' in shell, "index.html 有 viewport meta")
+    check(("20261208c8" in shell or "20261208c7" in shell or "20261208c6" in shell or "20261208c5" in shell or "20261208c4" in shell or "20261208c3" in shell or "20261208c2" in shell or "20261208c1" in shell or "20261208b1" in shell
+           or "20261208fix1" in shell)
+          and "service-worker" in shell.lower(),
+          "殼含版戳與 service-worker 清快取邏輯")
+    check("data-top2" in shell,
+          "殼區分介面語／教材語言，頂2 鎖定 data-top2 A/B/C")
+    check("setAttribute('data-top2', 'C')" in shell or 'setAttribute("data-top2", "C")' in shell,
+          "Q&A 頂2 C 型規則存在")
+    check("history.replaceState" in shell, "雲端版戳改用 replaceState（少硬跳）")
 
     for rel in LANDING_PAGES:
         p = ROOT / rel
@@ -146,8 +156,8 @@ def browser_checks(base: str) -> None:
                 check(m["cfTop"] >= m["headerBottom"] - 1,
                       f"殼 {w}px 內容不被頂欄蓋住（iframe top {m['cfTop']:.0f} ≥ 頂欄底 {m['headerBottom']:.0f}）")
                 check(m["cfH"] >= 200, f"殼 {w}px 內容區高度足夠（{m['cfH']:.0f}px）")
-                if w < 768:
-                    check(not m["leftVisible"], f"殼 {w}px 側欄預設收起")
+                if w < 1024:
+                    check(not m["leftVisible"], f"殼 {w}px 側欄預設收起（手機／平板抽屜）")
                     check(m["cfW"] >= m["vw"] - 2, f"殼 {w}px 右欄滿寬（{m['cfW']:.0f}/{m['vw']}）")
                     btn = page.query_selector("#btnSidebarToggle")
                     if btn and btn.is_visible():
@@ -159,6 +169,10 @@ def browser_checks(base: str) -> None:
                         page.wait_for_timeout(400)
                     else:
                         check(False, f"殼 {w}px 有可見的 ☰ 側欄按鈕")
+                    mode_count = page.evaluate(
+                        "() => document.querySelectorAll('#modeButtonsHost .mode-btn').length"
+                    )
+                    check(mode_count >= 3, f"殼 {w}px 頂欄模式鈕可選（{mode_count}）")
                 else:
                     check(m["leftVisible"], f"殼 {w}px 側欄常駐顯示")
                     check(m["cfW"] >= m["vw"] * 0.55, f"殼 {w}px 右欄寬度合理（{m['cfW']:.0f}/{m['vw']}）")

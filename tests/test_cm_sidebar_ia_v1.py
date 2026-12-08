@@ -65,7 +65,9 @@ def test_modes_g_and_h():
     assert "focus=h" in h["sidebar"]
     assert "Attend" in h["labelEn"]
     assert "planning.html" in g["path"]
-    assert g["labelEn"] == "G Plan"
+    # 頂2 短英譯（S1）：Plan／Attend；完整中文仍在 labelZh
+    assert g["labelEn"] in ("G Plan", "Plan")
+    assert "敬拜" in ([x for x in church["secondaryNav"] if x.get("labelShort", "").startswith("A")][0].get("labelShort") or "")
 
 
 def test_embedded_focus_h():

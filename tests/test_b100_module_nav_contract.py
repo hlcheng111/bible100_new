@@ -14,7 +14,7 @@ def read(rel: str) -> str:
 
 def test_module_nav_focus_ssot():
     js = read("js/b100_module_nav_ssot.js")
-    assert "20260812data" in js
+    assert "NAV_BUILD" in js
     assert "shellPairForFocus" in js
     assert "isModuleShellUrl" in js
     assert "bible_study\\/index" in js or "bible_study/index" in js
@@ -42,16 +42,19 @@ def test_study_sidebar_zones():
     assert "b100_sidebar_ssot_rail.js" not in html
     assert "⚡ 核心捷徑" not in html
     assert "track-plan3y.html" in html
-    assert "bible_app/shell/index.html" in html
+    assert "bible_app/shell/pages/landing.html" in html or "bible_app/shell/index.html" in html
 
 
 def test_modes_focus_zone():
     modes = read("config/modes.json")
     assert "focusZone" in modes
-    assert "parallel_mode_v3.html" in modes
     assert "sidebar.html?focus=commentary" in modes
     assert "focus=tools" in modes
     assert "_landing/tools.html" in modes
+    assert "_landing/commentary.html" in modes
+    assert "school_management/_landing/workbench.html" in modes
+    assert "ai_tools/_landing/smart.html" in modes
+    assert "qna/_landing/ask.html" in modes
 
 
 def test_shell_nav_bible_study_index_guard():

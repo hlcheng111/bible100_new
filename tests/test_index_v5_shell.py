@@ -39,10 +39,9 @@ REQUIRED_SHELL = [
     "function isQnaWorkbenchUrl(url)",
     "function syncQnaShellLayout(contentUrl)",
     "function renderChurchContextBar(sub, navItems)",
-    "CHURCH_NAV_GROUPS",
-    "sub-nav-group",
-    "nav-group-brain",
-    "setContextOpen(!hideSecondary)",
+    "sub-actions--scroll",
+    "syncContextOpenFromTop2",
+    "data-top2",
     "hub-lang-pills",
     "getUiLocale",
 ]
