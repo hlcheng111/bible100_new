@@ -49,7 +49,10 @@ EXTRA_CSS = r"""
 .quick-card h2{margin:0;font-size:clamp(20px,4.6vw,26px);font-weight:900;line-height:1.35;color:#0f172a}
 .quick-card .qt{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--lt);font-size:clamp(16px,3.8vw,19px);font-weight:900;color:#0f172a;line-height:1.45}
 .quick-card .qt b{display:block;font-size:12.5px;color:var(--lc);margin-bottom:2px}
+.quick-card .qw{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;border:2px solid #c4b5fd;font-size:14.5px;font-weight:800;color:#2e1065;line-height:1.55}
+.quick-card .qw b{display:block;font-size:12.5px;color:#6d28d9;margin-bottom:2px}
 .quick-card .qv{margin:10px 0 0;font-size:13.5px;font-weight:700;color:#334155}
+.quick-card .en{font-size:11px;font-weight:700;opacity:.75;margin-left:4px}
 .quick-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:720px){.quick-steps{grid-template-columns:1fr 1fr}}
 .quick-steps a{display:block;height:100%;text-decoration:none;color:#0f172a;background:#fff;border:2px solid #cbd5e1;border-radius:12px;padding:8px 10px}
@@ -201,6 +204,15 @@ def render(lesson: dict) -> str:
         "T4-T1-L6": ("L6 新生活", "信主是起點：讀經、禱告、團契，讓新生命一天天長大。", "過了橋，每天走一小步。", "#047857", "#d1fae5"),
     }.get(lid, (lid, lesson["one"], lesson["cue"], "#1d4ed8", "#dbeafe"))
 
+    # 主日敬拜裡：各教會程序不同，依所屬教會的程序對照
+    worship = {
+        "T4-T1-L2": "認罪禱告與赦罪確據——安靜向神說實話，再聽見祂赦免的應許。",
+        "T4-T1-L3": "聖餐——一起記念十字架；聽餅與杯的經文時，想起「神親自走下來」。",
+        "T4-T1-L4": "回應邀請與洗禮——公開說「我信」；觀禮時留意受洗者回答的問題。",
+        "T4-T1-L5": "見證分享與歡迎新朋友——會後主動打招呼，就是把好消息活出來。",
+        "T4-T1-L6": "祝福差遣——聽牧者祝福時，在心裡定下一週要走的一小步。",
+    }.get(lid, "主日聚會裡，把本課學到的畫面對上程序中的一段。")
+
     adv_list = lesson.get("advance_html_bits") or []
     adv_details = ""
     for idx, bit in enumerate(adv_list[:3]):
@@ -334,7 +346,7 @@ def render(lesson: dict) -> str:
       <a href="../../t4_t1_landing.html">T1 導覽</a>
       <a href="T4-T1-L1.html">金範本 L1</a>
       <a href="../radiant/t4_index.html">C 工具箱</a>
-      <a href="../../cn/T4/chapters/chapter1.html">舊 ch1</a>
+      <a href="../../cn/T4/chapters/chapter1.html">舊 ch1（備查）</a>
       <span style="flex:1 1 auto;"></span>
       <a href="{esc(lesson['prev'])}">{esc(lesson['prev_label'])}</a>
       <a href="{esc(lesson['next'])}">{esc(lesson['next_label'])}</a>
@@ -358,15 +370,16 @@ def render(lesson: dict) -> str:
   <section id="view-l1" class="stack">
     <div class="quick-card" style="--lc:{quick[3]};--lt:{quick[4]};">
       <span class="qk">{esc(quick[0])} · {esc(lesson['title'])}</span>
-      <p class="ql">今天學什麼</p>
+      <p class="ql">今天學什麼 <small class="en" lang="en">What We Learn Today</small></p>
       <h2>{esc(quick[1])}</h2>
-      <p class="qt"><b>今天帶走一句話</b>{esc(quick[2])}</p>
+      <p class="qt"><b>今天帶走一句話 <small class="en" lang="en">Take-Home Line</small></b>{esc(quick[2])}</p>
+      <p class="qw"><b>⛪ 主日敬拜裡 <small class="en" lang="en">In Sunday Worship</small></b>{esc(worship)}</p>
       <p class="qv">{esc(lesson['hero_verse'])}</p>
       <ol class="quick-steps" aria-label="本課路徑">
-        <li><a href="#sec-warm" data-read><span class="n">1</span><strong>靜心讀課文</strong><span>先看懂道理與故事</span></a></li>
-        <li><a href="#sec-coach"><span class="n">2</span><strong>看圖・跟走位</strong><span>{esc(path4[0])}</span></a></li>
-        <li><a href="#sec-check"><span class="n">3</span><strong>做過關檢核</strong><span>5 題測驗</span></a></li>
-        <li><a href="#sec-act"><span class="n">4</span><strong>帶走一個行動</strong><span>{esc(path4[3])}</span></a></li>
+        <li><a href="#sec-warm" data-read><span class="n">1</span><strong>靜心讀課文 <small class="en" lang="en">Read</small></strong><span>先看懂道理與故事</span></a></li>
+        <li><a href="#sec-coach"><span class="n">2</span><strong>看圖・跟走位 <small class="en" lang="en">Watch &amp; Move</small></strong><span>{esc(path4[0])}</span></a></li>
+        <li><a href="#sec-check"><span class="n">3</span><strong>做過關檢核 <small class="en" lang="en">Check</small></strong><span>5 題測驗</span></a></li>
+        <li><a href="#sec-act"><span class="n">4</span><strong>帶走一個行動 <small class="en" lang="en">Act</small></strong><span>{esc(path4[3])}</span></a></li>
       </ol>
     </div>
 
@@ -502,7 +515,7 @@ def render(lesson: dict) -> str:
       <strong>帶走行動</strong>
       <p style="margin:8px 0;font-size:14px;">{esc(lesson['one'])}</p>
       <a class="btn btn-primary" href="{esc(lesson['next'])}">{esc(lesson['next_label'])}</a>
-      <a class="btn" href="T4-T1-L1.html" style="margin-left:8px;">回 L1 全劇</a>
+      {"<a class='btn' href='T4-T2-L1.html' style='margin-left:8px;'>進 T2 主禱文 →</a>" if lid == "T4-T1-L6" else "<a class='btn' href='T4-T1-L1.html' style='margin-left:8px;'>回 L1 全劇</a>"}
       <a class="btn" href="../../t4_t1_landing.html" style="margin-left:8px;">T1 地圖</a>
     </div>
   </section>

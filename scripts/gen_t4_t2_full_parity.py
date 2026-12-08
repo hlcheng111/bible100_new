@@ -146,22 +146,27 @@ def quiz_items(quiz: list) -> list:
 
 
 def climb_items(climb: list) -> list:
-    """頁面是「是／否」題、比對布林 ans；T2 題庫是 {q, a} 問答，轉成判斷句。
+    """頁面是「是／否」題、比對布林 ans。
 
-    第 2、4 題配上下一題的答案當錯誤選項，讓「否」也有機會是對的。
+    題庫若已帶 ans（兒童可讀完整句），直接使用。
+    舊格式 {q, a} 仍可轉成判斷句；錯項用相鄰答案，並打亂 True/False 次序。
     """
-    if all("ans" in c for c in climb):
-        return climb
+    if climb and all("ans" in c for c in climb):
+        return [{"q": c["q"], "ans": bool(c["ans"])} for c in climb]
+    # 打亂模式：避免固定 是否是否
+    pattern = [True, False, False, True, False, True, True, False]
     out = []
     for i, c in enumerate(climb):
         if "ans" in c:
-            out.append(c)
+            out.append({"q": c["q"], "ans": bool(c["ans"])})
             continue
-        is_true = i % 2 == 0
+        is_true = pattern[i % len(pattern)]
         shown = c["a"] if is_true else climb[(i + 1) % len(climb)].get("a", c["a"])
         if shown == c["a"]:
             is_true = True
-        out.append({"q": f"{c['q']} 答案是「{shown}」，對嗎？", "ans": is_true})
+        else:
+            is_true = False
+        out.append({"q": f"{c['q']}——如果答案是「{shown}」，對嗎？", "ans": is_true})
     return out
 
 

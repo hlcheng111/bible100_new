@@ -1,9 +1,14 @@
-# File-level FTP delta: ZIP with only changed files (paths preserved)
-# Usage: powershell -ExecutionPolicy Bypass -File scripts\build_ftp_upload_delta.ps1
+﻿# File-level FTP delta: ZIP with only changed files (paths preserved)
+# Usage:
+#   powershell -ExecutionPolicy Bypass -File scripts\build_ftp_upload_delta.ps1
+#   powershell -ExecutionPolicy Bypass -File scripts\build_ftp_upload_delta.ps1 -ForceWorshipLexidao
+# ForceWorshipLexidao：即使 manifest 無變更，也強制打包側欄／landing／主日工單相關檔（避免「雲端還是遠古選單」）
 
 param(
   [string]$Mirror = "C:\Users\hlche\.cursor\bible100_new_2",
   [switch]$SkipZip,
+  [switch]$ForceWorshipLexidao,
+  [string[]]$ForceInclude = @(),
   [int]$KeepOutbox = 5
 )
 
@@ -82,6 +87,52 @@ if ($baselineSeed) {
   foreach ($k in $prev.Keys) {
     if (-not $current.ContainsKey($k)) { [void]$deleted.Add($k) }
   }
+}
+
+# Optional force-include: files already synced to mirror/manifest but missing on live cloud
+$forceList = New-Object System.Collections.Generic.List[string]
+foreach ($f in $ForceInclude) {
+  if ($f) { [void]$forceList.Add(($f -replace "\\", "/").TrimStart("/")) }
+}
+if ($ForceWorshipLexidao) {
+  @(
+    "index.html",
+    "index_v5.html",
+    "config/modes.json",
+    "js/config-embedded.js",
+    "js/smart_ministry_canonical_store.js",
+    "js/shell_nav.js",
+    "js/sidebar_behavior.js",
+    "hymn_management/sidebar_lexidao.html",
+    "hymn_management/js/ph_side_panel.js",
+    "hymn_management/practical_hymnology/landing.html",
+    "hymn_management/practical_hymnology/labs/lab_exercise.html",
+    "hymn_management/data/controlled_vocab_v1.json",
+    "hymn_management/data/worship_hymn_link_map_v1.json",
+    "church_ministry/js/ae_worship_suggest.js",
+    "church_ministry/js/ae_worship_sunday_plan.js",
+    "church_ministry/modules/worship/worship-feedback-inbox.html",
+    "church_ministry/modules/worship/worship-guide.html",
+    "church_ministry/modules/worship/worship-set-editor.html",
+    "church_ministry/modules/worship/worship-trial-brief.html",
+    "church_ministry/modules/worship/worship-set-copyright.html",
+    "church_ministry/modules/worship/worship-set-export.html",
+    "church_ministry/modules/worship/worship-set-history.html",
+    "smart_ministry/worship_workbench.html",
+    "smart_ministry/worship-suggest-people.html",
+    "smart_ministry/worship-service-resume.html"
+  ) + @(1..8 | ForEach-Object { "hymn_management/practical_hymnology/Applied-Hymnology/week$_.html" }) |
+    ForEach-Object { [void]$forceList.Add($_) }
+}
+$forcedAdded = 0
+foreach ($rel in $forceList) {
+  if (-not $current.ContainsKey($rel)) { continue }
+  if ($changed -contains $rel) { continue }
+  [void]$changed.Add($rel)
+  $forcedAdded++
+}
+if ($forcedAdded -gt 0) {
+  Write-Host "Force-include added $forcedAdded path(s) (may already be in mirror manifest)." -ForegroundColor Yellow
 }
 
 $totalBytes = [int64]0

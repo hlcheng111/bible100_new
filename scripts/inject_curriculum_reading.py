@@ -56,8 +56,8 @@ EN_RE = re.compile(r"\s*\{\{(.+?)\}\}")
 
 TONES = [
     (("敬拜",), "tone-worship"),
-    (("牧養", "張力", "卡點", "叮嚀", "界線"), "tone-care"),
-    (("經文", "脈絡", "思辨"), "tone-word"),
+    (("牧養", "張力", "卡點", "叮嚀", "界線", "辨別", "實用"), "tone-care"),
+    (("經文", "脈絡", "思辨", "綱要", "教義"), "tone-word"),
     (("怎麼走", "小活動", "小行動", "帶組節奏"), "tone-walk"),
 ]
 
@@ -104,7 +104,56 @@ h2 .b100r-en,h3 .b100r-en,h4 .b100r-en{display:block;margin:2px 0 0;font-size:12
 .b100r-fig{margin:12px 0;text-align:center}
 .b100r-fig img{max-width:100%;height:auto;border-radius:12px;border:2px solid #bfdbfe;background:#fff}
 .b100r-fig figcaption{margin-top:6px;font-size:13.5px;font-weight:800;color:#1e3a8a}
-@media(max-width:600px){.b100r-body{padding:0 12px 12px;font-size:15.5px;line-height:1.9}.b100r-sec{padding:12px 13px;margin:14px 0}.b100r-sec h3{font-size:16.5px}.b100-reading>summary{padding:12px}}
+.b100r-map{margin:12px 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.b100r-map table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.55}
+.b100r-map th,.b100r-map td{border:1px solid #dbe4f0;padding:8px 10px;vertical-align:top;text-align:left}
+.b100r-map th{background:#eff6ff;color:#1e3a8a;font-weight:800}
+.b100r-map tr:nth-child(even) td{background:#f8fafc}
+.b100r-map .map-band-father td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
+.b100r-map .map-band-son td:first-child{box-shadow:inset 4px 0 0 #3b82f6}
+.b100r-map .map-band-spirit td:first-child{box-shadow:inset 4px 0 0 #8b5cf6}
+.b100r-map .map-band-church td:first-child{box-shadow:inset 4px 0 0 #10b981}
+.b100r-map .map-band-hope td:first-child{box-shadow:inset 4px 0 0 #eab308}
+.b100r-map tr[id^="r"],.b100r-map tr[id^="hb"]{scroll-margin-top:72px}
+.b100r-map-do,.b100r-map-warn{display:block;margin:4px 0 0;padding:6px 8px;border-radius:8px;font-size:13px;line-height:1.55}
+.b100r-handbook-embed{margin:12px 0 20px}
+.b100r-handbook-note{font-size:13.5px;line-height:1.65;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px}
+.b100r-handbook-nav{position:sticky;top:0;z-index:5;margin:0 0 14px;padding:10px 12px;border-radius:12px;border:1px solid #c4b5fd;background:linear-gradient(180deg,#f5f3ff,#fff);box-shadow:0 2px 10px rgba(15,23,42,.08)}
+.b100r-hb-navlabel{font-size:12px;font-weight:900;color:#5b21b6;margin:0 0 6px}
+.b100r-hb-navrow{display:flex;flex-wrap:wrap;gap:6px}
+.b100r-hb-navpill{display:inline-block;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid #a5b4fc;background:#eef2ff;color:#3730a3;text-decoration:none}
+.b100r-hb-navpill:hover{background:#dbeafe}
+.b100r-handbook-details{margin:0 0 14px;border:1px solid #dbe4f0;border-radius:14px;background:#fff;overflow:hidden}
+.b100r-handbook-details>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:900;font-size:16px;color:#1e3a8a;background:linear-gradient(90deg,#eff6ff,#fff)}
+.b100r-handbook-details>summary::-webkit-details-marker{display:none}
+.b100r-handbook-body{padding:4px 12px 14px}
+.b100r-map tr.map-zebra-0 td{background:#fff}
+.b100r-map tr.map-zebra-1 td{background:#f1f5f9}
+.b100r-ext-cell{font-size:12px;line-height:1.5;min-width:9em}
+a.b100r-ext{display:inline-block;margin:1px 2px;padding:2px 7px;border-radius:999px;background:#ecfeff;border:1px solid #a5f3fc;color:#0e7490;font-weight:800;text-decoration:none;font-size:11.5px}
+a.b100r-ext:hover{background:#cffafe}
+.b100r-map-do{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.b100r-map-warn{background:#fff7ed;color:#9a3412;border:1px solid #fdba74}
+.b100r-map-meta{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#64748b}
+@media(max-width:600px){
+.b100r-body{padding:0 12px 12px;font-size:15.5px;line-height:1.9}
+.b100r-sec{padding:12px 13px;margin:14px 0}
+.b100r-sec h3{font-size:16.5px}
+.b100-reading>summary{padding:12px}
+.b100r-map{overflow:visible}
+.b100r-map table,.b100r-map thead,.b100r-map tbody,.b100r-map th,.b100r-map td,.b100r-map tr{display:block;width:100%;border:0}
+.b100r-map thead{display:none}
+.b100r-map tr{margin:0 0 12px;padding:12px 12px 10px;border:1px solid #dbe4f0;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.b100r-map tr:nth-child(even) td{background:transparent}
+.b100r-map .map-band-father{border-left:5px solid #f59e0b}
+.b100r-map .map-band-son{border-left:5px solid #3b82f6}
+.b100r-map .map-band-spirit{border-left:5px solid #8b5cf6}
+.b100r-map .map-band-church{border-left:5px solid #10b981}
+.b100r-map .map-band-hope{border-left:5px solid #eab308}
+.b100r-map td{padding:2px 0;border:0}
+.b100r-map td:first-child{font-size:15.5px;font-weight:900;color:#0f172a;margin-bottom:4px}
+.b100r-map td:nth-child(n+4){font-size:12.5px;color:#64748b}
+}
 </style>"""
 
 SCRIPT = """
@@ -181,20 +230,91 @@ def render_quote(lines: list[str]) -> str:
     return '<blockquote class="b100r-verse">' + "<br>".join(inline(x) for x in lines) + "</blockquote>"
 
 
+def _map_band(cell0: str) -> str:
+    m = re.search(r"R(\d+)", cell0)
+    if m:
+        n = int(m.group(1))
+        if n <= 3:
+            return "map-band-father"
+        if n <= 12:
+            return "map-band-son"
+        if n == 13:
+            return "map-band-spirit"
+        if n <= 16:
+            return "map-band-church"
+        return "map-band-hope"
+    if any(k in cell0 for k in ("父", "Father")):
+        return "map-band-father"
+    if any(k in cell0 for k in ("子", "Son")):
+        return "map-band-son"
+    if any(k in cell0 for k in ("靈", "Spirit")):
+        return "map-band-spirit"
+    if any(k in cell0 for k in ("教會", "Church")):
+        return "map-band-church"
+    if any(k in cell0 for k in ("盼望", "Hope")):
+        return "map-band-hope"
+    return ""
+
+
+def _split_table_row(line: str) -> list[str]:
+    raw = line.strip().strip("|")
+    return [c.strip() for c in raw.split("|")]
+
+
+def _is_table_sep(line: str) -> bool:
+    cells = _split_table_row(line)
+    return bool(cells) and all(re.fullmatch(r":?-{3,}:?", c or "-") for c in cells)
+
+
+def _render_md_table(rows: list[str]) -> str:
+    body_rows = [r for r in rows if not _is_table_sep(r)]
+    if len(body_rows) < 2:
+        return ""
+    heads = _split_table_row(body_rows[0])
+    thead = "<thead><tr>" + "".join(f"<th>{inline(h)}</th>" for h in heads) + "</tr></thead>"
+    trs: list[str] = []
+    for r in body_rows[1:]:
+        cells = _split_table_row(r)
+        while len(cells) < len(heads):
+            cells.append("")
+        band = _map_band(cells[0] if cells else "")
+        cls = f' class="{band}"' if band else ""
+        rid_m = re.search(r"\bR(\d+)\b", cells[0] if cells else "", re.I)
+        rid = f' id="r{int(rid_m.group(1))}"' if rid_m else ""
+        tds = "".join(f"<td>{inline(c)}</td>" for c in cells[: len(heads)])
+        trs.append(f"<tr{rid}{cls}>{tds}</tr>")
+    return f'<div class="b100r-map"><table>{thead}<tbody>{"".join(trs)}</tbody></table></div>'
+
+
+_HANDBOOK_MARKERS = {
+    "<!-- B100-HANDBOOK-FULL -->": "docs/curriculum/t3/_handbook_embed_full.html",
+    "<!-- B100-HANDBOOK-PRACTICE -->": "docs/curriculum/t3/_handbook_embed_practice.html",
+}
+
+
 def md_to_html(md: str) -> str:
     out: list[str] = []
     para: list[str] = []
     items: list[tuple[str, list[str]]] = []
     list_tag = ""
     quote: list[str] = []
+    table_rows: list[str] = []
     in_sec = False
 
     def render_item(text: str, children: list[str]) -> str:
         sub = "<ul>" + "".join(f"<li>{inline(c)}</li>" for c in children) + "</ul>" if children else ""
         return f"<li>{inline(text)}{sub}</li>"
 
+    def flush_table() -> None:
+        if table_rows:
+            html_tbl = _render_md_table(table_rows)
+            if html_tbl:
+                out.append(html_tbl)
+            table_rows.clear()
+
     def flush() -> None:
         nonlocal list_tag
+        flush_table()
         if para:
             out.append("<p>" + inline(" ".join(para)) + "</p>")
             para.clear()
@@ -211,6 +331,21 @@ def md_to_html(md: str) -> str:
         if not line:
             flush()
             continue
+        if line in _HANDBOOK_MARKERS:
+            flush()
+            embed = ROOT / _HANDBOOK_MARKERS[line]
+            if embed.exists():
+                out.append(embed.read_text(encoding="utf-8"))
+            else:
+                out.append(f'<p class="b100r-handbook-note">（缺少嵌入檔 {embed.name}，請先跑 scripts/build_t3_handbook_embed.py）</p>')
+            continue
+        if line.startswith("|") and "|" in line[1:]:
+            if para or items or quote:
+                flush()
+            table_rows.append(line)
+            continue
+        if table_rows:
+            flush_table()
         li = re.match(r"^(\s*)([-*]|\d+\.) (.*)$", raw)
         if li:
             indent = len(li.group(1).expandtabs(4))
@@ -357,6 +492,15 @@ def sources(src_dir: Path) -> dict[Path, dict]:
     return groups
 
 
+def _lesson_tool_row_count(body: str) -> int | None:
+    """本課工具小卡：回傳資料列數；無此區塊則 None。"""
+    m = re.search(r"##[^\n]*本課工具[\s\S]*?(?=\n## |\Z)", body)
+    if not m:
+        return None
+    rows = [ln for ln in m.group(0).splitlines() if ln.startswith("|") and not _is_table_sep(ln)]
+    return max(0, len(rows) - 1) if rows else 0
+
+
 def inject_all(check: bool = False, track: str = "t1") -> int:
     src_dir = CURRICULUM / track
     if not src_dir.is_dir():
@@ -369,6 +513,11 @@ def inject_all(check: bool = False, track: str = "t1") -> int:
             print(f"✗ 目標不存在：{rel}")
             stale += 1
             continue
+        for tab, src, body in g["tabs"]:
+            n = _lesson_tool_row_count(body)
+            if n is not None and n > 5:
+                print(f"✗ {src.name}：本課工具列數 {n} > 5")
+                stale += 1
         page = target.read_text(encoding="utf-8")
         new = page
         if g["reading"]:

@@ -46,8 +46,8 @@ T3 要記住一句話：**認信就是敬拜。** 原教材說信經有三個功
 
 - **L1 信經總覽＋動作版** {{The Whole Creed}}：先看全貌，跟做 22 步。
 - **L2 我信上帝（父）** {{God the Father}}：我信上帝，全能的父，創造天地的主。（第 1–3 步）
-- **L3 降生到十架** {{From the Virgin Birth to the Cross}}：我信我主耶穌基督……被釘在十字架上，受死。（第 4–9 步）
-- **L4 復活升天再來與審判** {{Risen, Ascended, Coming Again}}：埋葬；降在陰間……審判活人，死人。（第 10–15 步）
+- **L3 降生到十架** {{From the Virgin Birth to the Cross}}：我信我主耶穌基督……被釘在十字架上，受死、埋葬銜接。（第 4–9 步；步 10 埋葬銜接）
+- **L4 復活升天再來與審判** {{Risen, Ascended, Coming Again}}：降在陰間……審判活人，死人。（第 10–15 步；步 10 自陰間起講）
 - **L5 我信聖靈** {{The Holy Spirit}}：（第 16 步）
 - **L6 三位一體：同一位神** {{One God in Three Persons}}：把父、子、聖靈三個「我信」放在一起看。
 - **L7 聖而公之教會** {{The Holy Catholic Church}}：（第 17 步）
@@ -68,3 +68,20 @@ T3 要記住一句話：**認信就是敬拜。** 原教材說信經有三個功
 - **有疑問很正常**：「我還不太確定」可以誠實說出來，一起查經、慢慢明白。
 - **尊重各教會的傳統**：唸不唸信經、用哪個譯本，依所屬教會的程序；不評論別的教會。
 - **辨別不獵巫**：L10 學分辨真偽，重點是站穩真道、溫柔待人，不在課堂上攻擊任何人。
+
+## 帶組地圖：神學綱要在 L1，實用辨別在 L10 {{Leader Maps: Outline in L1 · Practice in L10}}
+
+完整手冊（神學行號＋七表）嵌在本頁底部；L1 頁底同份。 L10 頁底另放實用／辨別相關表。 原始 SSOT：[使徒信經實踐執行手冊](cn/T4/使徒信經實踐執行手冊.md)。
+
+| 塊 | 涵蓋 | 主課 |
+|---|---|---|
+| 父 {{Father}} | R1–R3 | [L2](interactive/t4/T4-T3-L2.html) |
+| 子 {{Son}} | R4–R12（步 10 為 L3→L4 銜接） | [L3](interactive/t4/T4-T3-L3.html) · [L4](interactive/t4/T4-T3-L4.html) |
+| 靈 {{Spirit}} | R13 | [L5](interactive/t4/T4-T3-L5.html)（[L6](interactive/t4/T4-T3-L6.html) 三一回顧） |
+| 教會 {{Church}} | R14–R16 | [L7](interactive/t4/T4-T3-L7.html) · [L8](interactive/t4/T4-T3-L8.html) |
+| 盼望 {{Hope}} | R17–R19 | [L9](interactive/t4/T4-T3-L9.html) · [L10](interactive/t4/T4-T3-L10.html) |
+## 使徒信經實踐手冊全文（神學行號＋七表） {{Apostles' Creed Handbook · Full}}
+
+頁底完整嵌入；頂部可跳到各表。外連先用手冊既有公開參考。
+
+<!-- B100-HANDBOOK-FULL -->
