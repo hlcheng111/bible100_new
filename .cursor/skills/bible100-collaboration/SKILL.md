@@ -38,7 +38,7 @@ description: >-
 | L3 帶人 | 小組長 | 導讀站、難題 Q&A（帶經文） | 不把 demo 當成品 |
 | L4 備課 | 主日學老師 | 總站 **AI 輔助 → 備課創作** | 跑道讀者不應被丟進這裡 |
 
-**INDEX（`index_v5`）定位：** 資深同工／工程地圖；**會友主路在跑道**，不是頂欄六選一。
+**INDEX（`index.html` 總站殼）定位：** 資深同工／工程地圖；**會友主路在跑道**，不是頂欄六選一。`index_v5.html` 僅舊書籤轉址。
 
 ---
 
@@ -46,7 +46,7 @@ description: >-
 
 | | Hub 總站 | Standalone 模組 |
 |--|----------|-----------------|
-| 入口 | `index_v5.html` | 各模組 `…/index.html` |
+| 入口 | `index.html` | 各模組 `…/index.html` |
 | 結構 | 頂欄 + `sidebarFrame` + `contentFrame` | 模組自帶雙欄殼 |
 | 用途 | 換大模組、跨模導覽 | 可單獨上雲、雙擊、USB |
 | 鐵律 | 右欄不嵌「殼中殼」同名 `contentFrame` | Hub 載入**內容頁**，非模組殼 |
@@ -74,7 +74,7 @@ description: >-
 
 | 主題 | 約定 |
 |------|------|
-| **驗收真相** | 成品以 `file:///…/index_v5.html` Ctrl+F5 為準；HTTP／雲端不一致時以 file:// 修 |
+| **驗收真相** | 成品以 `file:///…/index.html` Ctrl+F5 為準；HTTP／雲端不一致時以 file:// 修；**上云才打 ZIP** |
 | **資料** | `data/` 本機聖經庫，不進 Git；clone 後自行還原 |
 | **經節** | 跑道 `bible_reader.db` = 節級 SSOT；逐字工作台 = 詞卡 overlay，非第二套經庫 |
 | **逐字對照** | 無 Key 時「未譯」不填原文；任意新句≠自動通順譯；V1 越／印 |
@@ -89,7 +89,7 @@ description: >-
 |------|------|
 | 開發唯一源 | `bible100_new/` |
 | FTP 包 | `bible100_new_2/` → FileZilla → bible100.lovestoblog.com |
-| 流程 | 改源 →（若動 config）`generate_config_embedded.js` → sync → FTP ZIP |
+| 流程 | 改源 →（若動 config）`generate_config_embedded.js` → **用户说上云** 才 sync → FTP ZIP |
 | 原則 | **不在 mirror 手改**；雲端追本機，不反向 |
 
 上雲賣的是**主路徑閉環**；demo 可上雲但須**降權標示**，不從跑道主路默認鏈過去。
@@ -116,8 +116,8 @@ description: >-
 ### P0 · 通用
 ```
 依 bible100-collaboration 默契：小白+專家；結論先；一波一主題。
-驗收：file:///C:/Users/hlche/.cursor/bible100_new/index_v5.html
-本輪只做：________。不可丟：________。
+驗收：file:///C:/Users/hlche/.cursor/bible100_new/index.html
+本輪只做：________。不可丟：________。不上云则不打 ZIP。
 ```
 
 ### P1 · 模組巡查（另觸發 `bible100-module-audit`）

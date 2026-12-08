@@ -1,7 +1,7 @@
 # Plan ↔ Do 验收清单 V1（波 1+2 · 薄 SSOT）
 
 > 更新：2026-08-03 · **波 5**（A–G 主路升档）  
-> 验收口径：`file:///…/index_v5.html` **Ctrl+F5**
+> 验收口径：`file:///…/index.html` **Ctrl+F5**（正式壳；`index_v5.html` 仅旧书签）
 
 ## 波 5 · A–G 主路升档（2026-08-03）
 

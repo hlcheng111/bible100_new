@@ -13,7 +13,7 @@
 | 模式 | 代號 | 說明 |
 |------|------|------|
 | **獨立運行** | `standalone` | 自有 index / sidebar / landing，可單開 HTTP |
-| **殼內運行** | `shell` | 經 `index_v5.html` + `config/modes.json` 第二列路由 |
+| **殼內運行** | `shell` | 經 `index.html` + `config/modes.json` 第二列路由 |
 | **雙軌** | `hybrid` | 兩種入口皆官方支持（如 planning、church_ministry） |
 
 **機器 SSOT：** `config/module_manifest.json`（模組邊界）+ `config/modes.json`（頂欄路由）+ `config/modules.json`（模組註冊）。
@@ -50,7 +50,7 @@ python tests/test_config_embedded_sync.py
 
 | 項目 | 路徑 |
 |------|------|
-| 總站殼 | `index_v5.html` |
+| 總站殼 | `index.html`（`index_v5.html` 舊書籤） |
 | 模式路由 | `config/modes.json` → `js/config-embedded.js` |
 | 教會 CRM 側欄 | `church_ministry/sidebar_crm_journey.html` |
 | 教會執行側欄 | `church_ministry/sidebar_church_layout_v1.html` |

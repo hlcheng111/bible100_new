@@ -4,9 +4,9 @@
 
 - **开发唯一源**：`C:\Users\hlche\.cursor\bible100_new`
 - **FTP 包**：`C:\Users\hlche\.cursor\bible100_new_2`
-- **线上**：https://bible100.lovestoblog.com/（`index.html` → `index_v5.html`）
+- **线上**：https://bible100.lovestoblog.com/（正式壳 `index.html`；`index_v5.html` 仅旧书签／301）
 
-本机 `file://` 所见 = 产品真相；云端须通过 sync + FTP 追平。
+本机 `file://` 所见 = 产品真相；**仅用户说「上云」** 才 sync + 打 FTP ZIP。
 
 ## 一键同步
 
@@ -51,9 +51,9 @@ run_sync_cloud_mirror.bat
 
 ## Agent 汇报模板
 
-完成任务时若动到站点壳／模块／config：
+日常改站：**不**自动 sync／ZIP。用户明确「上云」时：
 
 1. 已跑 `generate_config_embedded.js`（若适用）
 2. 已 sync → `bible100_new_2`
 3. audit 结果 PASS/FAIL
-4. 请用户 FileZilla 上传并强刷 `index_v5.html?v=日期`
+4. 请用户 FileZilla 上传并强刷 `index.html?v=日期`

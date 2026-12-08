@@ -1,6 +1,6 @@
 # B100 壳层统一规范 V1（W0 · 20260807a）
 
-> **验收口径**：`file:///…/index_v5.html` 强刷后，教会事工 → 顶栏2 **A** → 诗班页：**左栏 focus 变短、右栏无叠三条导航、半屏窗口仍可见正文**。
+> **验收口径**：`file:///…/index.html` 强刷后，教会事工 → 顶栏2 **A** → 诗班页：**左栏 focus 变短、右栏无叠三条导航、半屏窗口仍可见正文**。
 
 ## 一句話
 
@@ -24,9 +24,9 @@
 | # | 类 | 要点 | 本仓 SSOT |
 |---|-----|------|-----------|
 | 1 | **导航 IA** | 顶栏1 大模块 · 顶栏2 选区 · 侧栏1–4 · 右栏 Tab 不重复 | `modes.json` · `cm_zone_nav_ssot.js` · `b100_module_nav_ssot.js` |
-| 2 | **壳层 iframe** | 固定 `sidebarFrame`/`contentFrame` · 禁壳中壳 · 禁侧栏进右栏 | `index_v5.html` · `shell_nav.js` |
+| 2 | **壳层 iframe** | 固定 `sidebarFrame`/`contentFrame` · 禁壳中壳 · 禁侧栏进右栏 | `index.html` · `shell_nav.js` |
 | 3 | **内容 Chrome** | hub-hidden / minimal / full 三档 | `js/b100_hub_embed.js` · `ae_primary_nav.js` |
-| 4 | **装置响应** | ≤767px 侧栏抽屉 · 窄窗顶栏 ResizeObserver | `index_v5.html` @media |
+| 4 | **装置响应** | ≤1023px 侧栏抽屉 · 窄窗顶栏 ResizeObserver | `index.html` @media |
 | 5 | **离线/云** | file:// 与 HTTP 同布局；数据路径可不同 | `config-embedded.js` |
 | 6 | **多语** | 壳 i18n 繁体；CM SSOT 繁体 | `b100_chrome_i18n.js` |
 | 7 | **数据隐私** | `member_id` 对齐 · 敏感留本机 | `bible100-cross-module-data` |
@@ -117,11 +117,48 @@
 
 ---
 
+## 頂2 契約（2026-12-08 拍板 · 殼先改）
+
+外殼 `#contextBar` **只准三種**（`data-top2`），禁止各模式自創第四種版型：
+
+| 型 | 用途 | 模式 | 右欄門口（defaultEntry） |
+|----|------|------|--------------------------|
+| **A 軌道** | 短標「教材」＋語言鈕（≠ 介面語） | `material` | `languages/_landing/home.html` |
+| **B 捷徑格** | 統一高寬 `.sub-btn` 捷徑 | `study`／`church`／`hymn`／`school`／`ai` | 各模 `_landing`／gateway／PH landing |
+| **C 空** | 外殼不開第二列 | `qna`（`hideSecondaryBar`） | `qna/index.html`（大類在 iframe 內） |
+
+側欄 ☰：≤1023px 抽屜；≥1024px 隱藏（Q&A／embed 模式本來就無外層左欄）。  
+
+### 下階（建議順序 · 殼頂欄已鎖）
+
+| 波 | 主題 | 看一眼就算過 |
+|----|------|--------------|
+| **N0** | **頂欄兩帶減行**（2026-12-08 開工） | PC／窄屏皆 ≈ 頂1＋頂2；教會無「事工 A–G」小標；A–H 單列橫捲非 2×4 格 |
+| **N1** | **門口 landing 視覺統一**（右欄） | 七模切換後右欄首屏同一套：標題層級／主 CTA／少工程句 |
+| **N2** | **側欄格式視覺統一**（左欄） | 字級、分組標、focus 藍條、摺疊節奏跨模一致（內容樹可不同） |
+
+**另波（勿與 N0 混）**：課綱四語產線／OT·NT 側欄定稿（見 `I18N_LOCK_V1.md` 拍板記錄）。
+
+### N2／S0–S1 側欄（2026-12-08）
+
+**S0 行為＋皮**：見 `SIDEBAR_IA_CONTRACT_V1.md`（頂1→L1、頂2→L2、層3預設收、右欄預設）。
+
+**S1 開工序（只皮＋英橋＋收合，少動樹）：**  
+教會收口 → 樂以載道 → 學校 → 研讀 → 教材 → AI。
+
+| 模組側欄 | 狀態 |
+|----------|------|
+| **教會** `sidebar_church_layout_v1.html` | S1：色名格＋搜尋＋全收起；`index.html` 回總站 |
+| **樂以載道** `sidebar_lexidao.html` | S1：套 Kit 皮；層3預設收；全收起 |
+| **學校／研讀／教材／AI** | 待 S1 後續刀 |
+
+---
+
 ## file:// 验收清单（维护者）
 
 ### CM（已签收 ✅）
 
-1. **index_v5** → 教會事工 → 顶栏2 **A** → 右栏 = worship landing（非侧栏 HTML）
+1. **index.html** → 教會事工 → 顶栏2 **A** → 右栏 = worship landing（非侧栏 HTML）
 2. **Standalone** `church_ministry/index.html` → 顶栏 A–G → 点 **C** → 右栏 education landing
 3. 侧栏点 **诗班** → 右栏仅诗班正文（**无** ae 绿条第三条）
 
@@ -140,6 +177,7 @@
 
 ## 相关文件
 
+- `docs/governance/I18N_LOCK_V1.md` — 介面語／教材語／中＋英橋／四語 pack／範本頁地址
 - `docs/governance/B100_CONTENT_CHROME_V1.md`
 - `docs/governance/CM_FOCUS_SIDEBAR_V1.md`
 - `docs/governance/B100_SHELL_LAYOUT_V1.md`

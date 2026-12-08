@@ -14,7 +14,7 @@
 
 | 層 | 職責 | 範例 |
 |----|------|------|
-| L1 | 總站 Hub | `index_v5.html` 頂欄切大模組 |
+| L1 | 總站 Hub | `index.html` 頂欄切大模組（`index_v5.html` 僅舊書籤） |
 | L0 | 模組 Standalone 殼 | `church_ministry/index.html` |
 | L3 | 雙欄 | `sidebarFrame` + `contentFrame` |
 | L4 | 工作桌 Tab 殼 | `education-integrated.html` |
@@ -112,7 +112,7 @@ sidebar_behavior.js
 
 ```text
 file:///.../bible100_new/church_ministry/index.html?focus=c
-file:///.../bible100_new/index_v5.html  → 教會事工 C 區
+file:///.../bible100_new/index.html  → 教會事工 C 區
 ```
 
 失敗時 handler 會降級為 `href` + `<base target="contentFrame">`（至少右欄可載入）。
