@@ -75,6 +75,33 @@ def _quiz(items: list[tuple]) -> list[dict]:
     return [{"q": q, "opts": opts, "ans": ans, "tip": tip} for q, opts, ans, tip in items]
 
 
+def _c_tools_for(n: int) -> list[dict]:
+    """Per-lesson C radiant anchors (no more 10-lesson copy-paste)."""
+    land = {"name": "T3 導覽", "fit": "地圖", "desc": "回到認信路：../../t4_t3_landing.html"}
+    gallery = {"name": "原教材動作表", "fit": "教師", "desc": "v3 主投影片第 5、9–11 張（本頁圖廊）。"}
+    old = {"name": "舊 ch9", "fit": "備查", "desc": "舊版信經章節，雙軌保留。"}
+    # lesson → (title, anchor)
+    primary = {
+        1: ("信經動作版核心", "R-T3-CORE"),
+        2: ("神論／三一", "R-T3-FATHER"),
+        3: ("基督論", "R-T3-CHRIST"),
+        4: ("復活與再來", "R-T3-RESURRECTION"),
+        5: ("聖靈", "R-T3-SPIRIT"),
+        6: ("神論／三一（回顧）", "R-T3-FATHER"),
+        7: ("教會論", "R-T3-CHURCH"),
+        8: ("聖徒相通／赦免", "R-T3-COMMUNION"),
+        9: ("末世／永生", "R-T3-ESCHATON"),
+        10: ("末世／護教入口", "R-T3-ESCHATON"),
+    }
+    title, anchor = primary[n]
+    radiant = {
+        "name": f"C·{title}",
+        "fit": "延伸",
+        "desc": f"../radiant/t4_index.html#{anchor} — 本課專屬放射錨點（須人審）。",
+    }
+    return [land, gallery, old, radiant]
+
+
 def _lesson(n: int, **d) -> dict:
     lid = f"T4-T3-L{n}"
     prev = "../../t4_t3_landing.html" if n == 1 else f"T4-T3-L{n - 1}.html"
@@ -123,12 +150,7 @@ def _lesson(n: int, **d) -> dict:
             {"title": "主日接棒", "desc": d["worship"]},
             {"title": "銜接下課", "desc": d["link_next"]},
         ],
-        "c_tools": [
-            {"name": "T3 導覽", "fit": "地圖", "desc": "回到認信路，看 10 課與 5 週濃縮版。"},
-            {"name": "原教材動作表", "fit": "教師", "desc": "v3 主投影片第 5、9–11 張（本頁圖廊）。"},
-            {"name": "舊 ch9", "fit": "備查", "desc": "舊版信經章節，雙軌保留。"},
-            {"name": "C 放射庫", "fit": "延伸", "desc": "更多工具與 AI 備課（須人審）。"},
-        ],
+        "c_tools": _c_tools_for(n),
         "ai_tools": [
             {"title": "帶組開場稿", "desc": "3 分鐘開場。",
              "prompt": f"請為使徒信經課「{d['title']}」寫 3 分鐘小組開場稿。重點一句：{d['quick'][2]}。引用和合本經文要寫出處，不可編造經文；不宣稱屬靈權威；宗派議題寫「依所屬教會立場」。"},
