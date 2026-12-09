@@ -84,17 +84,17 @@ def scene_l3() -> tuple[str, str]:
     """國度：王冠升 → 降。"""
     svg = r"""
 <svg viewBox="0 0 720 340" class="ix-svg" aria-label="國度降臨走位圖">
-  <rect x="8" y="8" width="704" height="324" rx="20" fill="#0f172a" stroke="#fbbf24" stroke-width="3"/>
-  <text x="360" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#fde68a">本課形狀：王冠升起 → 降臨</text>
-  <text id="sc-hint" x="360" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#93c5fd">第二願：願你的國降臨</text>
+  <rect x="8" y="8" width="704" height="324" rx="20" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/>
+  <text x="360" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#92400e">本課形狀：王冠升起 → 降臨</text>
+  <text id="sc-hint" x="360" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#b45309">第二願：願你的國降臨</text>
   <g id="sc-crown">
     <path d="M300 90 L330 140 L360 100 L390 140 L420 90 L410 160 H310 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
     <text x="360" y="150" text-anchor="middle" font-size="14" font-weight="900" fill="#78350f">王冠</text>
   </g>
   <line id="sc-path" x1="360" y1="170" x2="360" y2="250" stroke="#64748b" stroke-width="4" stroke-dasharray="6 6"/>
-  <ellipse id="sc-land" cx="360" cy="280" rx="120" ry="28" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
-  <text x="360" y="286" text-anchor="middle" font-size="14" font-weight="800" fill="#e2e8f0">臨到我心／家／城</text>
-  <text id="sc-msg" x="360" y="325" text-anchor="middle" font-size="15" font-weight="800" fill="#fca5a5">神掌權，我降服——國度≠地盤擴張</text>
+  <ellipse id="sc-land" cx="360" cy="280" rx="120" ry="28" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <text x="360" y="286" text-anchor="middle" font-size="14" font-weight="800" fill="#78350f">臨到我心／家／城</text>
+  <text id="sc-msg" x="360" y="325" text-anchor="middle" font-size="15" font-weight="800" fill="#9a3412">神掌權，我降服——國度≠地盤擴張</text>
 </svg>"""
     js = r"""
   var crown=document.getElementById('sc-crown');
@@ -223,7 +223,7 @@ def scene_l6() -> tuple[str, str]:
   var hint=document.getElementById('sc-hint');
   var msg=document.getElementById('sc-msg');
   var hints=['從飲食進入免債','雙手交叉按胸：罪債','一手揮出：神免我','另一手揮出：我免人','安靜：一個名字（可私密）','指向試探／兇惡'];
-  var msgs=['關係也是日用','謙卑承認需要','先被饒恕','靠主去饒','不公開點名','下一課儆醒'];
+  var msgs=['關係也是日用','謙卑承認需要','先被饒恕','靠主去饒','不公開點名','下一課警醒'];
   hint.textContent=hints[Math.min(i,hints.length-1)];
   msg.textContent=msgs[Math.min(i,msgs.length-1)];
   me.setAttribute('opacity', i>=2?1:0.35);
@@ -279,29 +279,29 @@ def scene_l8() -> tuple[str, str]:
     """兇惡：盾牌 → 翅膀環抱 → 站穩。"""
     svg = r"""
 <svg viewBox="0 0 720 340" class="ix-svg" aria-label="脫離兇惡走位圖">
-  <rect x="8" y="8" width="704" height="324" rx="20" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
-  <text x="360" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#7dd3fc">本課形狀：盾牌 → 翅膀 → 站穩</text>
-  <text id="sc-hint" x="360" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#bae6fd">第四求：救我們脫離兇惡</text>
+  <rect x="8" y="8" width="704" height="324" rx="20" fill="#ecfeff" stroke="#0891b2" stroke-width="3"/>
+  <text x="360" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#155e75">本課形狀：盾牌 → 翅膀 → 站穩</text>
+  <text id="sc-hint" x="360" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#0e7490">第四求：救我們脫離兇惡</text>
   <g id="sc-shield">
-    <path d="M140 100 L220 130 L220 210 L140 250 L60 210 L60 130 Z" fill="#164e63" stroke="#22d3ee" stroke-width="4"/>
-    <text x="140" y="185" text-anchor="middle" font-size="20" font-weight="900" fill="#cffafe">盾</text>
+    <path d="M140 100 L220 130 L220 210 L140 250 L60 210 L60 130 Z" fill="#cffafe" stroke="#0891b2" stroke-width="4"/>
+    <text x="140" y="185" text-anchor="middle" font-size="20" font-weight="900" fill="#155e75">盾</text>
   </g>
   <g id="sc-wing" opacity="0.35">
-    <path d="M290 200 Q360 90 430 200" fill="none" stroke="#fbbf24" stroke-width="8"/>
+    <path d="M290 200 Q360 90 430 200" fill="none" stroke="#d97706" stroke-width="8"/>
     <circle cx="360" cy="195" r="18" fill="#fde68a"/>
-    <text x="360" y="240" text-anchor="middle" font-size="18" font-weight="900" fill="#fde68a">翅膀遮蔽</text>
+    <text x="360" y="240" text-anchor="middle" font-size="18" font-weight="900" fill="#92400e">翅膀遮蔽</text>
   </g>
   <g id="sc-stand" opacity="0.35">
-    <rect x="510" y="110" width="150" height="130" rx="16" fill="#1e293b" stroke="#a7f3d0" stroke-width="4"/>
+    <rect x="510" y="110" width="150" height="130" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="4"/>
     <text x="585" y="170" text-anchor="middle" font-size="28">🦶🦶</text>
-    <text x="585" y="210" text-anchor="middle" font-size="18" font-weight="900" fill="#d1fae5">站穩</text>
+    <text x="585" y="210" text-anchor="middle" font-size="18" font-weight="900" fill="#065f46">站穩</text>
   </g>
-  <text id="sc-msg" x="360" y="295" text-anchor="middle" font-size="15" font-weight="800" fill="#fda4af">求救，不是怕；不獵巫、不恐嚇</text>
+  <text id="sc-msg" x="360" y="295" text-anchor="middle" font-size="15" font-weight="800" fill="#9f1239">求救，不是怕；不獵巫、不恐嚇</text>
 </svg>"""
     js = r"""
   var ids=['sc-shield','sc-wing','sc-stand'];
   var hints=['從試探走到兇惡','一手如盾擋在前','雙手如翅膀環抱','舉起盾牌：信心','雙腳站穩：靠主得勝','下一課：國度、權柄、榮耀'];
-  var msgs=['四求的最後一求','神是我的盾牌','藏在祂翅膀下（詩 91:4）','信德當作藤牌（弗 6:16）','不是靠自己硬撐','從求救轉向頌讚'];
+  var msgs=['四求的最後一求','神是我的盾牌','藏在祂翅膀下（詩 91:4）','信德當作盾牌（弗 6:16）','不是靠自己硬撐','從求救轉向頌讚'];
   document.getElementById('sc-hint').textContent=hints[Math.min(i,hints.length-1)];
   document.getElementById('sc-msg').textContent=msgs[Math.min(i,msgs.length-1)];
   var lit=[0,0,1,1,2,2][Math.min(i,5)];

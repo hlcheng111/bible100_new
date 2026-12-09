@@ -33,12 +33,12 @@ EXTRA_CSS = r"""
 .mini-tab[data-t="names"].active{background:#6d28d9;border-color:#6d28d9}
 .duo{display:grid;grid-template-columns:minmax(0,0.95fr) minmax(0,1.15fr);gap:14px;margin:8px 0;align-items:start}
 @media(max-width:820px){.duo{grid-template-columns:1fr}}
-.duo .hero-fig{margin:0;border-radius:16px;overflow:hidden;border:2px solid #93c5fd;background:#0f172a;box-shadow:0 8px 24px rgba(29,78,216,.18)}
-.duo .hero-fig img{width:100%;height:auto;display:block;object-fit:contain;background:#0f172a}
-.duo .hero-fig figcaption{font-size:12px;color:#e2e8f0;padding:10px 12px;line-height:1.45}
-.game-banner{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#0f172a,#1e3a8a);color:#fff}
-.game-banner strong{display:block;font-size:15px;font-weight:900;color:#fde68a}
-.game-banner span{display:block;margin-top:4px;font-size:12.5px;opacity:.95;line-height:1.45}
+.duo .hero-fig{margin:0;border-radius:16px;overflow:hidden;border:2px solid #93c5fd;background:#f8fafc;box-shadow:0 8px 24px rgba(29,78,216,.12)}
+.duo .hero-fig img{width:100%;height:auto;display:block;object-fit:contain;background:#ffffff}
+.duo .hero-fig figcaption{font-size:12px;color:#334155;padding:10px 12px;line-height:1.45;font-weight:700}
+.game-banner{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#eff6ff,#dbeafe);border:2px solid #93c5fd;color:#1e3a8a}
+.game-banner strong{display:block;font-size:15px;font-weight:900;color:#1e3a8a}
+.game-banner span{display:block;margin-top:4px;font-size:12.5px;opacity:.95;line-height:1.45;color:#1e40af}
 .do-first{margin:0;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#1d4ed8,#0f766e);color:#fff;font-size:13px;font-weight:800}
 .path-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
 @media(max-width:720px){.path-map{grid-template-columns:1fr 1fr}}
@@ -87,7 +87,7 @@ details.leader-notes .gold-meta{margin:10px 0 2px}
 .content-card.blue{border-color:#93c5fd;background:linear-gradient(180deg,#eff6ff,#fff)}
 .content-card.amber{border-color:#fcd34d;background:linear-gradient(180deg,#fffbeb,#fff)}
 .content-card.green{border-color:#6ee7b7;background:linear-gradient(180deg,#ecfdf5,#fff)}
-.content-card .thumb{width:100%;max-height:140px;object-fit:contain;border-radius:12px;margin:0 0 10px;display:block;background:#0f172a}
+.content-card .thumb{width:100%;max-height:140px;object-fit:contain;border-radius:12px;margin:0 0 10px;display:block;background:#f8fafc}
 .ix-svg{width:100%;height:auto;display:block;border-radius:12px;min-height:200px}
 .svg-box{border-radius:14px;border:2px solid #1e3a8a;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.12)}
 .ix-cap{font-weight:700;font-size:13.5px;margin:8px 0 0}
@@ -380,6 +380,7 @@ def render(lesson: dict) -> str:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{esc(lid)}｜{esc(lesson['title'])}（{layer_label}）</title>
+  <link rel="stylesheet" href="shared/t4_thin_shell.css" />
   <style>
 {CSS}
 {EXTRA_CSS}
@@ -653,9 +654,10 @@ def render(lesson: dict) -> str:
     </div>
   </section>
 
-  <div id="self-check-bar" class="diag-bar" style="margin:18px 0 28px;"></div>
+  <div id="self-check-bar" class="diag-bar" hidden style="margin:18px 0 28px;"></div>
 </main>
 
+<script src="shared/t4_thin_shell.js"></script>
 <script>
 const LESSON_ID = {js_str(lid)};
 const NOTE_KEY = "bible100_t4_" + LESSON_ID + "_notes";
@@ -936,8 +938,13 @@ function copyTeacherNote() {{
 }}
 
 function selfCheck() {{
+  const bar = document.getElementById("self-check-bar");
+  if (!bar) return;
+  const debug = window.B100ThinShell ? window.B100ThinShell.isDebug() : /(?:\\?|&)debug=1(?:&|$)/.test(location.search || "");
+  bar.hidden = !debug;
+  if (!debug) return;
   const ok = STEPS.length >= 5 && QUIZ.length === 5 && LAYER_TABS.length >= 4 && TRI_ROWS.length === STEPS.length;
-  document.getElementById("self-check-bar").innerHTML = ok
+  bar.innerHTML = ok
     ? `<span style="color:#047857;font-weight:800;">自測通過</span> · STEPS ${{STEPS.length}} · QUIZ ${{QUIZ.length}} · 圖廊 ${{GALLERY.length}} · 層 Tab ${{LAYER_TABS.length}} · 視窗 5`
     : `<span style="color:#b91c1c;font-weight:800;">自測未滿</span> · 請檢查資料包`;
 }}
@@ -955,6 +962,10 @@ document.addEventListener("DOMContentLoaded", () => {{
     document.querySelectorAll("a[data-read]").forEach(a => {{ a.href = "#sec-reading"; }});
   }}
   selfCheck();
+  if (window.B100ThinShell) {{
+    window.B100ThinShell.applyDebugBarGate();
+    window.B100ThinShell.hardenExternalLinks();
+  }}
 }});
 </script>
 </body>
