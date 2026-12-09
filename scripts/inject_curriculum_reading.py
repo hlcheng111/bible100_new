@@ -47,7 +47,12 @@ TAB_ORDER = ["child", "advance", "names", "appendix"]
 # 課文插在演示／溫習卡之前（生成頁緊接「3 秒看懂卡」）；檔名跨軌唯一，四軌共用一表
 LANDING_ANCHOR = [r"^[ \t]*<h2>過關怎麼驗"]
 ANCHORS: dict[str, list[str]] = {
-    "T4-T1-L1.html": [r"^[ \t]*<!-- 舊頁封面大圖", r"^[ \t]*<!-- 316 救恩圖"],
+    "T4-T1-L1.html": [
+        r'^[ \t]*<!-- B100-READING-ANCHOR',
+        r'id="shortPackRead"',
+        r"^[ \t]*<!-- 舊頁封面大圖",
+        r"^[ \t]*<!-- 316 救恩圖",
+    ],
     **{f"t4_{t}_landing.html": LANDING_ANCHOR for t in TRACKS},
 }
 DEFAULT_ANCHORS = [r'^[ \t]*<div class="card stack"[^>]*id="sec-coach">']

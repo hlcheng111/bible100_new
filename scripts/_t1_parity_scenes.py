@@ -109,7 +109,7 @@ def scene_l4() -> tuple[str, str]:
   </g>
   <circle id="sc-life" cx="460" cy="140" r="100" fill="#ecfdf5" stroke="#047857" stroke-width="6" opacity="0.35"/>
   <text x="460" y="128" text-anchor="middle" font-size="20" font-weight="900" fill="#047857">生命圈</text>
-  <text x="460" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">不致滅亡 · 反得永生</text>
+  <text x="460" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">不至滅亡 · 反得永生</text>
   <g id="sc-hand" opacity="0.3" transform="translate(460,210)">
     <path d="M-28,0 L-28,-18 L-10,-18 L-10,-28 L5,-28 L5,-18 L18,-18 L18,8 C18,18 8,24 0,24 C-12,24 -28,16 -28,0Z" fill="#fef08a" stroke="#ca8a04"/>
     <text y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#854d0e">敞開領受</text>

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bible100 Study Pack Schema V2",
+  "version": "2.0.0",
+  "type": "object",
+  "required": [
+    "unit_id",
+    "pillar",
+    "module",
+    "title",
+    "updated",
+    "content_hash",
+    "can_do",
+    "hymn_refs",
+    "rag_safety",
+    "translation_policy",
+    "scripture_primary"
+  ],
+  "ai_negative_list": [
+    "1. 不得自行翻譯或改寫聖經經文，所有經文必從 js/b100_canon_verses.js (CUV/KJV/VI 1934/ID AYT) 讀取。",
+    "2. 不得擅自修改 A 層動作口訣或走位基準（如 T4-L7 寶劍必須為「打開聖經再向前一指」，禁止揮砍）。",
+    "3. 兒童版 (child) 與標準版 (standard) 嚴禁出現地獄恐嚇、白骨畫面、血腥釘刑特寫或政治/墮胎比喻。",
+    "4. 不得將尚未經母語同工審校的翻譯標記為 human_approved；必須維持 ai_draft_needs_review。",
+    "5. 不得將 C 層放射工具箱（趕鬼細則、異端名單、各派比較）全文塞入主線課頁。",
+    "6. 不得改寫使徒信經或主禱文公認標準條文，引用經文須與和合本神版逐字一致。",
+    "7. 不得在標準版討論高敏宗派爭議；所有敏感議題僅許放進深或教師附錄並標註【牧者審核】與「依所屬教會立場」。",
+    "8. 互動網頁與 .js 包嚴禁使用 fetch() 讀取本機 .json，必須確保 file:// 離線雙擊零 CORS 錯誤開啟。"
+  ],
+  "pptx_line_limits": {
+    "zh-Hant_max_chars_per_bullet": 18,
+    "en_max_words_per_bullet": 12,
+    "vi_max_words_per_bullet": 14,
+    "id_max_words_per_bullet": 14
+  },
+  "properties": {
+    "unit_id": {"type": "string", "pattern": "^(T4-T[1-4]-L([1-9]|10)|OT-(A[12]|B(0[1-9]|1[0-2]))|NT-(A[12]|B(0[1-9]|1[0-2])))$"},
+    "pillar": {"type": "string", "enum": ["P1", "P2", "P3", "P4", "OT", "NT"]},
+    "module": {"type": "string"},
+    "title": {
+      "type": "object",
+      "required": ["zh-Hant", "en", "vi", "id"],
+      "properties": {"zh-Hant": {"type": "string"}, "en": {"type": "string"}, "vi": {"type": "string"}, "id": {"type": "string"}}
+    },
+    "updated": {"type": "string", "format": "date"},
+    "content_hash": {"type": "string", "description": "SHA-256 prefix printed on downstream PPTX/PDF to detect stale builds."},
+    "can_do": {
+      "type": "object",
+      "required": ["zh-Hant", "en"],
+      "properties": {"zh-Hant": {"type": "string"}, "en": {"type": "string"}, "vi": {"type": "string"}, "id": {"type": "string"}}
+    },
+    "hymn_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title_zh", "title_en", "life_stage"],
+        "properties": {
+          "hymn_id": {"type": "string"},
+          "title_zh": {"type": "string"},
+          "title_en": {"type": "string"},
+          "life_stage": {"type": "integer", "minimum": 1, "maximum": 10},
+          "usage_note": {"type": "string"}
+        }
+      }
+    },
+    "rag_safety": {
+      "type": "object",
+      "required": ["canon_verse_locked", "pastor_review_required", "audience_level", "do_not_teach_boundary"],
+      "properties": {
+        "canon_verse_locked": {"type": "boolean", "const": true},
+        "pastor_review_required": {"type": "boolean"},
+        "audience_level": {"type": "string", "enum": ["standard", "child", "advance", "appendix", "all"]},
+        "do_not_teach_boundary": {"type": "string"}
+      }
+    },
+    "translation_policy": {
+      "type": "object",
+      "required": ["canonical_verse_locked", "status"],
+      "properties": {
+        "canonical_verse_locked": {"type": "boolean", "const": true},
+        "status": {
+          "type": "object",
+          "required": ["zh-Hant", "en", "vi", "id"],
+          "properties": {
+            "zh-Hant": {"type": "string", "enum": ["mother_ssot", "human_approved"]},
+            "en": {"type": "string", "enum": ["ai_draft_needs_review", "reviewing", "human_approved"]},
+            "vi": {"type": "string", "enum": ["ai_draft_needs_review", "reviewing", "human_approved"]},
+            "id": {"type": "string", "enum": ["ai_draft_needs_review", "reviewing", "human_approved"]}
+          }
+        }
+      }
+    },
+    "scripture_primary": {
+      "type": "object",
+      "required": ["key", "ref", "text", "source"],
+      "properties": {
+        "key": {"type": "string"},
+        "ref": {"type": "object"},
+        "text": {"type": "object", "required": ["zh-Hant", "en", "vi", "id"]},
+        "source": {"type": "object"}
+      }
+    }
+  }
+}
