@@ -18,21 +18,20 @@ def scene_l1() -> tuple[str, str]:
   <text id="sc-msg" x="380" y="310" text-anchor="middle" font-size="15" font-weight="800" fill="#9a3412">先建骨架；細節在 L2–L10</text>
 </svg>"""
     js = r"""
-  var hints=['看見四區地圖','第1區：父（本課主秀）','按胸：我們','指天：在天上','雙手向天：父','指向 L2 尊名'];
-  var msgs=['宣告→三願→四求→頌讚','先稱父再求','兒女關係','超越又親近','我們在天上的父','下一課合掌分開'];
+  var hints=['第1步：稱父','第2步：尊名','第3步：國度','第4步：旨意','第5步：飲食','第6步：免債','第7步：試探','第8步：兇惡','第9步：頌讚','第10步：阿們'];
+  var msgs=['位置① 父的廳','位置② 三願室','位置② 三願室','位置② 三願室','位置③ 四求室','位置③ 四求室','位置③ 四求室','位置③ 四求室','位置④ 頌讚門廊','四位置中間'];
+  var zones=[0,1,1,1,2,2,2,2,3,0];
   for(var k=0;k<4;k++){
     var r=document.getElementById('sc-z'+k).querySelector('rect');
-    var on=(k===0 && i>=1) || (i===0 && k===0) || (i>=5 && k<=3);
-    if(i===0) on=(k===0);
-    if(i>=1 && i<=4) on=(k===0);
-    if(i===5) on=true;
+    var z=zones[Math.min(i,zones.length-1)];
+    var on=(k===z)||(i===9);
     r.setAttribute('stroke', on?'#059669':'#94a3b8');
     r.setAttribute('stroke-width', on?'5':'3');
-    r.setAttribute('fill', on?(k===0?'#a7f3d0':'#d1fae5'):'#fff');
+    r.setAttribute('fill', on?(k===z?'#a7f3d0':'#d1fae5'):'#fff');
   }
   document.getElementById('sc-hint').textContent=hints[Math.min(i,hints.length-1)];
   document.getElementById('sc-msg').textContent=msgs[Math.min(i,msgs.length-1)];
-  var ft=['四區預告','停在父區','按胸：我們','指天：在天上','雙手向天：父！','去 L2：尊名為聖'];
+  var ft=['按胸→指天→雙手向天','合掌上下分開（尊名）','王冠：頭頂→腹（國度）','在地分開→在天相合','口前→腹（飲食）','交叉按胸→雙甩（免債）','掌外併＋側頭（試探）','舉盾擋開（兇惡）','國·權·榮→到永遠','合十：阿們'];
   document.getElementById('sc-father').textContent=ft[Math.min(i,ft.length-1)];
 """
     return svg, js

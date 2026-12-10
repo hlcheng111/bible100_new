@@ -76,6 +76,32 @@ def _quiz(items: list[tuple]) -> list[dict]:
     return [{"q": q, "opts": opts, "ans": ans, "tip": tip} for q, opts, ans, tip in items]
 
 
+def _c_tools_for(n: int) -> list[dict]:
+    """Per-lesson C radiant anchors (no more 10-lesson copy-paste)."""
+    land = {"name": "T4 導覽", "fit": "地圖", "desc": "回到穿戴架：../../t4_t4_landing.html"}
+    gallery = {"name": "原教材投影片", "fit": "教師", "desc": "v3 主投影片第 17、39、48 張（本頁圖廊）。"}
+    old = {"name": "舊 ch13", "fit": "備查", "desc": "舊版屬靈軍裝章節，雙軌保留。"}
+    primary = {
+        1: ("軍裝動作版核心", "R-T4-CORE"),
+        2: ("救恩頭盔", "R-T4-HELMET"),
+        3: ("公義護心鏡", "R-T4-BREASTPLATE"),
+        4: ("真理帶子", "R-T4-BELT"),
+        5: ("平安福音鞋", "R-T4-SHOES"),
+        6: ("信心盾牌", "R-T4-SHIELD"),
+        7: ("聖靈寶劍", "R-T4-SWORD"),
+        8: ("操練與得勝", "R-T4-PRACTICE"),
+        9: ("靈戰進深", "R-T4-WARFARE"),
+        10: ("操練與得勝", "R-T4-PRACTICE"),
+    }
+    title, anchor = primary[n]
+    radiant = {
+        "name": f"C·{title}",
+        "fit": "延伸",
+        "desc": f"../radiant/t4_index.html#{anchor} — 本課專屬放射錨點（須人審）。",
+    }
+    return [land, gallery, old, radiant]
+
+
 def _nav(n: int, ready: set[int]) -> dict:
     prev_ok = n > 1 and (n - 1) in ready
     next_ok = n < 10 and (n + 1) in ready
@@ -129,12 +155,7 @@ def _lesson(n: int, **d) -> dict:
             {"title": "主日接棒", "desc": d["worship"]},
             {"title": "銜接下課", "desc": d["link_next"]},
         ],
-        "c_tools": [
-            {"name": "T4 導覽", "fit": "地圖", "desc": "回到穿戴架，看 10 課與 5 週濃縮版。"},
-            {"name": "原教材投影片", "fit": "教師", "desc": "v3 主投影片第 17、39、48 張（本頁圖廊）。"},
-            {"name": "舊 ch13", "fit": "備查", "desc": "舊版屬靈軍裝章節，雙軌保留。"},
-            {"name": "C 放射庫", "fit": "延伸", "desc": "更多工具與 AI 備課（須人審）。"},
-        ],
+        "c_tools": _c_tools_for(n),
         "ai_tools": [
             {"title": "帶組開場稿", "desc": "3 分鐘開場。",
              "prompt": f"請為屬靈軍裝課「{d['title']}」寫 3 分鐘小組開場稿。重點一句：{d['quick'][2]}。引用和合本經文要寫出處，不可編造經文；不宣稱屬靈權威；不把人當敵人、不製造恐懼；宗派議題寫「依所屬教會立場」。"},

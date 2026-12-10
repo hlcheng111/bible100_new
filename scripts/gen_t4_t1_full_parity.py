@@ -204,14 +204,17 @@ def render(lesson: dict) -> str:
         "T4-T1-L6": ("L6 新生活", "信主是起點：讀經、禱告、團契，讓新生命一天天長大。", "過了橋，每天走一小步。", "#047857", "#d1fae5"),
     }.get(lid, (lid, lesson["one"], lesson["cue"], "#1d4ed8", "#dbeafe"))
 
-    # 主日敬拜裡：各教會程序不同，依所屬教會的程序對照
-    worship = {
-        "T4-T1-L2": "認罪禱告與赦罪確據——安靜向神說實話，再聽見祂赦免的應許。",
-        "T4-T1-L3": "聖餐——一起記念十字架；聽餅與杯的經文時，想起「神親自走下來」。",
-        "T4-T1-L4": "回應邀請與洗禮——公開說「我信」；觀禮時留意受洗者回答的問題。",
-        "T4-T1-L5": "見證分享與歡迎新朋友——會後主動打招呼，就是把好消息活出來。",
-        "T4-T1-L6": "祝福差遣——聽牧者祝福時，在心裡定下一週要走的一小步。",
-    }.get(lid, "主日聚會裡，把本課學到的畫面對上程序中的一段。")
+    # 主日敬拜裡：優先用 pack.worship；各教會程序不同，依所屬教會的程序對照
+    worship_fallback = {
+        "T4-T1-L2": "認罪禱告與赦罪確據——安靜向神說實話，再聽見祂赦免的應許。（依所屬教會程序）",
+        "T4-T1-L3": "聖餐——一起記念十字架；聽餅與杯的經文時，想起「神親自走下來」。（依所屬教會程序）",
+        "T4-T1-L4": "回應邀請與洗禮——公開說「我信」；觀禮時留意受洗者回答的問題。（依所屬教會程序）",
+        "T4-T1-L5": "見證分享與歡迎新朋友——會後主動打招呼，就是把好消息活出來。（依所屬教會程序）",
+        "T4-T1-L6": "祝福差遣／小組團契——聽牧者祝福時，定下一週要走的一小步。（依所屬教會程序）",
+    }
+    worship = (lesson.get("worship") or "").strip() or worship_fallback.get(
+        lid, "主日聚會裡，把本課學到的畫面對上程序中的一段。（依所屬教會程序）"
+    )
 
     adv_list = lesson.get("advance_html_bits") or []
     adv_details = ""
@@ -354,11 +357,11 @@ def render(lesson: dict) -> str:
     </div>
     <div id="layer-tabbar" class="pill-strip" role="tablist" aria-label="四色分層課件"></div>
     <nav id="t1-nav" class="pill-strip" aria-label="視角切換">
-      <button type="button" onclick="switchView('l1')" data-v="l1" id="nav-l1" class="mini-tab active">A 動作核</button>
-      <button type="button" onclick="switchView('b')" data-v="b" id="nav-b" class="mini-tab">B 層跟進</button>
-      <button type="button" onclick="switchView('c')" data-v="c" id="nav-c" class="mini-tab">C 層工具</button>
-      <button type="button" onclick="switchView('practice')" data-v="practice" id="nav-practice" class="mini-tab">實戰問答</button>
-      <button type="button" onclick="switchView('trilingual')" data-v="trilingual" id="nav-trilingual" class="mini-tab">三語對照</button>
+      <button type="button" onclick="switchView('l1')" data-v="l1" id="nav-l1" class="mini-tab active">① 動手學動作</button>
+      <button type="button" onclick="switchView('b')" data-v="b" id="nav-b" class="mini-tab">② 懂核心真理</button>
+      <button type="button" onclick="switchView('c')" data-v="c" id="nav-c" class="mini-tab">③ 延伸工具</button>
+      <button type="button" onclick="switchView('practice')" data-v="practice" id="nav-practice" class="mini-tab">④ 實戰練習</button>
+      <button type="button" onclick="switchView('trilingual')" data-v="trilingual" id="nav-trilingual" class="mini-tab">⑤ 多語對照</button>
     </nav>
   </div>
 </header>
@@ -565,7 +568,7 @@ def render(lesson: dict) -> str:
   <section id="view-trilingual" class="hidden stack">
     <div class="hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#38bdf8);">
       <h2>三語對照｜動作＋口語橋</h2>
-      <p>中文為準；英文／越文草稿供橋接，正式多語須母語同工校訂。</p>
+      <p>中文為準；英文／越文草稿供橋接，正式多語須母語同工校訂。<strong>非經文外語為 AI 暫譯｜待人審</strong>。</p>
     </div>
     <div class="content-card blue">
       <strong>怎麼用（小白）</strong>

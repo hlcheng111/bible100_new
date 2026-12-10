@@ -348,11 +348,11 @@ def render(lesson: dict, shell: dict = SHELL_T3, scene=get_scene) -> str:
     </div>
     <div id="layer-tabbar" class="pill-strip" role="tablist" aria-label="四色分層課件"></div>
     <nav id="t1-nav" class="pill-strip" aria-label="視角切換">
-      <button type="button" onclick="switchView('l1')" data-v="l1" id="nav-l1" class="mini-tab active">A 動作核</button>
-      <button type="button" onclick="switchView('b')" data-v="b" id="nav-b" class="mini-tab">B 層跟進</button>
-      <button type="button" onclick="switchView('c')" data-v="c" id="nav-c" class="mini-tab">C 層工具</button>
-      <button type="button" onclick="switchView('practice')" data-v="practice" id="nav-practice" class="mini-tab">實戰問答</button>
-      <button type="button" onclick="switchView('trilingual')" data-v="trilingual" id="nav-trilingual" class="mini-tab">三語對照</button>
+      <button type="button" onclick="switchView('l1')" data-v="l1" id="nav-l1" class="mini-tab active">① 動手學動作</button>
+      <button type="button" onclick="switchView('b')" data-v="b" id="nav-b" class="mini-tab">② 懂核心真理</button>
+      <button type="button" onclick="switchView('c')" data-v="c" id="nav-c" class="mini-tab">③ 延伸工具</button>
+      <button type="button" onclick="switchView('practice')" data-v="practice" id="nav-practice" class="mini-tab">④ 實戰練習</button>
+      <button type="button" onclick="switchView('trilingual')" data-v="trilingual" id="nav-trilingual" class="mini-tab">⑤ 多語對照</button>
     </nav>
   </div>
 </header>
@@ -559,7 +559,7 @@ def render(lesson: dict, shell: dict = SHELL_T3, scene=get_scene) -> str:
   <section id="view-trilingual" class="hidden stack">
     <div class="hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#38bdf8);">
       <h2>三語對照｜動作＋口語橋 <small class="en" lang="en">Trilingual Bridge</small></h2>
-      <p>中文為準；英文／越文草稿供橋接，正式多語須母語同工校訂。</p>
+      <p>中文為準；英文／越文草稿供橋接，正式多語須母語同工校訂。<strong>非經文外語為 AI 暫譯｜待人審</strong>。</p>
     </div>
     <div class="content-card blue">
       <strong>怎麼用（小白）</strong>

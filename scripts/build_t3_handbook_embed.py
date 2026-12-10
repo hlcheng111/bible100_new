@@ -259,6 +259,16 @@ def build_nav(items: list[tuple[str, str]]) -> str:
     )
 
 
+def wrap_handbook_fold(inner: str, summary: str) -> str:
+    """Outer fold so beginners are not flooded by the 16-table wall."""
+    return (
+        f'<details class="b100-handbook-fold">'
+        f"<summary>{esc(summary)}</summary>\n"
+        f"{inner}\n"
+        f"</details>\n"
+    )
+
+
 def build_full() -> str:
     md = HAND.read_text(encoding="utf-8")
     parts = parse_tables(md)
@@ -299,7 +309,10 @@ def build_full() -> str:
             f'<div class="b100r-handbook-body">{refs_html}</div></details>'
         )
     out.append("</div>")
-    return "\n".join(out)
+    return wrap_handbook_fold(
+        "\n".join(out),
+        "📖 展開《使徒信經實踐執行手冊》完整 16 表（供備課／進深查閱）",
+    )
 
 
 def build_practice() -> str:
@@ -342,7 +355,10 @@ def build_practice() -> str:
             f'<div class="b100r-handbook-body">{refs_html}</div></details>'
         )
     out.append("</div>")
-    return "\n".join(out)
+    return wrap_handbook_fold(
+        "\n".join(out),
+        "📖 展開《使徒信經實踐執行手冊》實用／辨別表（供備課／進深查閱）",
+    )
 
 
 MARKER_FULL = "<!-- B100-HANDBOOK-FULL -->"
