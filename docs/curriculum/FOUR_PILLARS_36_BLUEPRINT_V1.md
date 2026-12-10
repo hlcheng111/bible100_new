@@ -1,16 +1,17 @@
 # 信仰四寶（T1–T4）36 課創意總藍圖 ＋ L1 後量產開展路線圖 V1
 
-> **狀態**：待產品主人拍板（2026-12-09）  
+> **狀態**：V2 大殼路線已記錄在案（2026-12-10）；長母稿外語 A/B 仍待拍板  
 > **規模鎖定**：**36 主線課**（`T1 = 6 / T2 = 10 / T3 = 10 / T4 = 10`）＋ C 層放射工具箱（永不硬塞主線）  
-> **SSOT 對齊**：[Bible100_Vol1_FourPillars_64Lessons_V2.docx](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/Bible100_Vol1_FourPillars_64Lessons_V2.docx)、[T1_GOLD_DUAL_PANE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/T1_GOLD_DUAL_PANE_V1.md)、[T2_TRIAGE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t2/T2_TRIAGE_V1.md)、[T3_TRIAGE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t3/T3_TRIAGE_V1.md)、[T4_TRIAGE_V2.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t4/T4_TRIAGE_V2.md)、`docs/curriculum/t1..t4/L*.md`、[study_pack.schema.json](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/study_pack.schema.json)  
+> **SSOT 對齊**：[Bible100_Vol1_FourPillars_64Lessons_V2.docx](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/Bible100_Vol1_FourPillars_64Lessons_V2.docx)、[T4_V2_SHELL_CASE_LOG.md](file:///C:/Users/hlche/.cursor/bible100_new/docs/governance/T4_V2_SHELL_CASE_LOG.md)、[T1_GOLD_DUAL_PANE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/T1_GOLD_DUAL_PANE_V1.md)、[T2_TRIAGE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t2/T2_TRIAGE_V1.md)、[T3_TRIAGE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t3/T3_TRIAGE_V1.md)、[T4_TRIAGE_V2.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t4/T4_TRIAGE_V2.md)、`docs/curriculum/t1..t4/L*.md`、[study_pack.schema.json](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/study_pack.schema.json)  
 > **永久護欄**：亮色高對比底色 · `390×844` 零橫向溢出 · 100% 離線 `file://` 可開（禁 `fetch()`、禁外站圖）· 經文鎖死 `js/b100_canon_verses.js`（和合本 `CUV`／`KJV`／`VI 1934`／`ID AYT`，統一用 `不至滅亡`、`警醒`、`阿們`、`盾牌`）· 宗派議題一律標註「依所屬教會立場」· 聖詩僅列歌名與主題方向（不貼版權歌詞）
 
 > [!IMPORTANT]
-> **2026-12-09 雙 AI 接力拍板鎖定（執行準則）**：
-> - **薄共用殼**：只抽通病進薄共用殼（不一次重寫 36 課五 Tab 大殼）。
-> - **一波一主題**：生命護照／102 首聖詩串接／微劇場列為**選配菜單**，待 L1 綠與 T1 回壓穩後再逐條疊加。
-> - **換軌順序**：`L1 雙閘門全綠 → 薄共用殼 → T1 L2–L6 回壓 → T4 軍裝示範 → T2 主禱文 → T3 使徒信經`（主日急用時可將 T2 提前）。
-> - **藍圖角色**：本文件即「36 課現成菜單」，開哪一課就抽出該課 7 欄憲章卡執行，不需一次拍板全 36 課才動工。
+> **2026-12-10 正式廢止「只抽薄殼、不換五 Tab」過渡禁令**（詳見案卷）：
+> - **V2 共用大殼**：36 課一律 `t4_v2_shell`＋頁頂 `繁中/EN/VI/ID`＋雙語橋＋單層 5 Tab；禁再產雙層 `data-v` 舊殼。
+> - **Wave 0–5**：底層母稿／經文／動作表／敬拜／C 層沿用；視覺架構 35 課仍舊殼，須逐課升級。
+> - **換軌順序**：`修 L1 五病並抽大殼 → T1-L2 示範驗收 → T1 L3–L6 → T2 → T3 → T4`；Wave 6A/6B 掛新殼後再疊。
+> - **藍圖角色**：本文件仍是「36 課菜單」；每課開工前必出 7 欄憲章＋四語 `study_pack`，一課一審。
+> - **案卷／規則**：`docs/governance/T4_V2_SHELL_CASE_LOG.md` · `.cursor/rules/bible100-lesson-quality-gate.mdc`
 
 ---
 
@@ -18,22 +19,24 @@
 
 ```mermaid
 flowchart LR
-    S0["Stage 0：L1 抽共用殼＋雙閘門全綠 (任務 A)"]
-    S1["Stage 1：36 課經文鎖＋母稿去重清洗"]
-    W1["Wave 1：T1 餘 5 課 (慕道 6 週班率先上線)"]
-    W2["Wave 2：T2 主禱文 10 課 (L1 示範 → L2–L10 批發)"]
-    W3["Wave 3：T3 使徒信經 10 課 (L1 示範 → L2–L10 批發)"]
-    W4["Wave 4：T4 屬靈軍裝 10 課 (L1 示範 → L2–L10 批發)"]
-    S3["Stage 3：三條金線全站合龍 (敬拜圖 / 護照 / 聖詩＋微劇場)"]
+    S0["Stage 0：修 L1 五病＋抽出 t4_v2_shell＋Gate2.5"]
+    S1["Stage 1：T1-L2 示範驗收（主人親點）"]
+    W1["Wave V2-T1：L3–L6 逐課升級"]
+    W2["Wave V2-T2：主禱文 10 課"]
+    W3["Wave V2-T3：使徒信經 10 課"]
+    W4["Wave V2-T4：屬靈軍裝 10 課"]
+    S3["Stage 3：Wave 6 金線／招牌教具掛新殼"]
     S0 --> S1 --> W1 --> W2 --> W3 --> W4 --> S3
 ```
 
+> **歷史註**：Wave 0–5（薄殼清創＋P0）已完成並上雲；詳見 [`T4_V2_SHELL_CASE_LOG.md`](../governance/T4_V2_SHELL_CASE_LOG.md)。下圖為 **V2 大殼統一** 新順序（廢止「只抽薄殼不換五 Tab」）。
+
 ### 1. 核心架構原則：絕不再手刻 35 個 190KB 的大單頁
 
-- **殼料分離（70% 固定五 Tab 骨架一次抽乾）**：將雙軌語言切換、頂部影音／導讀列、五 Tab 分流（標準／兒童／進深／教師／四語對照）、`🌐 四語對照` 語種勾選篩選器、單一情境測驗引擎、兒童集星計分（`#childStarScore`）與生命護照集章（`localStorage`），一次抽入共用殼 `languages/interactive/t4/shared/t4_lesson_shell.css` ＋ `t4_lesson_shell.js`。
+- **殼料分離（V2）**：頁頂四語＋雙語橋、單層五 Tab（標準／兒童／進深／教師／四語對照）、動作總表抽屜／列印、單一測驗引擎，一次抽入 `languages/interactive/t4/shared/t4_v2_shell.css` ＋ `t4_v2_shell.js`。**嚴禁再產雙層 `data-v` 舊殼。**
 - **每課只維護 2 個輕量料件**：
-  1. `languages/interactive/t4/packs/T4-T{n}-L{m}_study_pack.json`（同步產出離線 `.js` 全域掛載包裝，零 `fetch()`）。
-  2. 該課 **30% 專屬互動槽**：優先復用四大空間底座元件，再依每課「課次憲章卡（`lesson_charter`）」掛入 1–2 個輕量微互動。
+  1. `languages/interactive/t4/packs/T4-T{n}-L{m}_study_pack.js`（離線全域掛載，零 `fetch()`；可另存 `.json` 給 Gate1）。
+  2. 該課 **30% 專屬互動槽**：依「課次憲章卡」掛 1–2 個招牌互動（反千篇一律）。
 
 ### 2. Stage 0（門檻：收尾 L1，立好雙閘門——即任務 A）
 

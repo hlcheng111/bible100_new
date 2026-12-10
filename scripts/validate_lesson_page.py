@@ -543,7 +543,214 @@ def check_gate_8_external_links(page) -> tuple[bool, list[str]]:
     return False, [f"{len(bad)} 個外連未設 target=\"_blank\" rel=\"noopener\"：" + ", ".join(b["href"] for b in bad[:4])]
 
 
-def run_audit(file_path: str) -> dict:
+def _restore_zh_standard(page, tabs: list[dict]) -> None:
+    zh_btn = page.locator('.lang-btn[data-lang="zh-Hant"]')
+    if zh_btn.count() > 0:
+        zh_btn.first.click()
+        page.wait_for_timeout(100)
+    std_tab = next((t for t in tabs if t["id"] in ("standard", "l1")), None)
+    if std_tab:
+        activate_tab(page, std_tab)
+
+
+def check_gate_9_v2_five_tab_and_four_lang(page, tabs: list[dict]) -> tuple[bool, list[str], dict]:
+    issues: list[str] = []
+    stats: dict = {}
+
+    # 1. Single-layer 5-Tab check (must have 5 V2 tabs, zero legacy double-layer [data-v])
+    v2_info = page.evaluate("""() => {
+      const needTabs = ['standard', 'child', 'advance', 'appendix', 'fourlang'];
+      const missTabs = needTabs.filter(id => !document.querySelector(`.tab-btn[data-tab="${id}"]`));
+      const legacyViews = document.querySelectorAll('[data-v]').length;
+      const needLangs = ['zh-Hant', 'en', 'vi', 'id'];
+      const missLangs = needLangs.filter(l => !document.querySelector(`.lang-btn[data-lang="${l}"]`));
+      return { missTabs, legacyViews, missLangs };
+    }""")
+    if v2_info["missTabs"]:
+        issues.append(f"缺少 V2 單層主分頁：{', '.join(v2_info['missTabs'])}")
+    if v2_info["legacyViews"] > 0:
+        issues.append(f"偵測到 {v2_info['legacyViews']} 個舊雙層殼 [data-v] 按鈕，未升級為 V2 單層 5 Tab")
+    if v2_info["missLangs"]:
+        issues.append(f"頁頂缺少語系切換鈕：{', '.join(v2_info['missLangs'])}")
+
+    if v2_info["missLangs"]:
+        _restore_zh_standard(page, tabs)
+        return False, issues, stats
+
+    # 2. Check EN / VI / ID CJK ratio < 5% across standard / child / advance / appendix
+    check_tabs = [t for t in tabs if t["id"] in ("standard", "child", "advance", "appendix")]
+    for lg in ("en", "vi", "id"):
+        page.locator(f'.lang-btn[data-lang="{lg}"]').first.click()
+        page.wait_for_timeout(150)
+        stats[lg] = {}
+        for tab in check_tabs:
+            activate_tab(page, tab)
+            chunks = page.evaluate(VISIBLE_TEXT_WALKER_JS)
+            cjk, total, pct, samples = count_cjk_ratio(chunks)
+            stats[lg][tab["id"]] = round(pct, 2)
+            if pct >= 5.0:
+                issues.append(f"切 {lg.upper()} 後 [{tab['id']}] 可見中文 {pct:.1f}% ({cjk}/{total}) >= 5%，範例：{' / '.join(samples[:2])}")
+
+    # 3. Check fourlang tab contains 4-language markers + checkbox filter
+    four_tab = next((t for t in tabs if t["id"] == "fourlang"), None)
+    if four_tab:
+        activate_tab(page, four_tab)
+        fl_info = page.evaluate("""() => {
+          const panel = document.getElementById('panel-fourlang') || document.querySelector('[data-panel="fourlang"]');
+          const txt = (panel ? panel.innerText : document.body.innerText) || '';
+          const cbs = (panel ? panel : document).querySelectorAll('input[type="checkbox"]').length;
+          return {
+            hasZh: /和合本|CUV|繁中|中文/.test(txt),
+            hasEn: /KJV|English|\\bEN\\b/i.test(txt),
+            hasVi: /VI 1934|Tiếng Việt|\\bVI\\b/i.test(txt),
+            hasId: /AYT|Indonesia|Bahasa|\\bID\\b/i.test(txt),
+            cbs
+          };
+        }""")
+        miss_fl = [name for ok, name in ((fl_info["hasZh"], "繁中/CUV"), (fl_info["hasEn"], "EN/KJV"), (fl_info["hasVi"], "VI"), (fl_info["hasId"], "ID/AYT")) if not ok]
+        if miss_fl:
+            issues.append(f"🌐 四語對照分頁缺少語種內容：{', '.join(miss_fl)}")
+        if fl_info["cbs"] == 0:
+            issues.append("🌐 四語對照分頁缺少語種勾選篩選器 (checkbox)")
+
+    _restore_zh_standard(page, tabs)
+    return len(issues) == 0, issues, stats
+
+
+def check_gate_10_v2_bridge_and_no_fake_pass(page, tabs: list[dict]) -> tuple[bool, list[str]]:
+    issues: list[str] = []
+    if page.locator('.lang-btn[data-lang="en"]').count() == 0 or page.locator('.lang-btn[data-lang="vi"]').count() == 0 or page.locator('.lang-btn[data-lang="id"]').count() == 0:
+        return False, ["缺少 EN/VI/ID 語系鈕，無法進行雙語橋與防假過關驗證"]
+
+    std_tab = next((t for t in tabs if t["id"] == "standard"), None)
+    if std_tab:
+        activate_tab(page, std_tab)
+
+    # 1. Verify zh-Hant vs EN vs VI vs ID produce genuinely distinct text on standard tab
+    texts = {}
+    for lg in ("zh-Hant", "en", "vi", "id"):
+        page.locator(f'.lang-btn[data-lang="{lg}"]').first.click()
+        page.wait_for_timeout(140)
+        chunks = page.evaluate(VISIBLE_TEXT_WALKER_JS)
+        texts[lg] = " ".join(chunks)
+
+    if len(texts["en"].strip()) < 80:
+        issues.append(f"切 EN 後標準版可見內容過少（{len(texts['en'].strip())} chars）")
+    if texts["vi"] == texts["en"]:
+        issues.append("切 VI 後標準版內容與 EN 完全相同（未實質翻譯越文）")
+    if texts["id"] == texts["en"]:
+        issues.append("切 ID 後標準版內容與 EN 完全相同（未實質翻譯印尼文）")
+
+    # 2. Verify Bilingual Bridge toggle actually adds Chinese text when in EN mode
+    page.locator('.lang-btn[data-lang="en"]').first.click()
+    page.wait_for_timeout(120)
+    before_chunks = page.evaluate(VISIBLE_TEXT_WALKER_JS)
+    cjk_before, _, _, _ = count_cjk_ratio(before_chunks)
+
+    bridge_status = page.evaluate("""() => {
+      const sel = document.querySelector('#bridgeSelect, select[data-bridge]');
+      if (sel) {
+        const opts = Array.from(sel.options).map(o => o.value);
+        const zhVal = opts.find(v => /zh/i.test(v));
+        if (!zhVal) return { found: true, kind: 'select', error: 'no zh option' };
+        sel.value = zhVal;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        return { found: true, kind: 'select', val: zhVal };
+      }
+      const btn = document.querySelector('#bridgeBtn, #bilingualBtn, #bilingualToggle, [data-bridge-toggle], input[data-bridge]');
+      if (btn) {
+        btn.click();
+        return { found: true, kind: 'toggle' };
+      }
+      return { found: false };
+    }""")
+    page.wait_for_timeout(150)
+
+    if not bridge_status.get("found"):
+        issues.append("找不到雙語橋切換控制項（#bridgeSelect 或 [data-bridge-toggle]）")
+    elif bridge_status.get("error"):
+        issues.append(f"雙語橋選單缺少繁中選項：{bridge_status['error']}")
+    else:
+        after_chunks = page.evaluate(VISIBLE_TEXT_WALKER_JS)
+        cjk_after, _, _, _ = count_cjk_ratio(after_chunks)
+        if cjk_after <= cjk_before + 5:
+            issues.append(f"EN 模式下開啟雙語橋後，頁面未出現中文對照（CJK {cjk_before} -> {cjk_after}）")
+        # Restore bridge off
+        page.evaluate("""() => {
+          const sel = document.querySelector('#bridgeSelect, select[data-bridge]');
+          if (sel) {
+            sel.value = 'off';
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            return;
+          }
+          const btn = document.querySelector('#bridgeBtn, #bilingualBtn, #bilingualToggle, [data-bridge-toggle], input[data-bridge]');
+          if (btn) btn.click();
+        }""")
+        page.wait_for_timeout(100)
+
+    # 3. Anti-fake-pass: check individual visible interactive / theology / quiz cards in EN mode
+    page.locator('.lang-btn[data-lang="en"]').first.click()
+    page.wait_for_timeout(120)
+    for tab_id in ("standard", "advance"):
+        tab = next((t for t in tabs if t["id"] == tab_id), None)
+        if not tab:
+            continue
+        activate_tab(page, tab)
+        bad_cards = page.evaluate("""() => {
+          function isVis(el) {
+            let cur = el;
+            while (cur && cur !== document.body) {
+              if (cur.hasAttribute('hidden')) return false;
+              const st = getComputedStyle(cur);
+              if (st.display === 'none' || st.visibility === 'hidden') return false;
+              if (cur.tagName === 'DETAILS' && !cur.open && cur !== el) return false;
+              cur = cur.parentElement;
+            }
+            return true;
+          }
+          const sels = '.card, .quiz-q, .theo-card, .excuse-card, [data-interactive], #quizList, #theologyList, #excuseList';
+          const bad = [];
+          for (const el of document.querySelectorAll(sels)) {
+            if (!isVis(el) || el.closest('[data-lang-exempt]')) continue;
+            // Walk only non-exempt, non-closed-details text inside card
+            const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+              acceptNode(n) {
+                if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                const p = n.parentElement;
+                if (!p || ['SCRIPT', 'STYLE', 'TEMPLATE'].includes(p.tagName)) return NodeFilter.FILTER_REJECT;
+                if (p.closest('[data-lang-exempt], details:not([open])')) {
+                  // Allow <summary> of closed details
+                  if (!p.closest('summary')) return NodeFilter.FILTER_REJECT;
+                }
+                let c = p;
+                while (c && c !== el) {
+                  if (c.hasAttribute('hidden') || getComputedStyle(c).display === 'none') return NodeFilter.FILTER_REJECT;
+                  c = c.parentElement;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+              }
+            });
+            let txt = '';
+            let n;
+            while ((n = w.nextNode())) txt += ' ' + n.nodeValue.trim();
+            const nonWs = txt.replace(/\\s+/g, '');
+            if (nonWs.length < 25) continue;
+            const cjk = (nonWs.match(/[\\u4e00-\\u9fff]/g) || []).length;
+            const pct = (cjk / nonWs.length) * 100;
+            if (pct > 25) {
+              bad.push({ id: el.id || el.className, pct: Math.round(pct), sample: nonWs.slice(0, 60) });
+            }
+          }
+          return bad;
+        }""")
+        for bc in bad_cards[:3]:
+            issues.append(f"EN 模式下 [{tab_id}] 互動/神學卡片 ({bc['id']}) 仍含 {bc['pct']}% 未譯中文：{bc['sample']}")
+
+    _restore_zh_standard(page, tabs)
+    return len(issues) == 0, issues
+
+
+def run_audit(file_path: str, v2_mode: bool = False) -> dict:
     html_path = Path(file_path).resolve()
     if not html_path.exists():
         raise FileNotFoundError(f"Lesson HTML not found: {html_path}")
@@ -571,22 +778,30 @@ def run_audit(file_path: str) -> dict:
         g7_ok, g7_msg = check_gate_7_single_quiz(page, tabs)
         g8_ok, g8_msg = check_gate_8_external_links(page)
 
+        gates = [
+            {"id": "1.NO_DEAD_BUTTONS", "name": "零死鈕＋無 JS 錯誤＋計分有效", "passed": g1_ok, "details": g1_msg},
+            {"id": "2.NO_EMPTY_CONTAINERS", "name": "零空容器＋零破圖", "passed": g2_ok, "details": g2_msg},
+            {"id": "3.FOREIGN_ZH_LEAK", "name": "切外語可見中文 < 5%", "passed": g3_ok, "details": g3_msg, "stats": g3_stats},
+            {"id": "4.MOBILE_NO_OVERFLOW", "name": "390x844 與 1280x800 零橫向溢出", "passed": g4_ok, "details": g4_msg},
+            {"id": "5.NO_DEBUG_OR_JARGON", "name": "亮底＋零除錯條＋零黑話＋經文零錯字", "passed": g5_ok, "details": g5_msg},
+            {"id": "6.NO_EXTERNAL_IMG_OR_FETCH", "name": "零外站圖片 URL＋離線禁 fetch()", "passed": g6_ok, "details": g6_msg},
+            {"id": "7.SINGLE_QUIZ", "name": "單一測驗不打架", "passed": g7_ok, "details": g7_msg},
+            {"id": "8.EXTERNAL_LINKS_NEW_TAB", "name": "外連全開新分頁", "passed": g8_ok, "details": g8_msg},
+        ]
+
+        if v2_mode:
+            g9_ok, g9_msg, g9_stats = check_gate_9_v2_five_tab_and_four_lang(page, tabs)
+            g10_ok, g10_msg = check_gate_10_v2_bridge_and_no_fake_pass(page, tabs)
+            gates.append({"id": "9.V2_FIVE_TAB_AND_FOUR_LANG", "name": "單層 5 Tab＋四語全通 EN/VI/ID < 5% 中文", "passed": g9_ok, "details": g9_msg, "stats": g9_stats})
+            gates.append({"id": "10.V2_BRIDGE_AND_NO_FAKE_PASS", "name": "雙語橋有效＋零未譯硬編互動卡", "passed": g10_ok, "details": g10_msg})
+
         browser.close()
 
-    gates = [
-        {"id": "1.NO_DEAD_BUTTONS", "name": "零死鈕＋無 JS 錯誤＋計分有效", "passed": g1_ok, "details": g1_msg},
-        {"id": "2.NO_EMPTY_CONTAINERS", "name": "零空容器＋零破圖", "passed": g2_ok, "details": g2_msg},
-        {"id": "3.FOREIGN_ZH_LEAK", "name": "切外語可見中文 < 5%", "passed": g3_ok, "details": g3_msg, "stats": g3_stats},
-        {"id": "4.MOBILE_NO_OVERFLOW", "name": "390x844 與 1280x800 零橫向溢出", "passed": g4_ok, "details": g4_msg},
-        {"id": "5.NO_DEBUG_OR_JARGON", "name": "亮底＋零除錯條＋零黑話＋經文零錯字", "passed": g5_ok, "details": g5_msg},
-        {"id": "6.NO_EXTERNAL_IMG_OR_FETCH", "name": "零外站圖片 URL＋離線禁 fetch()", "passed": g6_ok, "details": g6_msg},
-        {"id": "7.SINGLE_QUIZ", "name": "單一測驗不打架", "passed": g7_ok, "details": g7_msg},
-        {"id": "8.EXTERNAL_LINKS_NEW_TAB", "name": "外連全開新分頁", "passed": g8_ok, "details": g8_msg},
-    ]
     return {
         "file": str(html_path),
         "uri": file_uri,
         "tabs_found": len(tabs),
+        "total_gates": len(gates),
         "passed_count": sum(1 for g in gates if g["passed"]),
         "failed_count": sum(1 for g in gates if not g["passed"]),
         "gates": gates,
@@ -594,24 +809,26 @@ def run_audit(file_path: str) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Playwright 8-point Quality Gate for Bible100 lesson HTML.")
+    parser = argparse.ArgumentParser(description="Playwright 8/10-point Quality Gate for Bible100 lesson HTML.")
     parser.add_argument("--file", required=True, help="Path to lesson HTML file")
+    parser.add_argument("--v2", action="store_true", help="Enable Gate 2.5 (10-point V2 5-Tab + 4-lang + Bilingual Bridge audit)")
     parser.add_argument("--json-out", required=False, help="Optional path to write JSON audit report")
     args = parser.parse_args()
 
-    report = run_audit(args.file)
+    report = run_audit(args.file, v2_mode=args.v2)
     if args.json_out:
         Path(args.json_out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"=== Bible100 Lesson Page Quality Gate (8-Point Playwright Audit): {args.file} ===")
+    mode_label = "10-Point V2" if args.v2 else "8-Point"
+    print(f"=== Bible100 Lesson Page Quality Gate ({mode_label} Playwright Audit): {args.file} ===")
     print(f"URL: {report['uri']} | Tabs detected: {report['tabs_found']}")
     for g in report["gates"]:
         tag = "[PASS]" if g["passed"] else "[FAIL]"
-        extra = f" | EN中文%: {g['stats']}" if "stats" in g and g["stats"] else ""
+        extra = f" | 外語中文%: {g['stats']}" if "stats" in g and g["stats"] else ""
         print(f"  {tag} {g['id']} ({g['name']}){extra}")
         for d in g["details"]:
             print(f"         -> {d}")
-    print(f"Summary: {report['passed_count']}/8 PASS, {report['failed_count']}/8 FAIL")
+    print(f"Summary: {report['passed_count']}/{report['total_gates']} PASS, {report['failed_count']}/{report['total_gates']} FAIL")
     raise SystemExit(1 if report["failed_count"] else 0)
 
 
