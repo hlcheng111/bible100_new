@@ -161,6 +161,23 @@ def validate_pack(pack_path, strict=False):
             else:
                 info.append(f"Offline JS wrapper OK (no fetch): {os.path.basename(js_wrapper)}")
 
+    # 6. V2.1 assets.hero_images (compat with legacy hero_webp)
+    assets = pack.get("assets") or {}
+    hero_images = assets.get("hero_images")
+    if isinstance(hero_images, dict):
+        if not (hero_images.get("default") or assets.get("hero_webp")):
+            msg = "assets.hero_images missing default (and no legacy hero_webp fallback)"
+            (errors if strict else warnings).append(msg)
+        else:
+            info.append("assets.hero_images present (default" +
+                        (", child" if hero_images.get("child") else "") +
+                        (", advance" if hero_images.get("advance") else "") + ")")
+    elif assets.get("hero_webp"):
+        info.append("assets.hero_webp present (legacy; prefer hero_images.default)")
+    else:
+        msg = "Missing assets.hero_images.default or assets.hero_webp"
+        (errors if strict else warnings).append(msg)
+
     return errors, warnings, info
 
 

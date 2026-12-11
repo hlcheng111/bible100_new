@@ -77,6 +77,11 @@ def main() -> None:
         "updated": "2026-12-11",
         "assets": {
             "hero_webp": "../../cn/T4/image_t1/image_t1_04.png",
+            "hero_images": {
+                "default": "../../cn/T4/image_t1/image_t1_04.png",
+                "child": "../../cn/T4/image_t1/image_t1_04.png",
+                "advance": "../../cn/T4/image_t1/image_t1_04.png",
+            },
             "gallery": [
                 "../../images/t4/t1/legacy/image011.jpg",
                 "../../images/t4/t1/legacy/image012.jpg",
@@ -883,6 +888,17 @@ def main() -> None:
                 },
             ],
             "child": {
+                "parent_tip": q(
+                    "👨‍👩‍👧 家長／老師陪玩提示：一起玩「轉向」與「配對」即可，不必一次做完；孩子答錯時先擁抱再重試。",
+                    "👨‍👩‍👧 Parent/Teacher tip: Play turnaround + matching together; no need to finish all. Hug first when wrong, then retry.",
+                    "👨‍👩‍👧 Gợi ý phụ huynh/giáo viên: Chơi quay người và ghép đôi cùng con; không cần làm hết. Ôm trước rồi thử lại.",
+                    "👨‍👩‍👧 Tips orang tua/guru: Main berbalik + mencocokkan bersama; tidak harus selesai semua. Peluk dulu, lalu coba lagi.",
+                ),
+                "goals": {
+                    "story": q("🎯 教導目標：明白走偏了仍可回家找天父。", "🎯 Goal: Even when we drift, we can turn home to Father God.", "🎯 Mục tiêu: Đi lệch vẫn có thể về nhà với Cha.", "🎯 Tujuan: Meski menyimpang, bisa pulang kepada Bapa."),
+                    "climb": q("🎯 教導目標：分辨恐嚇與溫柔召喚。", "🎯 Goal: Tell scare tactics from the Shepherd's gentle call.", "🎯 Mục tiêu: Phân biệt lời hù dọa và tiếng gọi dịu dàng.", "🎯 Tujuan: Membedakan ancaman dari panggilan lembut."),
+                    "match": q("🎯 教導目標：把「罪／悔改」對到正確畫面。", "🎯 Goal: Match sin/repentance pictures correctly.", "🎯 Mục tiêu: Ghép đúng hình ảnh tội lỗi / ăn năn.", "🎯 Tujuan: Mencocokkan gambar dosa/pertobatan."),
+                },
                 "story_frames": [
                     q(
                         "1. 小羊原本跟著牧羊人走在亮亮的大路上，卻被路邊蝴蝶吸引，一步步走偏了方向。",
@@ -961,6 +977,12 @@ def main() -> None:
                     "Rô-ma 3:23 và Ê-sai 59:2 cho thấy tội lỗi là sự đứt gãy tương giao với Nguồn Sự Sống. Công vụ 3:19 kết hợp metanoia (đổi tâm trí) với hành động quay về trên nền tảng ân điển tìm kiếm của Cha trong Lu-ca 15.",
                     "Roma 3:23 dan Yesaya 59:2 menyingkapkan dosa sebagai keterasingan relasi dari Sumber Hidup. Kisah Para Rasul 3:19 memadukan metanoia (pembaruan pikiran) dan berbalik, berakar pada anugerah Bapa yang mencari di Lukas 15.",
                 ),
+                "ext_guard": q(
+                    "外部背景參考（需連線開啟；神學立場依所屬教會）",
+                    "External background only (online required; theology follows your local church).",
+                    "Tham khảo bên ngoài (cần mạng; lập trường theo hội thánh của bạn).",
+                    "Referensi eksternal (perlu daring; teologi mengikuti gereja setempat).",
+                ),
                 "word_study": [
                     {
                         "term": "ἁμαρτία (hamartia)",
@@ -971,6 +993,10 @@ def main() -> None:
                             "Chỉ sự lệch hướng và rạn nứt mối tương giao, sâu xa hơn danh sách quy tắc.",
                             "Menunjuk arah hidup yang melenceng dan relasi yang retak, lebih dalam dari daftar aturan.",
                         ),
+                        "links": [
+                            {"href": "https://en.wikipedia.org/wiki/Hamartia", "title": q("Wikipedia · Hamartia", "Wikipedia · Hamartia", "Wikipedia · Hamartia", "Wikipedia · Hamartia")},
+                            {"href": "https://www.blueletterbible.org/lexicon/g266/kjv/tr/0-1/", "title": q("Blue Letter Bible · G266", "Blue Letter Bible · G266", "Blue Letter Bible · G266", "Blue Letter Bible · G266")},
+                        ],
                     },
                     {
                         "term": "μετάνοια (metanoia)",
@@ -981,6 +1007,10 @@ def main() -> None:
                             "Khác với chỉ hối tiếc cảm xúc; ăn năn thật đem lại sự xoay chuyển cả nhận thức lẫn bước đi.",
                             "Berbeda dari sekadar sesal emosional; pertobatan sejati mengubah cara pandang dan langkah hidup.",
                         ),
+                        "links": [
+                            {"href": "https://en.wikipedia.org/wiki/Metanoia_(theology)", "title": q("Wikipedia · Metanoia", "Wikipedia · Metanoia", "Wikipedia · Metanoia", "Wikipedia · Metanoia")},
+                            {"href": "https://biblehub.com/greek/3341.htm", "title": q("BibleHub · G3341", "BibleHub · G3341", "BibleHub · G3341", "BibleHub · G3341")},
+                        ],
                     },
                     {
                         "term": "בָּדַל (badal · 希伯來文)",
@@ -991,6 +1021,9 @@ def main() -> None:
                             "Diễn tả con đường tương giao bị cắt đứt; sự cứu rỗi là Đức Chúa Trời đích thân phục hồi mối quan hệ.",
                             "Menggambarkan jalan persekutuan yang terputus; keselamatan adalah Allah sendiri memulihkan relasi.",
                         ),
+                        "links": [
+                            {"href": "https://biblehub.com/hebrew/914.htm", "title": q("BibleHub · H914 badal", "BibleHub · H914 badal", "BibleHub · H914 badal", "BibleHub · H914 badal")},
+                        ],
                     },
                 ],
                 "tensions": [
@@ -1002,6 +1035,9 @@ def main() -> None:
                             "Chỉ nói tội mà quên Thập tự dễ rơi vào luật pháp và tuyệt vọng; xem nhẹ tội làm rẻ rúng ân điển. Nơi Thập tự, công bình và thương xót gặp nhau.",
                             "Menekankan dosa tanpa Salib melahirkan legalisme dan keputusasaan; meremehkan dosa membuat anugerah murahan. Di Salib, keadilan dan kasih bertemu.",
                         ),
+                        "links": [
+                            {"href": "https://en.wikipedia.org/wiki/Christian_views_on_sin", "title": q("Wikipedia · Christian views on sin", "Wikipedia · Christian views on sin", "Wikipedia · Christian views on sin", "Wikipedia · Christian views on sin")},
+                        ],
                     },
                     {
                         "title": q("張力二：個人真實轉向 ↔ 群體安全同行", "Tension 2: Personal Turn <-> Safe Community", "Căng thẳng 2: Quay về cá nhân <-> Cộng đồng nâng đỡ", "Ketegangan 2: Berbalik Pribadi <-> Persekutuan Aman"),
@@ -1011,6 +1047,9 @@ def main() -> None:
                             "Ăn năn là quyết định cá nhân không ai làm thay, nhưng sự đổi mới bền vững lớn lên trong hội thánh nâng đỡ lẫn nhau.",
                             "Pertobatan adalah keputusan pribadi yang tak bisa diwakilkan, namun pemulihan bertumbuh sehat di dalam persekutuan gereja yang aman.",
                         ),
+                        "links": [
+                            {"href": "https://en.wikipedia.org/wiki/Repentance_in_Christianity", "title": q("Wikipedia · Repentance in Christianity", "Wikipedia · Repentance in Christianity", "Wikipedia · Repentance in Christianity", "Wikipedia · Repentance in Christianity")},
+                        ],
                     },
                 ],
                 "god_views": [
@@ -1055,6 +1094,12 @@ def main() -> None:
                 ],
             },
             "appendix": {
+                "child_facilitation": q(
+                    "🧒 兒童遊戲帶領心法：先示範一次再一起玩；答錯先肯定勇氣再重試；「再玩一次」按鈕可重置配對與集星節奏；時間不夠只做轉向＋配對兩關。",
+                    "🧒 Kids facilitation: Demo once, then play together; affirm courage before retry; use Replay to reset matching/stars; if short on time, only do turnaround + matching.",
+                    "🧒 Dẫn dắt thiếu nhi: Làm mẫu một lần rồi chơi cùng; khích lệ trước khi thử lại; nút Chơi lại để reset; thiếu thời gian chỉ làm quay người + ghép đôi.",
+                    "🧒 Fasilitasi anak: Demo sekali lalu main bersama; apresiasi dulu baru coba lagi; tombol Main Lagi mereset; jika waktu sempit, hanya berbalik + mencocokkan.",
+                ),
                 "schedule": [
                     q("00–05' 暖身與動作破冰：看「180° 轉向光」畫面，用輕鬆語氣開場。", "00-05' Warm-up: Show the 180-degree turnaround visual lightly.", "00-05' Khởi động: Xem hình quay 180 độ với không khí nhẹ nhàng.", "00-05' Pemanasan: Lihat gambar berbalik 180° dengan suasana hangat."),
                     q("05–15' 共讀核心與滑桿互動：操作 0°→90°→180° 滑桿，對照羅 3:23 與徒 3:19–20。", "05-15' Core & Slider: Walk through 0°->90°->180° with Rom 3:23 & Acts 3:19-20.", "05-15' Trọng tâm & Thanh trượt: Thực hành 0°->90°->180° cùng Rô-ma 3:23 & Công 3:19-20.", "05-15' Inti & Slider: Jelajahi 0°->90°->180° bersama Rm 3:23 & Kis 3:19-20."),

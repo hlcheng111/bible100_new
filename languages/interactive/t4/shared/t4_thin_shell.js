@@ -190,12 +190,30 @@
     var steps = pack.lessonSteps[id.lesson] || [];
     for (var s = 0; s < steps.length; s++) hi[String(steps[s])] = true;
 
+    var trackNum = id.track.replace(/^t/i, "");
+    var lessonCol = pack.headers.length - 1;
+    function lessonLinksHtml(cell) {
+      var raw = String(cell == null ? "" : cell);
+      var parts = raw.split(/[·・•,，/\s]+/).filter(Boolean);
+      if (!parts.length) return raw;
+      return parts
+        .map(function (p) {
+          var m = String(p).match(/^L(\d+)$/i);
+          if (!m) return p;
+          var n = m[1];
+          var href = "T4-T" + trackNum + "-L" + n + ".html";
+          var mark = Number(n) === Number(id.lesson) ? ' <span class="b100-here-mark">● 本課</span>' : "";
+          return '<a href="' + href + '">L' + n + "</a>" + mark;
+        })
+        .join("·");
+    }
     var thead = "<tr>" + pack.headers.map(function (h) {
       return "<th>" + h + "</th>";
     }).join("") + "</tr>";
     var body = pack.rows.map(function (row) {
       var cls = hi[String(row[0])] ? ' class="b100-action-here"' : "";
-      return "<tr" + cls + ">" + row.map(function (c) {
+      return "<tr" + cls + ">" + row.map(function (c, ci) {
+        if (ci === lessonCol) return "<td>" + lessonLinksHtml(c) + "</td>";
         return "<td>" + c + "</td>";
       }).join("") + "</tr>";
     }).join("");

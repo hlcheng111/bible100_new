@@ -1,6 +1,6 @@
-/* Bible100 Four Pillars — V2 Shared Shell JS (offline file://, zero fetch)
- * window.B100V2Shell: lang/bridge helpers, tab chrome, mother-fold, canon helpers,
- * plus thin-shell debug/links/action-drawer. Lesson content stays in B100_T4_STUDY_PACKS.
+/* Bible100 Four Pillars — V2.1 Shared Shell JS (offline file://, zero fetch)
+ * window.B100V2Shell: lang/bridge helpers, tab chrome, hero_images resolver,
+ * plus thin-shell debug/links/action-drawer. Lesson content stays in packs.
  */
 (function (global) {
   "use strict";
@@ -31,6 +31,16 @@
   function getPack(lessonId) {
     var packs = global.B100_T4_STUDY_PACKS || {};
     return packs[lessonId] || global.B100_STUDY_PACK || null;
+  }
+
+  /** V2.1: assets.hero_images.{default,child?,advance?} with fallback to hero_webp */
+  function resolveHeroSrc(assets, tab) {
+    if (!assets) return "";
+    var hi = assets.hero_images || {};
+    var t = String(tab || "standard");
+    if (t === "child" && hi.child) return hi.child;
+    if (t === "advance" && hi.advance) return hi.advance;
+    return hi.default || assets.hero_webp || "";
   }
 
   function getLessonVerses(lessonId) {
@@ -98,6 +108,7 @@
     withBridge: withBridge,
     escapeHtml: escapeHtml,
     getPack: getPack,
+    resolveHeroSrc: resolveHeroSrc,
     getLessonVerses: getLessonVerses,
     pickCanonText: pickCanonText,
     pickCanonRef: pickCanonRef,
