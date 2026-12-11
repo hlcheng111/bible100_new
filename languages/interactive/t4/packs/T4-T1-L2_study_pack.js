@@ -1,4 +1,4 @@
-/* Auto-generated offline V2 study pack for T4-T1-L2 (file:// compatible, sha256:3e321d557946) */
+/* Auto-generated offline V2 study pack for T4-T1-L2 (file:// compatible, sha256:83fc94de8a2f) */
 (function (g) {
   g.B100_T4_STUDY_PACKS = g.B100_T4_STUDY_PACKS || {};
   g.B100_STUDY_PACK = g.B100_T4_STUDY_PACKS["T4-T1-L2"] = {
@@ -16,7 +16,7 @@
     "hero_webp": "assets/t1/T4-T1-L2_hero_notext.webp",
     "hero_images": {
       "default": "assets/t1/T4-T1-L2_hero_notext.webp",
-      "child": "assets/t1/T4-T1-L2_hero_notext.webp",
+      "child": "assets/t1/kids/T4-T1-L2_child_story.webp",
       "advance": "assets/t1/T4-T1-L2_hero_notext.webp"
     },
     "gallery": [
@@ -1726,6 +1726,6 @@
       ]
     }
   },
-  "content_hash": "3e321d557946"
+  "content_hash": "83fc94de8a2f"
 };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,4 +1,4 @@
-/* Auto-generated offline lesson pack for T4-T1-L4 (file:// compatible, sha256:fd1219cad3d1) */
+/* Auto-generated offline lesson pack for T4-T1-L4 (file:// compatible, sha256:16622f978b60) */
 (function (g) {
   g.B100_T4_STUDY_PACKS = g.B100_T4_STUDY_PACKS || {};
   g.B100_STUDY_PACK = g.B100_T4_STUDY_PACKS["T4-T1-L4"] = {
@@ -16,7 +16,7 @@
     "hero_webp": "assets/t1/T4-T1-L4_hero_notext.webp",
     "hero_images": {
       "default": "assets/t1/T4-T1-L4_hero_notext.webp",
-      "child": "assets/t1/T4-T1-L4_hero_notext.webp",
+      "child": "assets/t1/kids/T4-T1-L4_child_story.webp",
       "advance": "assets/t1/T4-T1-L4_hero_notext.webp"
     },
     "gallery": [
@@ -1581,6 +1581,6 @@
       ]
     }
   },
-  "content_hash": "fd1219cad3d1"
+  "content_hash": "16622f978b60"
 };
 })(typeof window !== "undefined" ? window : globalThis);

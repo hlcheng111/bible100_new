@@ -79,7 +79,7 @@ def main() -> None:
             "hero_webp": "assets/t1/T4-T1-L3_hero_notext.webp",
             "hero_images": {
                 "default": "assets/t1/T4-T1-L3_hero_notext.webp",
-                "child": "assets/t1/T4-T1-L3_hero_notext.webp",
+                "child": "assets/t1/kids/T4-T1-L3_child_story.webp",
                 "advance": "assets/t1/T4-T1-L3_hero_notext.webp",
             },
             "gallery": [

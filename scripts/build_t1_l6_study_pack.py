@@ -75,7 +75,7 @@ def main() -> None:
         "updated": "2026-12-11",
         "assets": {
             "hero_webp": HERO,
-            "hero_images": {"default": HERO, "child": HERO, "advance": HERO},
+            "hero_images": {"default": HERO, "child": "assets/t1/kids/T4-T1-L6_child_story.webp", "advance": HERO},
             "gallery": [
                 "../../cn/T4/image_t1/image_t1_08.png",
                 "../../cn/T4/image_t1/image_t1_06.png",

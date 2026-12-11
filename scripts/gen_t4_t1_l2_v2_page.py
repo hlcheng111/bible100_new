@@ -314,6 +314,19 @@ PAGE_JS = r"""
     elg = document.getElementById("goalStory"); if (elg) elg.innerHTML = withBridge(g.story || {});
     elg = document.getElementById("goalClimb"); if (elg) elg.innerHTML = withBridge(g.climb || {});
     elg = document.getElementById("goalMatch"); if (elg) elg.innerHTML = withBridge(g.match || {});
+    var chBox = document.getElementById("childStoryHeroBox");
+    if (chBox) {
+      var chSrc = (pack.assets && pack.assets.hero_images && pack.assets.hero_images.child) || "";
+      if (chSrc) {
+        chBox.hidden = false;
+        if (!chBox.querySelector("img") || chBox.querySelector("img").getAttribute("src") !== chSrc) {
+          chBox.innerHTML = '<img id="childStoryImg" src="' + escapeHtml(chSrc) + '" alt="" />';
+        }
+      } else {
+        chBox.hidden = true;
+        chBox.innerHTML = "";
+      }
+    }
     var sg = document.getElementById("storyGrid");
     if (sg) {
       sg.innerHTML = (c.story_frames || []).map(function (fr, i) {
@@ -819,7 +832,7 @@ BODY = f"""
 
   <section class="panel" id="panel-child">
     <p class="child-parent-tip" id="childParentTip"></p>
-    <div class="section-card child-card"><p class="child-goal" id="goalStory"></p><h2 id="hdr-story">🎨 四格故事</h2><div id="storyGrid" class="story-grid"></div></div>
+    <div class="section-card child-card"><p class="child-goal" id="goalStory"></p><h2 id="hdr-story">🎨 四格故事</h2><div class="child-story-hero" id="childStoryHeroBox" hidden></div><div id="storyGrid" class="story-grid"></div></div>
     <div class="section-card child-card"><h2 id="hdr-acts">🎮 活動</h2><div id="childActivities"></div></div>
     <div class="section-card child-card">
       <p class="child-goal" id="goalClimb"></p>
