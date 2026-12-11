@@ -53,6 +53,11 @@ ANCHORS: dict[str, list[str]] = {
         r"^[ \t]*<!-- 舊頁封面大圖",
         r"^[ \t]*<!-- 316 救恩圖",
     ],
+    "T4-T1-L2.html": [
+        r'^[ \t]*<!-- B100-READING-ANCHOR',
+        r'^[ \t]*<p class="mother-foreign-hint" id="stdMotherHint"',
+        r'id="oneAction"',
+    ],
     **{f"t4_{t}_landing.html": LANDING_ANCHOR for t in TRACKS},
 }
 DEFAULT_ANCHORS = [r'^[ \t]*<div class="card stack"[^>]*id="sec-coach">']

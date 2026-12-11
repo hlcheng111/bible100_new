@@ -46,15 +46,22 @@ def parse_canon_verses(js_path):
     if not os.path.exists(js_path):
         return {}
     raw = open(js_path, encoding="utf-8").read()
-    # Extract entries inside VERSES = { "43:3:16": { ... } }
+    # Try parsing var VERSES = {...}; JSON block directly first
+    m_obj = re.search(r"var\s+VERSES\s*=\s*(\{.*?\});", raw, re.S)
+    if m_obj:
+        try:
+            return json.loads(m_obj.group(1))
+        except Exception:
+            pass
+    # Fallback regex for unquoted JS object literals
     verses = {}
-    key_matches = re.finditer(r'"(\d+:\d+:\d+(?:-\d+)?)"\s*:\s*\{(.*?)\n\s*\},', raw, re.S)
+    key_matches = re.finditer(r'"(\d+:\d+:\d+(?:-\d+)?)"\s*:\s*\{(.*?)\n\s*\},?', raw, re.S)
     for km in key_matches:
         key = km.group(1)
         block = km.group(2)
         entry = {}
         for field in ("cuv", "kjv", "vi1934", "id_ayt"):
-            fm = re.search(rf'{field}\s*:\s*"((?:\\.|[^"])*)"', block)
+            fm = re.search(rf'["\']?{field}["\']?\s*:\s*"((?:\\.|[^"])*)"', block)
             if fm:
                 entry[field] = fm.group(1)
         verses[key] = entry
