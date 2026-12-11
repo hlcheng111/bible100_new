@@ -384,9 +384,11 @@ PAGE_JS = r"""
     }).join("");
     filterTheo();
     var rq = document.getElementById("reflectQs");
-    if (rq) rq.innerHTML = "<ol>" + (adv.reflection_qs || []).map(function (q) {
-      return "<li class=\"card data-interactive\">" + withBridge(q) + extCapsules(adv.reflection_links, guard) + "</li>";
-    }).join("") + "</ol>";
+    if (rq) {
+      rq.innerHTML = "<ol>" + (adv.reflection_qs || []).map(function (q) {
+        return "<li class=\"card data-interactive\">" + withBridge(q) + "</li>";
+      }).join("") + "</ol>" + extCapsules(adv.reflection_links, guard);
+    }
     var links = document.getElementById("cRadiantLinks");
     if (links) links.innerHTML = (adv.c_radiant_links || []).map(function (l) {
       return '<a class="btn-sm" href="' + escapeHtml(l.href) + '" target="_blank" rel="noopener">' + withBridge(l.title || {}) + "</a> ";
