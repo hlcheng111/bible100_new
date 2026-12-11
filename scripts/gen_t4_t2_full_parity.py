@@ -121,8 +121,10 @@ details.leader-notes .gold-meta{margin:10px 0 2px}
 .check label{display:block;margin:6px 0;font-size:13px}
 details.adv-q{border:1px solid #c4b5fd;border-radius:12px;padding:10px 12px;background:#f5f3ff;margin:0 0 8px}
 details.adv-q summary{font-weight:800;cursor:pointer;color:#5b21b6}
-.child-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
-@media(max-width:720px){.child-hero{grid-template-columns:1fr}}
+.child-hero{display:grid;grid-template-columns:1fr;gap:12px}
+/* Plan A: full-bleed 16:9 wordless child story WebP */
+.child-story-hero{aspect-ratio:16/9;width:100%;max-width:680px;margin:8px auto 12px;padding:0;border-radius:14px;overflow:hidden;border:2px solid #a7f3d0;background:#ecfdf5}
+.child-story-hero img{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;margin:0}
 """
 
 
@@ -275,10 +277,14 @@ def render(lesson: dict) -> str:
     for idx, bit in enumerate(adv_list[:3]):
         adv_details += f"<details class='adv-q'><summary>進深問 {idx+1}</summary><p style='margin:8px 0 0;font-size:13px;line-height:1.55'>{esc(bit)}</p></details>"
 
+    child_story_img = lesson.get("child_story_img") or f"assets/t2/kids/{lid}_child_story.webp"
     child_html = f"""
       <div class="box-tint-green">
         <strong style="color:#065f46;">🎈 兒童主秀｜今天只要會「身體記得住」</strong>
         <p style="margin:4px 0 0;font-size:13px;color:#065f46;">{esc(lesson['child_story'])}</p>
+      </div>
+      <div class="child-story-hero" id="childStoryHeroBox">
+        <img src="{esc(child_story_img)}" alt="兒童故事大圖" width="960" height="540" loading="lazy">
       </div>
       <div class="child-hero">
         <div class="content-card green">
@@ -286,9 +292,6 @@ def render(lesson: dict) -> str:
           <p style="margin:8px 0;font-size:13.5px;font-weight:700;color:#065f46;">{esc(lesson['must_interact'])}</p>
           <ul style="margin:0;padding-left:18px;font-size:13px;">{child_do}</ul>
           <p style="margin:10px 0 0;font-size:12px;color:#047857;">做完再玩下面小遊戲加分。</p>
-        </div>
-        <div class="content-card" style="border-color:#86efac;padding:0;overflow:hidden;">
-          <img class="thumb" style="max-height:180px;margin:0;border-radius:0;" src="{esc(lesson['hero_img'])}" alt="兒童主視覺">
         </div>
       </div>
       <div class="grid-2">
