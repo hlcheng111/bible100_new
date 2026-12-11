@@ -161,13 +161,85 @@
   }
 
   function syncTabs(activeTab) {
+    var tab = String(activeTab || "standard");
+    if (document.body) document.body.setAttribute("data-active-tab", tab);
     var tabs = document.querySelectorAll(".tab-btn[data-tab]");
     for (var i = 0; i < tabs.length; i++) {
       var id = tabs[i].getAttribute("data-tab");
-      tabs[i].classList.toggle("active", id === activeTab);
+      tabs[i].classList.toggle("active", id === tab);
       var panel = document.getElementById("panel-" + id) || document.querySelector('[data-panel="' + id + '"]');
-      if (panel) panel.classList.toggle("active", id === activeTab);
+      if (panel) panel.classList.toggle("active", id === tab);
     }
+    updateTabStrip(tab);
+  }
+
+  var TAB_STRIP_LABELS = {
+    child: {
+      "zh-Hant": "🧒 兒童版",
+      en: "🧒 Child",
+      vi: "🧒 Thiếu nhi",
+      id: "🧒 Anak"
+    },
+    advance: {
+      "zh-Hant": "🔎 進深版",
+      en: "🔎 Advance",
+      vi: "🔎 Chuyên sâu",
+      id: "🔎 Lanjutan"
+    },
+    appendix: {
+      "zh-Hant": "📋 教師附錄",
+      en: "📋 Teacher",
+      vi: "📋 Giáo viên",
+      id: "📋 Guru"
+    },
+    fourlang: {
+      "zh-Hant": "🌐 四語對照",
+      en: "🌐 4-Lang",
+      vi: "🌐 4 Ngôn ngữ",
+      id: "🌐 4 Bahasa"
+    }
+  };
+
+  function updateTabStrip(activeTab) {
+    var strip = document.getElementById("b100TabStrip");
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.id = "b100TabStrip";
+      strip.className = "b100-v22-tab-strip container";
+      var main = document.querySelector("main");
+      if (main && main.parentNode) main.parentNode.insertBefore(strip, main);
+      else if (document.body) document.body.insertBefore(strip, document.body.firstChild);
+    }
+    var lang = getSiteLang();
+    var titleEl = document.getElementById("heroTitle");
+    var lessonTitle = titleEl ? String(titleEl.textContent || "").trim() : "";
+    var labels = TAB_STRIP_LABELS[activeTab] || null;
+    var tabLabel = labels ? tObj(labels, lang) : "";
+    if (activeTab === "standard") {
+      strip.textContent = "";
+      return;
+    }
+    strip.textContent = (lessonTitle ? lessonTitle + " · " : "") + tabLabel;
+  }
+
+  function bindChromeDropdowns() {
+    if (document.documentElement._b100ChromeDdBound) return;
+    document.documentElement._b100ChromeDdBound = true;
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      var openList = document.querySelectorAll(
+        ".b100-v21-lesson-dd[open], .b100-v21-more[open]"
+      );
+      for (var i = 0; i < openList.length; i++) {
+        if (!openList[i].contains(t)) openList[i].removeAttribute("open");
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll(".b100-v21-lesson-dd[open], .b100-v21-more[open]").forEach(function (d) {
+        d.removeAttribute("open");
+      });
+    });
   }
 
   function syncLangButtons(lang) {
@@ -349,6 +421,11 @@
 
     var bridgeLbl = document.getElementById("lblBridge");
     if (bridgeLbl) bridgeLbl.textContent = navT(ui.bridge, lang);
+
+    bindChromeDropdowns();
+    var active =
+      (document.body && document.body.getAttribute("data-active-tab")) || "standard";
+    updateTabStrip(active);
   }
 
   global.B100V2Shell = {
@@ -373,12 +450,18 @@
     getSiteBridge: getSiteBridge,
     setSiteBridge: setSiteBridge,
     ensureScrollTopOnEntry: ensureScrollTopOnEntry,
-    mountCourseChrome: mountCourseChrome
+    mountCourseChrome: mountCourseChrome,
+    updateTabStrip: updateTabStrip,
+    bindChromeDropdowns: bindChromeDropdowns
   };
 
   function bootV22() {
     ensureScrollTopOnEntry();
     bootThin();
+    bindChromeDropdowns();
+    if (document.body && !document.body.getAttribute("data-active-tab")) {
+      document.body.setAttribute("data-active-tab", "standard");
+    }
   }
 
   if (document.readyState === "loading") {

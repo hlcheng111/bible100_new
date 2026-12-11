@@ -264,7 +264,7 @@ def main() -> None:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>T4-T1-L3｜獨生子與十字架（V2）</title>
+  <title>T4-T1-L3｜獨生子與十字架</title>
   <link rel="stylesheet" href="shared/t4_v2_shell.css" />
   <style>{css}</style>
 </head>

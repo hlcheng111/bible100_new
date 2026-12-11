@@ -731,11 +731,11 @@ BODY = f"""
     </div>
     <div class="b100-v21-sticky-row2">
       <nav class="b100-v2-tabs tabs-grid" aria-label="Lesson tabs">
-        <button type="button" class="tab-btn active" data-tab="standard">📘 標準版</button>
-        <button type="button" class="tab-btn" data-tab="child">🧒 兒童版</button>
-        <button type="button" class="tab-btn" data-tab="advance">🔎 進深版</button>
-        <button type="button" class="tab-btn" data-tab="appendix">📋 教師附錄</button>
-        <button type="button" class="tab-btn" data-tab="fourlang">🌐 四語對照</button>
+        <button type="button" class="tab-btn active" data-tab="standard" data-short="標準">📘 標準版</button>
+        <button type="button" class="tab-btn" data-tab="child" data-short="兒童">🧒 兒童版</button>
+        <button type="button" class="tab-btn" data-tab="advance" data-short="進深">🔎 進深版</button>
+        <button type="button" class="tab-btn" data-tab="appendix" data-short="教師">📋 教師附錄</button>
+        <button type="button" class="tab-btn" data-tab="fourlang" data-short="四語">🌐 四語對照</button>
       </nav>
       <div class="b100-v21-lang-mini">
         <button type="button" class="lang-btn active" data-lang="zh-Hant">繁中</button>
@@ -917,7 +917,7 @@ def main() -> None:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>T4-T1-L2｜罪與悔改：隔離與歸回（V2）</title>
+  <title>T4-T1-L2｜罪與悔改：隔離與歸回</title>
   <link rel="stylesheet" href="shared/t4_v2_shell.css" />
   <style>{INLINE_CSS}</style>
 </head>
