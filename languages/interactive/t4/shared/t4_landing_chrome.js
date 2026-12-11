@@ -150,6 +150,17 @@
     }
   }
 
+  function applyPageI18n(pillar, lang) {
+    var I = global.B100T4LandingI18n;
+    if (I && typeof I.apply === "function") {
+      try {
+        I.apply(pillar, lang);
+      } catch (e) {
+        if (global.console && console.warn) console.warn("[B100 landing i18n]", e);
+      }
+    }
+  }
+
   function mountSticky(opts) {
     opts = opts || {};
     var pillar = opts.pillar || detectPillar();
@@ -193,6 +204,7 @@
         var next = setSiteLang(code);
         mountSticky({ pillar: pillar, lang: next });
         decorateLessonLinks(document, next);
+        applyPageI18n(pillar, next);
         try {
           var u = new URL(global.location.href);
           u.searchParams.set("lang", next);
@@ -203,6 +215,7 @@
     });
 
     decorateLessonLinks(document, lang);
+    applyPageI18n(pillar, lang);
     return host;
   }
 
@@ -263,11 +276,12 @@
 
   function boot(opts) {
     opts = opts || {};
+    var pillar = opts.pillar || detectPillar();
     ensureScrollTop();
-    mountSticky(opts);
-    if (opts.panorama !== false && (opts.pillar || detectPillar()) === "hub") {
+    if (opts.panorama !== false && pillar === "hub") {
       mountPanorama(opts.panoramaSlot);
     }
+    mountSticky({ pillar: pillar, lang: opts.lang || getSiteLang() });
   }
 
   global.B100T4LandingChrome = {
