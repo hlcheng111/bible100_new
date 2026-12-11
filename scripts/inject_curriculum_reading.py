@@ -73,6 +73,11 @@ ANCHORS: dict[str, list[str]] = {
         r'^[ \t]*<div class="section-card">\s*\n[ \t]*<h2 id="hdr-highlights"',
         r'^[ \t]*<p class="mother-foreign-hint" id="stdMotherHint"',
     ],
+    "T4-T1-L6.html": [
+        r'^[ \t]*<!-- B100-READING-ANCHOR',
+        r'^[ \t]*<div class="section-card">\s*\n[ \t]*<h2 id="hdr-highlights"',
+        r'^[ \t]*<p class="mother-foreign-hint" id="stdMotherHint"',
+    ],
     **{f"t4_{t}_landing.html": LANDING_ANCHOR for t in TRACKS},
 }
 DEFAULT_ANCHORS = [r'^[ \t]*<div class="card stack"[^>]*id="sec-coach">']
