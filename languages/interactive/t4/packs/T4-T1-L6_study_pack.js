@@ -1,4 +1,4 @@
-/* Auto-generated offline lesson pack for T4-T1-L6 (file:// compatible, sha256:e2866424e06b) */
+/* Auto-generated offline lesson pack for T4-T1-L6 (file:// compatible, sha256:db55f79421e9) */
 (function (g) {
   g.B100_T4_STUDY_PACKS = g.B100_T4_STUDY_PACKS || {};
   g.B100_STUDY_PACK = g.B100_T4_STUDY_PACKS["T4-T1-L6"] = {
@@ -13,11 +13,11 @@
   },
   "updated": "2026-12-11",
   "assets": {
-    "hero_webp": "../../cn/T4/image_t1/image_t1_08.png",
+    "hero_webp": "assets/t1/T4-T1-L6_hero_notext.webp",
     "hero_images": {
-      "default": "../../cn/T4/image_t1/image_t1_08.png",
-      "child": "../../cn/T4/image_t1/image_t1_08.png",
-      "advance": "../../cn/T4/image_t1/image_t1_08.png"
+      "default": "assets/t1/T4-T1-L6_hero_notext.webp",
+      "child": "assets/t1/T4-T1-L6_hero_notext.webp",
+      "advance": "assets/t1/T4-T1-L6_hero_notext.webp"
     },
     "gallery": [
       "../../cn/T4/image_t1/image_t1_08.png",
@@ -1664,6 +1664,6 @@
       ]
     }
   },
-  "content_hash": "e2866424e06b"
+  "content_hash": "db55f79421e9"
 };
 })(typeof window !== "undefined" ? window : globalThis);

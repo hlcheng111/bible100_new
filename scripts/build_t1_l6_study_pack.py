@@ -21,7 +21,7 @@ OUT_DIR = ROOT / "languages" / "interactive" / "t4" / "packs"
 OUT_JSON = OUT_DIR / "T4-T1-L6_study_pack.json"
 OUT_JS = OUT_DIR / "T4-T1-L6_study_pack.js"
 
-HERO = "../../cn/T4/image_t1/image_t1_08.png"
+HERO = "assets/t1/T4-T1-L6_hero_notext.webp"
 UNIT_ID = "T4-T1-L6"
 
 

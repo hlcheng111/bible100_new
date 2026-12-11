@@ -575,7 +575,7 @@ def build_body(page_js: str) -> str:
     body = body.replace('id="lessonProgress">第 2／6 課', 'id="lessonProgress">第 5／6 課')
     body = body.replace('id="btnPrev" href="T4-T1-L1.html"', 'id="btnPrev" href="T4-T1-L4.html"')
     body = body.replace('id="btnNext" href="T4-T1-L3.html"', 'id="btnNext" href="T4-T1-L6.html"')
-    body = body.replace("../../cn/T4/image_t1/image_t1_04.png", "../../cn/T4/image_t1/image_t1_06.png")
+    body = body.replace("assets/t1/T4-T1-L2_hero_notext.webp", "assets/t1/T4-T1-L5_hero_notext.webp")
     body = body.replace("✋ 本課手勢（6 步）", "✋ 本課手勢（5 步）")
     body = replace_between(body, '    <div id="turnStage"', f"    {READING_STUB}", L5_BODY_MAIN)
     body = replace_between(

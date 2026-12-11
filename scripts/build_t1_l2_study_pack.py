@@ -76,11 +76,11 @@ def main() -> None:
         ),
         "updated": "2026-12-11",
         "assets": {
-            "hero_webp": "../../cn/T4/image_t1/image_t1_04.png",
+            "hero_webp": "assets/t1/T4-T1-L2_hero_notext.webp",
             "hero_images": {
-                "default": "../../cn/T4/image_t1/image_t1_04.png",
-                "child": "../../cn/T4/image_t1/image_t1_04.png",
-                "advance": "../../cn/T4/image_t1/image_t1_04.png",
+                "default": "assets/t1/T4-T1-L2_hero_notext.webp",
+                "child": "assets/t1/T4-T1-L2_hero_notext.webp",
+                "advance": "assets/t1/T4-T1-L2_hero_notext.webp",
             },
             "gallery": [
                 "../../images/t4/t1/legacy/image011.jpg",

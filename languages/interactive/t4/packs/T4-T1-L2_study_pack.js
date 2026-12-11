@@ -1,4 +1,4 @@
-/* Auto-generated offline V2 study pack for T4-T1-L2 (file:// compatible, sha256:6e54345adfbe) */
+/* Auto-generated offline V2 study pack for T4-T1-L2 (file:// compatible, sha256:3e321d557946) */
 (function (g) {
   g.B100_T4_STUDY_PACKS = g.B100_T4_STUDY_PACKS || {};
   g.B100_STUDY_PACK = g.B100_T4_STUDY_PACKS["T4-T1-L2"] = {
@@ -13,11 +13,11 @@
   },
   "updated": "2026-12-11",
   "assets": {
-    "hero_webp": "../../cn/T4/image_t1/image_t1_04.png",
+    "hero_webp": "assets/t1/T4-T1-L2_hero_notext.webp",
     "hero_images": {
-      "default": "../../cn/T4/image_t1/image_t1_04.png",
-      "child": "../../cn/T4/image_t1/image_t1_04.png",
-      "advance": "../../cn/T4/image_t1/image_t1_04.png"
+      "default": "assets/t1/T4-T1-L2_hero_notext.webp",
+      "child": "assets/t1/T4-T1-L2_hero_notext.webp",
+      "advance": "assets/t1/T4-T1-L2_hero_notext.webp"
     },
     "gallery": [
       "../../images/t4/t1/legacy/image011.jpg",
@@ -1726,6 +1726,6 @@
       ]
     }
   },
-  "content_hash": "6e54345adfbe"
+  "content_hash": "3e321d557946"
 };
 })(typeof window !== "undefined" ? window : globalThis);

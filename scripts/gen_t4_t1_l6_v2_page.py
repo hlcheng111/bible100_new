@@ -533,7 +533,7 @@ def build_body(page_js: str) -> str:
     # No next lesson: point to T2 landing as gentle handoff, labeled done in UI
     body = body.replace('id="btnNext" href="T4-T1-L3.html"', 'id="btnNext" href="../t4_t2_landing.html"')
     body = body.replace(">下一課 →</a>", ">🎉 前往 T2 禱告屋</a>")
-    body = body.replace("../../cn/T4/image_t1/image_t1_04.png", "../../cn/T4/image_t1/image_t1_08.png")
+    body = body.replace("assets/t1/T4-T1-L2_hero_notext.webp", "assets/t1/T4-T1-L6_hero_notext.webp")
     body = body.replace("✋ 本課手勢（6 步）", "✋ 本課手勢（5 步）")
     body = replace_between(body, '    <div id="turnStage"', f"    {READING_STUB}", L6_BODY_MAIN)
     body = replace_between(

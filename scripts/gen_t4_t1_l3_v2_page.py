@@ -247,7 +247,7 @@ def build_body(page_js: str) -> str:
     body = body.replace('id="btnNext" href="T4-T1-L3.html"', 'id="btnNext" href="T4-T1-L4.html"')
     body = body.replace("../../cn/T4/chapters/chapter2.html", "../../cn/T4/chapters/chapter3.html")
     body = body.replace("舊版 ch2 備查", "舊版 ch3 備查")
-    body = body.replace("../../cn/T4/image_t1/image_t1_04.png", "../../cn/T4/image_t1/image_t1_03.png")
+    body = body.replace("assets/t1/T4-T1-L2_hero_notext.webp", "assets/t1/T4-T1-L3_hero_notext.webp")
     body = body.replace("✋ 本課手勢（6 步）", "✋ 本課手勢（5 步）")
     body = replace_between(body, '    <div id="turnStage"', f"    {READING_STUB}", BRIDGE_BODY)
     body = replace_between(body, '    <div class="section-card">\n      <h2 id="hdr-sin2"', '    <div class="section-card">\n      <h2 id="hdr-gest"', HIGHLIGHT_BODY)
