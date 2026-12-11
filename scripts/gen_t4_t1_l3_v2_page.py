@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generate T4-T1-L3 by adapting the proven L2 V2 five-tab shell."""
+"""Generate T4-T1-L3 from the shared V2.2 chrome and five-tab shell."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -238,6 +238,8 @@ def build_page_js() -> str:
 
 def build_body(page_js: str) -> str:
     body = base.BODY
+    if 'class="b100-v22-sticky"' not in body or 'src="shared/t4_course_nav.js"' not in body:
+        raise ValueError("L2 base is missing the required V2.2 course chrome")
     body = body.replace(base.READING_STUB, READING_STUB).replace(base.TABS_STUB, TABS_STUB)
     body = body.replace(base.PAGE_JS, page_js)
     body = body.replace('id="lessonProgress">第 2／6 課', 'id="lessonProgress">第 3／6 課')

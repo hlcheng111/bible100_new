@@ -1,23 +1,22 @@
-/* Bible100 Four Pillars — V2.1 Shared Shell JS (offline file://, zero fetch)
- * window.B100V2Shell: lang/bridge helpers, tab chrome, hero_images resolver,
- * plus thin-shell debug/links/action-drawer. Lesson content stays in packs.
+/* Bible100 Four Pillars — V2.2 Shared Shell JS (offline file://, zero fetch)
+ * window.B100V2Shell: site-wide lang/bridge SSOT, chrome mount, scroll-to-top,
+ * hero resolver, thin-shell helpers. Lesson content stays in packs.
  */
 (function (global) {
   "use strict";
+
+  var LANG_KEY = "b100_site_lang";
+  var BRIDGE_KEY = "b100_site_bridge";
+  var LEGACY_LANG_KEYS = ["b100_l1_lang", "b100_l2_lang", "b100_l3_lang", "b100_l4_lang", "b100_l5_lang", "b100_l6_lang"];
+  var LEGACY_BRIDGE_KEYS = ["b100_l1_bridge", "b100_l2_bridge", "b100_l3_bridge", "b100_l4_bridge", "b100_l5_bridge", "b100_l6_bridge"];
+  var OK_LANGS = { "zh-Hant": 1, en: 1, vi: 1, id: 1 };
+  var OK_BRIDGE = { off: 1, "zh-Hant": 1, en: 1, vi: 1, id: 1 };
 
   function tObj(obj, lang) {
     if (obj == null) return "";
     if (typeof obj === "string") return obj;
     var lg = lang || "zh-Hant";
     return obj[lg] || obj["zh-Hant"] || obj.en || obj.vi || obj.id || "";
-  }
-
-  function withBridge(obj, lang, bridge) {
-    var main = tObj(obj, lang);
-    if (!bridge || bridge === "off" || bridge === lang) return escapeHtml(main);
-    var sub = tObj(obj, bridge);
-    if (!sub || sub === main) return escapeHtml(main);
-    return escapeHtml(main) + '<span class="bridge-sub">' + escapeHtml(sub) + "</span>";
   }
 
   function escapeHtml(s) {
@@ -28,12 +27,108 @@
       .replace(/"/g, "&quot;");
   }
 
+  function withBridge(obj, lang, bridge) {
+    var main = tObj(obj, lang);
+    if (!bridge || bridge === "off" || bridge === lang) return escapeHtml(main);
+    var sub = tObj(obj, bridge);
+    if (!sub || sub === main) return escapeHtml(main);
+    return escapeHtml(main) + '<span class="bridge-sub">' + escapeHtml(sub) + "</span>";
+  }
+
+  function readLs(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeLs(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch (e) {}
+  }
+
+  function migrateFirst(keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = readLs(keys[i]);
+      if (v) return v;
+    }
+    return null;
+  }
+
+  function normalizeLang(v) {
+    if (!v) return null;
+    var s = String(v);
+    if (s === "zh" || s === "zh-TW" || s === "zh-CN") s = "zh-Hant";
+    return OK_LANGS[s] ? s : null;
+  }
+
+  function normalizeBridge(v) {
+    if (v == null || v === "") return null;
+    var s = String(v);
+    if (s === "zh") s = "zh-Hant";
+    return OK_BRIDGE[s] ? s : null;
+  }
+
+  function queryParam(name) {
+    try {
+      var u = new URL(global.location.href);
+      return u.searchParams.get(name);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getSiteLang() {
+    var fromQ = normalizeLang(queryParam("lang"));
+    if (fromQ) {
+      writeLs(LANG_KEY, fromQ);
+      return fromQ;
+    }
+    var cur = normalizeLang(readLs(LANG_KEY));
+    if (cur) return cur;
+    var legacy = normalizeLang(migrateFirst(LEGACY_LANG_KEYS));
+    if (legacy) {
+      writeLs(LANG_KEY, legacy);
+      return legacy;
+    }
+    return "zh-Hant";
+  }
+
+  function setSiteLang(lang) {
+    var v = normalizeLang(lang) || "zh-Hant";
+    writeLs(LANG_KEY, v);
+    return v;
+  }
+
+  function getSiteBridge() {
+    var fromQ = normalizeBridge(queryParam("bridge"));
+    if (fromQ) {
+      writeLs(BRIDGE_KEY, fromQ);
+      return fromQ;
+    }
+    var cur = normalizeBridge(readLs(BRIDGE_KEY));
+    if (cur) return cur;
+    var legacy = normalizeBridge(migrateFirst(LEGACY_BRIDGE_KEYS));
+    if (legacy) {
+      writeLs(BRIDGE_KEY, legacy);
+      return legacy;
+    }
+    return "off";
+  }
+
+  function setSiteBridge(bridge) {
+    var v = normalizeBridge(bridge) || "off";
+    writeLs(BRIDGE_KEY, v);
+    return v;
+  }
+
   function getPack(lessonId) {
     var packs = global.B100_T4_STUDY_PACKS || {};
     return packs[lessonId] || global.B100_STUDY_PACK || null;
   }
 
-  /** V2.1: assets.hero_images.{default,child?,advance?} with fallback to hero_webp */
   function resolveHeroSrc(assets, tab) {
     if (!assets) return "";
     var hi = assets.hero_images || {};
@@ -103,7 +198,163 @@
     }
   }
 
+  function ensureScrollTopOnEntry() {
+    try {
+      if (global.location && global.location.hash) return;
+      if (global.history && "scrollRestoration" in global.history) {
+        global.history.scrollRestoration = "manual";
+      }
+      global.scrollTo(0, 0);
+    } catch (e) {}
+  }
+
+  function navT(obj, lang) {
+    var CN = global.B100CourseNav;
+    if (CN && CN.tObj) return CN.tObj(obj, lang);
+    return tObj(obj, lang);
+  }
+
+  /** Fill lesson picker, more panel, prev/next, footer for current lesson. */
+  function mountCourseChrome(opts) {
+    opts = opts || {};
+    var pillarId = opts.pillar || "t1";
+    var lessonId = opts.lessonId || "";
+    var lang = opts.lang || getSiteLang();
+    var CN = global.B100CourseNav;
+    if (!CN) return;
+
+    var nb = CN.neighbors(pillarId, lessonId);
+    var pillar = nb.pillar;
+    var cur = nb.current;
+    var ui = CN.CHROME_UI;
+
+    var back = document.getElementById("btnBackPillar");
+    if (back) {
+      back.setAttribute("href", pillar.homeHref);
+      back.textContent = navT(pillar.homeLabel, lang);
+    }
+
+    var prog = document.getElementById("lessonProgress");
+    if (prog && cur) {
+      var tpl = navT(pillar.progressOf, lang);
+      prog.textContent = String(tpl).replace("{n}", String(cur.n));
+    }
+
+    var panel = document.getElementById("lessonPickerPanel");
+    if (panel && pillar.lessons) {
+      panel.setAttribute("data-lang-exempt", "1");
+      panel.innerHTML = pillar.lessons
+        .map(function (L) {
+          var active = L.id === lessonId ? ' aria-current="page" class="is-current"' : "";
+          return (
+            '<a href="' +
+            escapeHtml(L.href) +
+            '"' +
+            active +
+            ">" +
+            escapeHtml(navT(L.title, lang)) +
+            "</a>"
+          );
+        })
+        .join("");
+    }
+
+    var prev = document.getElementById("btnPrev");
+    if (prev) {
+      if (nb.prev) {
+        prev.setAttribute("href", nb.prev.href);
+        prev.removeAttribute("hidden");
+        prev.style.display = "";
+      } else {
+        prev.setAttribute("hidden", "hidden");
+        prev.style.display = "none";
+      }
+      prev.textContent = navT(ui.prev, lang);
+    }
+
+    var next = document.getElementById("btnNext");
+    if (next) {
+      if (nb.next) {
+        next.setAttribute("href", nb.next.href);
+        next.removeAttribute("hidden");
+        next.style.display = "";
+      } else {
+        next.setAttribute("hidden", "hidden");
+        next.style.display = "none";
+      }
+      next.textContent = navT(ui.next, lang);
+    }
+
+    var moreSum = document.getElementById("btnMore");
+    if (moreSum) moreSum.textContent = navT(ui.more, lang);
+
+    var morePanel = document.getElementById("morePanel");
+    if (morePanel) {
+      morePanel.setAttribute("data-lang-exempt", "1");
+      var links = (pillar.more || []).slice();
+      var chHref = pillar.chapterHrefByLesson && pillar.chapterHrefByLesson[lessonId];
+      if (chHref) {
+        links = links.concat([{ href: chHref, title: pillar.chapterLabel }]);
+      }
+      morePanel.innerHTML = links
+        .map(function (L) {
+          return '<a href="' + escapeHtml(L.href) + '">' + escapeHtml(navT(L.title, lang)) + "</a>";
+        })
+        .join("");
+    }
+
+    var footer = document.getElementById("b100LessonFooter");
+    if (!footer) {
+      footer = document.createElement("nav");
+      footer.id = "b100LessonFooter";
+      footer.className = "b100-v22-footer";
+      footer.setAttribute("aria-label", "Lesson footer nav");
+      var main = document.querySelector("main") || document.body;
+      main.appendChild(footer);
+    }
+    footer.innerHTML =
+      '<a class="btn-sm" id="footerHome" href="' +
+      escapeHtml(pillar.homeHref) +
+      '">' +
+      escapeHtml(navT(ui.footerHome, lang)) +
+      "</a>" +
+      (nb.prev
+        ? '<a class="btn-sm" id="footerPrev" href="' +
+          escapeHtml(nb.prev.href) +
+          '">' +
+          escapeHtml(navT(ui.prev, lang)) +
+          "</a>"
+        : "") +
+      (nb.next
+        ? '<a class="btn-sm" id="footerNext" href="' +
+          escapeHtml(nb.next.href) +
+          '">' +
+          escapeHtml(navT(ui.next, lang)) +
+          "</a>"
+        : "") +
+      '<button type="button" class="btn-sm" id="footerTop">' +
+      escapeHtml(navT(ui.footerTop, lang)) +
+      "</button>";
+    var topBtn = document.getElementById("footerTop");
+    if (topBtn && !topBtn._bound) {
+      topBtn._bound = true;
+      topBtn.addEventListener("click", function () {
+        try {
+          global.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (e) {
+          global.scrollTo(0, 0);
+        }
+      });
+    }
+
+    var bridgeLbl = document.getElementById("lblBridge");
+    if (bridgeLbl) bridgeLbl.textContent = navT(ui.bridge, lang);
+  }
+
   global.B100V2Shell = {
+    version: "2.2.0",
+    LANG_KEY: LANG_KEY,
+    BRIDGE_KEY: BRIDGE_KEY,
     tObj: tObj,
     withBridge: withBridge,
     escapeHtml: escapeHtml,
@@ -116,12 +367,26 @@
     syncLangButtons: syncLangButtons,
     applyPillar: applyPillar,
     syncForeign: syncForeign,
-    boot: bootThin
+    boot: bootThin,
+    getSiteLang: getSiteLang,
+    setSiteLang: setSiteLang,
+    getSiteBridge: getSiteBridge,
+    setSiteBridge: setSiteBridge,
+    ensureScrollTopOnEntry: ensureScrollTopOnEntry,
+    mountCourseChrome: mountCourseChrome
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootThin);
-  } else {
+  function bootV22() {
+    ensureScrollTopOnEntry();
     bootThin();
   }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootV22);
+  } else {
+    bootV22();
+  }
+  global.addEventListener("pageshow", function () {
+    ensureScrollTopOnEntry();
+  });
 })(typeof window !== "undefined" ? window : globalThis);

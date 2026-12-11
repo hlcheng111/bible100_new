@@ -233,8 +233,8 @@ PAGE_JS = r"""
     return html;
   }
   var state = {
-    lang: localStorage.getItem("b100_l2_lang") || "zh-Hant",
-    bridge: localStorage.getItem("b100_l2_bridge") || "off",
+    lang: (SH.getSiteLang && SH.getSiteLang()) || "zh-Hant",
+    bridge: (SH.getSiteBridge && SH.getSiteBridge()) || "off",
     tab: "standard",
     turnIdx: 0
   };
@@ -600,19 +600,20 @@ PAGE_JS = r"""
       window.B100ThinShell.hardenExternalLinks();
       window.B100ThinShell.applyDebugBarGate();
     }
+    if (SH.mountCourseChrome) SH.mountCourseChrome({ pillar: "t1", lessonId: LESSON, lang: state.lang });
   }
 
   function bind() {
     document.querySelectorAll(".lang-btn").forEach(function (b) {
       b.addEventListener("click", function () {
         state.lang = b.getAttribute("data-lang");
-        localStorage.setItem("b100_l2_lang", state.lang);
+        if (SH.setSiteLang) SH.setSiteLang(state.lang);
         renderAll();
       });
     });
     document.getElementById("bridgeSelect").addEventListener("change", function (e) {
       state.bridge = e.target.value;
-      localStorage.setItem("b100_l2_bridge", state.bridge);
+      if (SH.setSiteBridge) SH.setSiteBridge(state.bridge);
       renderAll();
     });
     document.querySelectorAll(".tab-btn").forEach(function (b) {
@@ -699,6 +700,7 @@ PAGE_JS = r"""
     }
   }
 
+  if (SH.ensureScrollTopOnEntry) SH.ensureScrollTopOnEntry();
   if (SH.applyPillar) SH.applyPillar("t1");
   mountMothers();
   bind();
@@ -709,27 +711,48 @@ PAGE_JS = r"""
 
 BODY = f"""
 <header class="b100-v21-chrome site-header">
-  <div class="b100-v21-row1">
-    <div class="b100-v21-home">
-      <a class="b100-v21-back" id="btnBackPillar" href="../../t4_t1_landing.html">← 回 T1 過福音橋</a>
-      <span class="b100-v21-progress" id="lessonProgress">第 2／6 課</span>
+  <div class="b100-v22-sticky" id="b100V22Sticky">
+    <div class="b100-v21-row1">
+      <div class="b100-v21-home">
+        <a class="b100-v21-back" id="btnBackPillar" href="../../t4_t1_landing.html">← 回 T1 過福音橋</a>
+        <details class="b100-v21-lesson-dd" id="lessonPicker">
+          <summary id="lessonProgress">第 2／6 課 ▾</summary>
+          <div class="b100-v21-lesson-panel" id="lessonPickerPanel" data-lang-exempt></div>
+        </details>
+      </div>
+      <div class="b100-v21-nav">
+        <a class="btn-sm" id="btnPrev" href="T4-T1-L1.html">← 上一課</a>
+        <a class="btn-sm" id="btnNext" href="T4-T1-L3.html">下一課 →</a>
+        <details class="b100-v21-more">
+          <summary id="btnMore">⋯ 更多 ▾</summary>
+          <div class="b100-v21-more-panel" id="morePanel" data-lang-exempt></div>
+        </details>
+      </div>
     </div>
-    <div class="b100-v21-nav">
-      <a class="btn-sm" id="btnPrev" href="T4-T1-L1.html">← 上一課</a>
-      <a class="btn-sm" id="btnNext" href="T4-T1-L3.html">下一課 →</a>
-      <details class="b100-v21-more">
-        <summary id="btnMore">⋯ 更多資源 ▾</summary>
-        <div class="b100-v21-more-panel">
-          <a href="../../t4_landing.html">💎 四寶總覽</a>
-          <a href="../../t4_t1_landing.html">T1 過福音橋</a>
-          <a href="../../t4_t2_landing.html">T2 禱告屋</a>
-          <a href="../../t4_t3_landing.html">T3 認信路</a>
-          <a href="../../t4_t4_landing.html">T4 穿戴架</a>
-          <a href="curriculum_table.html">📋 課綱表</a>
-          <a href="../radiant/t4_index.html">🧰 C 工具箱</a>
-          <a href="../../cn/T4/chapters/chapter2.html">舊版 ch2 備查</a>
-        </div>
-      </details>
+    <div class="b100-v21-sticky-row2">
+      <nav class="b100-v2-tabs tabs-grid" aria-label="Lesson tabs">
+        <button type="button" class="tab-btn active" data-tab="standard">📘 標準版</button>
+        <button type="button" class="tab-btn" data-tab="child">🧒 兒童版</button>
+        <button type="button" class="tab-btn" data-tab="advance">🔎 進深版</button>
+        <button type="button" class="tab-btn" data-tab="appendix">📋 教師附錄</button>
+        <button type="button" class="tab-btn" data-tab="fourlang">🌐 四語對照</button>
+      </nav>
+      <div class="b100-v21-lang-mini">
+        <button type="button" class="lang-btn active" data-lang="zh-Hant">繁中</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="vi">VI</button>
+        <button type="button" class="lang-btn" data-lang="id">ID</button>
+        <label class="bridge-wrap">
+          <span id="lblBridge">雙語橋</span>
+          <select class="bridge-select" id="bridgeSelect" aria-label="Bilingual Bridge">
+            <option value="off">Off</option>
+            <option value="zh-Hant">＋繁中</option>
+            <option value="en">＋EN</option>
+            <option value="vi">＋VI</option>
+            <option value="id">＋ID</option>
+          </select>
+        </label>
+      </div>
     </div>
   </div>
   <section class="b100-v21-hero hero-card card">
@@ -748,31 +771,6 @@ BODY = f"""
       </div>
     </div>
   </section>
-  <div class="b100-v21-sticky">
-    <nav class="b100-v2-tabs tabs-grid" aria-label="Lesson tabs">
-      <button type="button" class="tab-btn active" data-tab="standard">📘 標準版</button>
-      <button type="button" class="tab-btn" data-tab="child">🧒 兒童版</button>
-      <button type="button" class="tab-btn" data-tab="advance">🔎 進深版</button>
-      <button type="button" class="tab-btn" data-tab="appendix">📋 教師附錄</button>
-      <button type="button" class="tab-btn" data-tab="fourlang">🌐 四語對照</button>
-    </nav>
-    <div class="b100-v21-lang-mini">
-      <button type="button" class="lang-btn active" data-lang="zh-Hant">繁中</button>
-      <button type="button" class="lang-btn" data-lang="en">EN</button>
-      <button type="button" class="lang-btn" data-lang="vi">VI</button>
-      <button type="button" class="lang-btn" data-lang="id">ID</button>
-      <label class="bridge-wrap">
-        <span id="lblBridge">雙語橋</span>
-        <select class="bridge-select" id="bridgeSelect" aria-label="Bilingual Bridge">
-          <option value="off">Off</option>
-          <option value="zh-Hant">＋繁中</option>
-          <option value="en">＋EN</option>
-          <option value="vi">＋VI</option>
-          <option value="id">＋ID</option>
-        </select>
-      </label>
-    </div>
-  </div>
 </header>
 
 <main class="container stack">
@@ -903,6 +901,7 @@ BODY = f"""
   <div id="self-check-bar" class="diag-bar" hidden></div>
 </main>
 
+<script src="shared/t4_course_nav.js"></script>
 <script src="shared/t4_thin_shell.js"></script>
 <script src="shared/t4_v2_shell.js"></script>
 <script src="packs/T4-T1-L2_study_pack.js"></script>
