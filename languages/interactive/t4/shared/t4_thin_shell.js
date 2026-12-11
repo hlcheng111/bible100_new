@@ -146,7 +146,10 @@
 
     var motherList = scope.querySelectorAll("details.zh-mother-details");
     for (var i = 0; i < motherList.length; i++) {
-      motherList[i].open = isZh;
+      var mother = motherList[i];
+      // Full reading i18n keeps #sec-reading open in foreign langs
+      if (mother.getAttribute("data-has-reading-i18n") === "1") continue;
+      mother.open = isZh;
     }
 
     var zhOnlyList = scope.querySelectorAll("details.zh-only-details");

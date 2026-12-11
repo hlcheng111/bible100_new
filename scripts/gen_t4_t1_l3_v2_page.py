@@ -252,6 +252,7 @@ def build_body(page_js: str) -> str:
     body = replace_between(body, '    <div id="turnStage"', f"    {READING_STUB}", BRIDGE_BODY)
     body = replace_between(body, '    <div class="section-card">\n      <h2 id="hdr-sin2"', '    <div class="section-card">\n      <h2 id="hdr-gest"', HIGHLIGHT_BODY)
     body = body.replace("packs/T4-T1-L2_study_pack.js", "packs/T4-T1-L3_study_pack.js")
+    body = body.replace("packs/T4-T1-L2_reading_i18n.js", "packs/T4-T1-L3_reading_i18n.js")
     return body
 
 

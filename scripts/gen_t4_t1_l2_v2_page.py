@@ -595,6 +595,7 @@ PAGE_JS = r"""
     if (SH.syncLangButtons) SH.syncLangButtons(state.lang);
     if (SH.syncTabs) SH.syncTabs(state.tab);
     if (SH.syncForeign) SH.syncForeign(state.lang);
+    if (SH.syncReadingI18n) SH.syncReadingI18n(LESSON, state.lang);
     if (window.B100ThinShell) {
       window.B100ThinShell.syncForeignDetails(state.lang);
       window.B100ThinShell.hardenExternalLinks();
@@ -905,6 +906,7 @@ BODY = f"""
 <script src="shared/t4_thin_shell.js"></script>
 <script src="shared/t4_v2_shell.js"></script>
 <script src="packs/T4-T1-L2_study_pack.js"></script>
+<script src="packs/T4-T1-L2_reading_i18n.js"></script>
 <script src="../../../js/b100_canon_verses.js"></script>
 <script>
 {PAGE_JS}

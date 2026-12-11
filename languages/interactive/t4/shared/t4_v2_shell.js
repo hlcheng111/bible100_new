@@ -270,6 +270,128 @@
     }
   }
 
+  var _readingCache = {};
+
+  function readingCacheKey(lessonId) {
+    return String(lessonId || "default");
+  }
+
+  function ensureReadingCache(lessonId) {
+    var key = readingCacheKey(lessonId);
+    if (_readingCache[key]) return _readingCache[key];
+    var sec = document.getElementById("sec-reading");
+    if (!sec) return null;
+    var summary = sec.querySelector(":scope > summary");
+    var body = sec.querySelector(".b100r-body");
+    _readingCache[key] = {
+      summaryHtml: summary ? summary.innerHTML : "",
+      bodyHtml: body ? body.innerHTML : "",
+      wasOpen: !!sec.open
+    };
+    return _readingCache[key];
+  }
+
+  function buildForeignReadingHtml(packLang, zhBodyHtml, lang) {
+    var note =
+      lang === "en"
+        ? "AI translation draft · Scripture locked to KJV. Pending human review."
+        : lang === "vi"
+          ? "Bản dịch AI tạm · Kinh Thánh khóa VI 1934. Chờ người duyệt."
+          : "Draf AI · Ayat dikunci ke AYT. Menunggu tinjauan manusia.";
+    var refTitle =
+      lang === "en"
+        ? "Chinese source reading (expand for bilingual teachers)"
+        : lang === "vi"
+          ? "Bản gốc tiếng Trung (mở để tham khảo song ngữ)"
+          : "Bacaan sumber Tionghoa (buka untuk referensi dwibahasa)";
+    return (
+      '<p class="b100r-ai-note">' +
+      escapeHtml(note) +
+      "</p>" +
+      (packLang.html || "") +
+      '<details class="b100r-zh-ref" data-lang-exempt="1"><summary>' +
+      escapeHtml(refTitle) +
+      "</summary><div class=\"b100r-zh-ref-body\">" +
+      (zhBodyHtml || "") +
+      "</div></details>"
+    );
+  }
+
+  /**
+   * Swap #sec-reading into EN/VI/ID full lesson HTML from B100_READING_I18N[lessonId],
+   * without mutating the static B100-READING source permanently (memory cache restore).
+   */
+  function syncReadingI18n(lessonId, lang) {
+    var sec = document.getElementById("sec-reading");
+    if (!sec) return false;
+    var cache = ensureReadingCache(lessonId);
+    if (!cache) return false;
+    var summary = sec.querySelector(":scope > summary");
+    var body = sec.querySelector(".b100r-body");
+    if (!summary || !body) return false;
+
+    var hint = document.getElementById("stdMotherHint");
+    var bag = global.B100_READING_I18N && global.B100_READING_I18N[lessonId];
+    var lg = lang || "zh-Hant";
+
+    if (lg === "zh-Hant") {
+      summary.innerHTML = cache.summaryHtml;
+      body.innerHTML = cache.bodyHtml;
+      sec.open = true;
+      sec.removeAttribute("data-reading-lang");
+      sec.removeAttribute("data-has-reading-i18n");
+      if (hint) hint.hidden = true;
+      document.querySelectorAll("details.zh-mother-details > summary[data-sum-reading-i18n]").forEach(function (s) {
+        if (s.getAttribute("data-sum-zh-orig")) s.innerHTML = s.getAttribute("data-sum-zh-orig");
+      });
+      return !!bag;
+    }
+
+    if (!bag || !bag[lg]) {
+      // No pack yet: restore Chinese source and collapse (legacy foreign behavior)
+      summary.innerHTML = cache.summaryHtml;
+      body.innerHTML = cache.bodyHtml;
+      sec.open = false;
+      sec.removeAttribute("data-reading-lang");
+      sec.removeAttribute("data-has-reading-i18n");
+      if (hint) hint.hidden = false;
+      return false;
+    }
+
+    var packLang = bag[lg];
+    sec.setAttribute("data-reading-lang", lg);
+    sec.setAttribute("data-has-reading-i18n", "1");
+    sec.open = true;
+    if (hint) hint.hidden = true;
+
+    var meta = packLang.meta || "";
+    var sumTitle = packLang.summary || "Full lesson text";
+    summary.innerHTML =
+      "<span>" +
+      escapeHtml(sumTitle) +
+      '</span><span class="b100r-meta">' +
+      escapeHtml(meta) +
+      "</span>";
+    body.innerHTML = buildForeignReadingHtml(packLang, cache.bodyHtml, lg);
+
+    // Friendlier labels on other Chinese mother drawers (keep collapsed)
+    document.querySelectorAll("details.zh-mother-details:not(#sec-reading)").forEach(function (d) {
+      d.open = false;
+      var s = d.querySelector(":scope > summary");
+      if (!s) return;
+      if (!s.getAttribute("data-sum-zh-orig")) s.setAttribute("data-sum-zh-orig", s.innerHTML);
+      s.setAttribute("data-sum-reading-i18n", "1");
+      var label =
+        lg === "en"
+          ? "Chinese teacher supplement (expand if needed)"
+          : lg === "vi"
+            ? "Bản gốc bổ sung cho giáo viên (mở nếu cần)"
+            : "Suplemen guru berbahasa Tionghoa (buka bila perlu)";
+      s.textContent = label;
+    });
+    return true;
+  }
+
   function ensureScrollTopOnEntry() {
     try {
       if (global.location && global.location.hash) return;
@@ -444,6 +566,7 @@
     syncLangButtons: syncLangButtons,
     applyPillar: applyPillar,
     syncForeign: syncForeign,
+    syncReadingI18n: syncReadingI18n,
     boot: bootThin,
     getSiteLang: getSiteLang,
     setSiteLang: setSiteLang,
