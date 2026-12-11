@@ -368,6 +368,24 @@
     .row2 .lang-switch.lang-inline a.active { font-weight: bold; color: #b71c1c; }
     .row2 .lang-switch.lang-inline .sep { color: #78909c; margin: 0 1px; user-select: none; }
     #contextBar.material-bar { align-items: flex-start; flex-wrap: wrap; }
+    /* 教材頂2：舊版多語收合下拉（不鋪滿整列） */
+    .legacy-lang-dd {
+      position: relative; flex: 0 0 auto; margin-left: 4px;
+    }
+    .legacy-lang-dd > summary {
+      list-style: none; cursor: pointer; font-size: 11px; font-weight: 800;
+      color: #64748b; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #f8fafc; white-space: nowrap; user-select: none;
+    }
+    .legacy-lang-dd > summary::-webkit-details-marker { display: none; }
+    .legacy-lang-dd[open] > summary { color: #0f172a; border-color: #94a3b8; background: #fff; }
+    .legacy-lang-dd .legacy-lang-panel {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 50;
+      min-width: 220px; max-width: min(92vw, 320px);
+      padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #fff; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    }
+    .legacy-lang-dd .lang-btn-grid { flex-direction: column; align-items: stretch; }
     .lang-track-hint {
       display: inline-flex; align-items: center; justify-content: center;
       height: 32px; padding: 0 8px 0 0; margin: 0 4px 0 0;
@@ -2086,7 +2104,7 @@
   }
 
   function renderLanguageGroupsBar(el, item) {
-    /* 頂2 A 型：短標「教材」+ 語言鈕（≠ 介面語） */
+    /* 頂2 A 型：短標「教材」+ 語言鈕（≠ 介面語）；保留給舊路徑／測試字串 */
     el.className = 'row2 top-nav-secondary material-bar';
     el.setAttribute('data-top2', 'A');
     var grid = document.createElement('div');
@@ -2104,6 +2122,35 @@
       grid.appendChild(row);
     });
     el.appendChild(grid);
+    setActiveLangLink('cn');
+  }
+
+  /** 教材頂2 尾端：低調收合「舊版多語」（不吞掉 OT/NT/T4 捷徑） */
+  function appendLegacyLangDropdown(parent, item) {
+    if (!parent || !item) return;
+    var dd = document.createElement('details');
+    dd.className = 'legacy-lang-dd';
+    var sum = document.createElement('summary');
+    sum.textContent = item.labelZh || item.labelEn || '🌐 舊版多語 ▾';
+    dd.appendChild(sum);
+    var panel = document.createElement('div');
+    panel.className = 'legacy-lang-panel';
+    var grid = document.createElement('div');
+    grid.className = 'lang-btn-grid';
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', item.labelEn || 'Legacy languages');
+    var rows = item.rows || [['cn', 'en', 'ch', 'ad'], ['vi', 'id', 'my', 'kh', 'lo']];
+    rows.forEach(function (codes) {
+      var row = document.createElement('div');
+      row.className = 'lang-btn-row';
+      (codes || []).forEach(function (code) {
+        row.appendChild(createLangButton(code));
+      });
+      grid.appendChild(row);
+    });
+    panel.appendChild(grid);
+    dd.appendChild(panel);
+    parent.appendChild(dd);
     setActiveLangLink('cn');
   }
 
@@ -2212,7 +2259,8 @@
 
   /**
    * 頂2 只准三種（產品拍板）：
-   * A 軌道＝教材語言鈕｜B 捷徑格＝研讀／教會／詩歌／學校／AI｜C 空＝Q&A
+   * A＝教材（OT/NT/T4 捷徑＋舊多語收合）｜B＝研讀／教會／詩歌／學校／AI｜C 空＝Q&A
+   * 防雷：material 必設 material-bar + data-top2（tests/test_index_v5_shell.py）
    */
   function renderContextBar() {
     var el = document.getElementById('contextBar');
@@ -2238,7 +2286,12 @@
       });
     }
     var langGroupItem = navItems.filter(function (i) { return i && i.type === 'language-groups'; })[0];
-    if (langGroupItem) {
+    var legacyLangItem = navItems.filter(function (i) { return i && i.type === 'legacy-lang-dropdown'; })[0];
+    var hasPlainNav = navItems.some(function (i) {
+      return i && !i.type && (i.label || i.labelZh || i.action === 'home');
+    });
+    /* 僅當整列只有 language-groups（舊設定）才獨占；有 OT/NT/T4 捷徑時不 early-return */
+    if (langGroupItem && !hasPlainNav && !legacyLangItem) {
       renderLanguageGroupsBar(el, langGroupItem);
       return;
     }
@@ -2249,8 +2302,13 @@
       return;
     }
 
-    el.className = 'row2 top-nav-secondary';
-    el.setAttribute('data-top2', 'B');
+    if (selectedMode === 'material') {
+      el.className = 'row2 top-nav-secondary material-bar';
+      el.setAttribute('data-top2', 'A');
+    } else {
+      el.className = 'row2 top-nav-secondary';
+      el.setAttribute('data-top2', 'B');
+    }
     var sub = document.createElement('div');
     sub.className = 'sub-actions sub-actions--scroll';
     el.appendChild(sub);
@@ -2276,6 +2334,16 @@
         }
       }, btnOpts));
     });
+    if (legacyLangItem) {
+      appendLegacyLangDropdown(sub, legacyLangItem);
+    } else if (langGroupItem) {
+      appendLegacyLangDropdown(sub, {
+        labelZh: '🌐 舊版多語 ▾',
+        labelEn: 'Legacy languages',
+        rows: langGroupItem.rows,
+        minorCodes: langGroupItem.minorCodes
+      });
+    }
   }
 
   function mkSubNavBtn(item, fn, opts) {

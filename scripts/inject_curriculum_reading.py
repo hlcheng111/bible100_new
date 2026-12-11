@@ -414,7 +414,7 @@ def count_chars(md: str) -> int:
     return len(re.sub(r"[\s#>*`\-\[\]()|]", "", EN_RE.sub("", md)))
 
 
-def build_block(src: Path, body_md: str) -> str:
+def build_block(src: Path, body_md: str, target_name: str = "") -> str:
     n = count_chars(body_md)
     minutes = max(1, math.ceil(n / 400))
     rel = src.relative_to(ROOT).as_posix()
@@ -424,11 +424,16 @@ def build_block(src: Path, body_md: str) -> str:
         if "預留位" in body_md
         else ""
     )
+    # 柱導覽 landing：預設收合；單課維持 open
+    is_landing = "landing" in (target_name or "").lower()
+    open_attr = "" if is_landing else " open"
+    summary_zh = "📖 本柱導讀長文" if is_landing else "📖 完整課文（靜心讀）"
+    summary_en = "Pillar Reading" if is_landing else "Full Lesson Text"
     return (
         f"{MARK_START} 由 {rel} 經 {tool_cmd(src)} 產生；請改 .md 再重跑，勿直接改此區 -->\n"
         f"{STYLE}\n"
-        f'<details class="b100-reading" id="sec-reading" open>\n'
-        f'<summary><span>📖 完整課文（靜心讀）<small class="b100r-en" lang="en">Full Lesson Text</small></span><span class="b100r-meta">約 {n} 字 · 約 {minutes} 分鐘</span></summary>\n'
+        f'<details class="b100-reading" id="sec-reading"{open_attr}>\n'
+        f'<summary><span>{summary_zh}<small class="b100r-en" lang="en">{summary_en}</small></span><span class="b100r-meta">約 {n} 字 · 約 {minutes} 分鐘</span></summary>\n'
         f'<div class="b100r-body">\n'
         f'<div class="b100r-tools"><button type="button" data-b100r-copy>📋 複製 Markdown 原稿</button>{asset_btn}</div>\n'
         f"{md_to_html(body_md)}\n"
@@ -535,7 +540,7 @@ def inject_all(check: bool = False, track: str = "t1") -> int:
         new = page
         if g["reading"]:
             src, body = g["reading"]
-            new = apply_block(new, build_block(src, body), target.name)
+            new = apply_block(new, build_block(src, body, target.name), target.name)
         new = apply_tabs(new, g["tabs"], target.name)
         names = ([g["reading"][0].name] if g["reading"] else []) + [s.name for _, s, _ in g["tabs"]]
         if new == page:
