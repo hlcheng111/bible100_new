@@ -905,6 +905,9 @@ document.addEventListener("DOMContentLoaded", () => {{
 # T4-T3-L1 已升新版單層五分頁殼；重跑本腳本不得覆蓋
 SKIP_V2 = {
     "T4-T3-L1",
+    "T4-T3-L2",
+    "T4-T3-L3",
+    "T4-T3-L4",
 }
 
 
