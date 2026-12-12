@@ -978,7 +978,7 @@ document.addEventListener("DOMContentLoaded", () => {{
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    # T4-T2-L1～L7 已升 V2.2.1；重跑本腳本不得覆蓋
+    # T4-T2-L1～L10 已升 V2.2.1；重跑本腳本不得覆蓋
     SKIP_V2 = {
         "T4-T2-L1",
         "T4-T2-L2",
@@ -987,6 +987,9 @@ def main() -> None:
         "T4-T2-L5",
         "T4-T2-L6",
         "T4-T2-L7",
+        "T4-T2-L8",
+        "T4-T2-L9",
+        "T4-T2-L10",
     }
     for uid in ALL_IDS:
         if uid in SKIP_V2:

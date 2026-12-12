@@ -255,10 +255,183 @@ LESSON_META = {
     });
 """,
     },
+    8: {
+        "title_zh": "救我們脫離兇惡",
+        "progress": ("第 8／10 課", "Lesson 8 / 10", "Bài 8／10", "Pelajaran 8／10"),
+        "gest": ("✋ 本課手勢（第 8 步）", "✋ Gestures (Step 8)", "✋ Động tác (Bước 8)", "✋ Gestur (Langkah 8)"),
+        "prev": "T4-T2-L7.html",
+        "next": "T4-T2-L9.html",
+        "hdr_a": ("🛡️ 保護四圖", "🛡️ Four protection pictures", "🛡️ Bốn tranh bảo vệ", "🛡️ Empat gambar perlindungan"),
+        "hdr_b": ("🌿 正視惡・不恐懼", "🌿 Face evil · no fear", "🌿 Nhìn điều ác · không sợ", "🌿 Hadapi jahat · tanpa takut"),
+        "body_main": f"""
+    <div id="shieldStage" class="t2-stage card data-interactive">
+      <h2 id="hdr-shield">🛡️ 保護四圖</h2>
+      <p id="shieldIntro" class="block-hint"></p>
+      <div class="t2-grid" id="shieldGrid"></div>
+    </div>
+    <div class="section-card data-interactive">
+      <h2 id="hdr-stand">🌿 正視惡・不恐懼</h2>
+      <p id="standIntro" class="block-hint"></p>
+      <div class="t2-grid" id="standGrid"></div>
+{_PRAYER_BOX}
+    </div>
+""",
+        "render_js": _storage_fns("b100_t2_l8_prayer", "b100_t2_l8_action48")
+        + _flip_grid_render("shield_cards", "shieldIntro", "shieldGrid", "flipOpen", "flip")
+        + _flip_grid_render("stand_cards", "standIntro", "standGrid", "flipOpen2", "flip2")
+        + """
+  function renderShieldCards() { renderFlipGrid_shield_cards(); }
+  function renderStandCards() { renderFlipGrid_stand_cards(); }
+"""
+        + _COMMON_RENDER_TAIL,
+        "render_calls": "renderShieldCards();\n    renderStandCards();\n    renderPrayerCardUI();\n    renderHighlights();\n    renderAction48();\n    updateChildStars();",
+        "bind_extra": r"""
+    var shieldGrid = document.getElementById("shieldGrid");
+    if (shieldGrid) shieldGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-flip]");
+      if (!btn) return;
+      state.flipOpen = state.flipOpen || {};
+      var id = btn.getAttribute("data-flip");
+      state.flipOpen[id] = !state.flipOpen[id];
+      renderShieldCards();
+    });
+    var standGrid = document.getElementById("standGrid");
+    if (standGrid) standGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-flip2]");
+      if (!btn) return;
+      state.flipOpen2 = state.flipOpen2 || {};
+      var id = btn.getAttribute("data-flip2");
+      state.flipOpen2[id] = !state.flipOpen2[id];
+      renderStandCards();
+    });
+""",
+    },
+    9: {
+        "title_zh": "國度、權柄、榮耀全是你的，阿們",
+        "progress": ("第 9／10 課", "Lesson 9 / 10", "Bài 9／10", "Pelajaran 9／10"),
+        "gest": ("✋ 本課手勢（第 9–10 步）", "✋ Gestures (Steps 9–10)", "✋ Động tác (Bước 9–10)", "✋ Gestur (Langkah 9–10)"),
+        "prev": "T4-T2-L8.html",
+        "next": "T4-T2-L10.html",
+        "hdr_a": ("👑 四個是你的", "👑 Four 'Thine'", "👑 Bốn 'thuộc về Ngài'", "👑 Empat 'milik-Mu'"),
+        "hdr_b": ("🙏 阿們", "🙏 Amen", "🙏 A-men", "🙏 Amin"),
+        "body_main": f"""
+    <div id="thineStage" class="t2-stage card data-interactive">
+      <h2 id="hdr-thine">👑 四個是你的</h2>
+      <p id="thineIntro" class="block-hint"></p>
+      <div class="t2-grid" id="thineGrid"></div>
+    </div>
+    <div class="section-card data-interactive">
+      <h2 id="hdr-amen">🙏 阿們</h2>
+      <p id="amenIntro" class="block-hint"></p>
+      <div class="t2-grid" id="amenGrid"></div>
+{_PRAYER_BOX}
+    </div>
+""",
+        "render_js": _storage_fns("b100_t2_l9_prayer", "b100_t2_l9_action48")
+        + _flip_grid_render("thine_cards", "thineIntro", "thineGrid", "flipOpen", "flip")
+        + _flip_grid_render("amen_cards", "amenIntro", "amenGrid", "flipOpen2", "flip2")
+        + """
+  function renderThineCards() { renderFlipGrid_thine_cards(); }
+  function renderAmenCards() { renderFlipGrid_amen_cards(); }
+"""
+        + _COMMON_RENDER_TAIL,
+        "render_calls": "renderThineCards();\n    renderAmenCards();\n    renderPrayerCardUI();\n    renderHighlights();\n    renderAction48();\n    updateChildStars();",
+        "bind_extra": r"""
+    var thineGrid = document.getElementById("thineGrid");
+    if (thineGrid) thineGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-flip]");
+      if (!btn) return;
+      state.flipOpen = state.flipOpen || {};
+      var id = btn.getAttribute("data-flip");
+      state.flipOpen[id] = !state.flipOpen[id];
+      renderThineCards();
+    });
+    var amenGrid = document.getElementById("amenGrid");
+    if (amenGrid) amenGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-flip2]");
+      if (!btn) return;
+      state.flipOpen2 = state.flipOpen2 || {};
+      var id = btn.getAttribute("data-flip2");
+      state.flipOpen2[id] = !state.flipOpen2[id];
+      renderAmenCards();
+    });
+""",
+    },
+    10: {
+        "title_zh": "每天與天父同行",
+        "progress": ("第 10／10 課", "Lesson 10 / 10", "Bài 10／10", "Pelajaran 10／10"),
+        "gest": ("✋ 本課手勢（10 步全劇）", "✋ Gestures (all 10 steps)", "✋ Động tác (cả 10 bước)", "✋ Gestur (10 langkah lengkap)"),
+        "prev": "T4-T2-L9.html",
+        "next": "T4-T2-L10.html",
+        "hide_next": True,
+        "hdr_a": ("🏡 每天節奏", "🏡 Daily rhythm", "🏡 Nhịp mỗi ngày", "🏡 Irama harian"),
+        "hdr_b": ("🎉 結業接力", "🎉 Graduation relay", "🎉 Tốt nghiệp", "🎉 Kelulusan"),
+        "body_main": f"""
+    <div id="rhythmStage" class="t2-stage card data-interactive">
+      <h2 id="hdr-rhythm">🏡 每天節奏</h2>
+      <p id="rhythmIntro" class="block-hint"></p>
+      <div class="t2-grid" id="rhythmGrid"></div>
+    </div>
+    <div class="section-card data-interactive" id="gradCard">
+      <h2 id="hdr-grad">🎉 T2 禱告屋結業 → 前往 T3 認信路</h2>
+      <p id="gradIntro" class="block-hint"></p>
+      <p class="action48">
+        <a class="btn-sm" id="linkBackT2" href="../../t4_t2_landing.html">回看 T2 禱告屋</a>
+        <a class="btn-sm primary" id="linkGoT3" href="../../t4_t3_landing.html">前往 T3 認信路</a>
+      </p>
+{_PRAYER_BOX}
+    </div>
+""",
+        "render_js": _storage_fns("b100_t2_l10_prayer", "b100_t2_l10_action48")
+        + _flip_grid_render("rhythm_cards", "rhythmIntro", "rhythmGrid", "flipOpen", "flip")
+        + """
+  function renderRhythmCards() { renderFlipGrid_rhythm_cards(); }
+  function renderGradCard() {
+    var g = pc.grad_card || {};
+    var intro = document.getElementById("gradIntro");
+    if (intro) intro.innerHTML = withBridge(g.intro || {});
+    var t2 = document.getElementById("linkBackT2");
+    if (t2) {
+      t2.textContent = tObj(g.back_t2 || {}, state.lang) || t2.textContent;
+      if (g.href_t2) t2.setAttribute("href", g.href_t2);
+    }
+    var t3 = document.getElementById("linkGoT3");
+    if (t3) {
+      t3.textContent = tObj(g.go_t3 || {}, state.lang) || t3.textContent;
+      if (g.href_t3) t3.setAttribute("href", g.href_t3);
+    }
+    var hdr = document.getElementById("hdr-grad");
+    if (hdr && g.title) hdr.innerHTML = withBridge(g.title);
+    var nxt = document.getElementById("btnNext");
+    if (nxt) { nxt.hidden = true; nxt.style.display = "none"; }
+  }
+"""
+        + _COMMON_RENDER_TAIL,
+        "render_calls": "renderRhythmCards();\n    renderGradCard();\n    renderPrayerCardUI();\n    renderHighlights();\n    renderAction48();\n    updateChildStars();",
+        "bind_extra": r"""
+    var rhythmGrid = document.getElementById("rhythmGrid");
+    if (rhythmGrid) rhythmGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-flip]");
+      if (!btn) return;
+      state.flipOpen = state.flipOpen || {};
+      var id = btn.getAttribute("data-flip");
+      state.flipOpen[id] = !state.flipOpen[id];
+      renderRhythmCards();
+    });
+""",
+    },
 }
 
 base_gen.LESSON_META = LESSON_META
 
 
 def generate_lesson(n: int) -> Path:
-    return base_gen.generate_lesson(n)
+    path = base_gen.generate_lesson(n)
+    meta = LESSON_META[n]
+    if meta.get("hide_next"):
+        text = path.read_text(encoding="utf-8")
+        text = text.replace('id="btnNext"', 'id="btnNext" hidden')
+        path.write_text(text, encoding="utf-8")
+        print(f"Hid next button on {path.name}")
+    return path
+
