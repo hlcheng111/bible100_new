@@ -978,7 +978,12 @@ document.addEventListener("DOMContentLoaded", () => {{
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    # T4-T2-L1 已升 V2.2.1 黃金樣板；重跑本腳本不得覆蓋
+    SKIP_V2 = {"T4-T2-L1"}
     for uid in ALL_IDS:
+        if uid in SKIP_V2:
+            print(f"SKIP {uid} (V2.2.1 shell — use scripts/gen_t4_t2_l1_v2_page.py)")
+            continue
         lesson = LESSONS[uid]
         path = OUT / f"{uid}.html"
         html = render(lesson)

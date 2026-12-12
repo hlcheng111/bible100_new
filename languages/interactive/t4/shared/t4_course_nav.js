@@ -43,13 +43,13 @@
           id: "T4-T1-L5",
           href: "T4-T1-L5.html",
           n: 5,
-          title: q("L5 新生命與門徒", "L5 New Life & Discipleship", "L5 Đời sống mới & Môn đồ", "L5 Hidup Baru & Murid")
+          title: q("L5 佈道法精選／能講", "L5 Evangelism Essentials", "L5 Truyền đạo tinh tuyển", "L5 Pokok Penginjilan")
         },
         {
           id: "T4-T1-L6",
           href: "T4-T1-L6.html",
           n: 6,
-          title: q("L6 傳揚與差遣", "L6 Witness & Sending", "L6 Chứng đạo & Sai đi", "L6 Kesaksian & Pengutusan")
+          title: q("L6 新生活與門訓", "L6 New Life & Discipleship", "L6 Đời sống mới & Môn đồ", "L6 Hidup Baru & Pemuridan")
         }
       ],
       more: [
@@ -68,6 +68,96 @@
         "T4-T1-L4": "../../cn/T4/chapters/chapter4.html",
         "T4-T1-L5": "../../cn/T4/chapters/chapter5.html",
         "T4-T1-L6": "../../cn/T4/chapters/chapter6.html"
+      },
+      chapterLabel: q("舊版備查", "Legacy chapter", "Bản cũ tham khảo", "Bab lama")
+    },
+    t2: {
+      id: "t2",
+      homeHref: "../../t4_t2_landing.html",
+      homeLabel: q("← 回 T2 禱告屋", "← Back to T2 Prayer House", "← Về T2 Nhà Cầu Nguyện", "← Kembali ke Rumah Doa T2"),
+      progressOf: q("第 {n}／10 課 ▾", "Lesson {n} / 10 ▾", "Bài {n}／10 ▾", "Pelajaran {n}／10 ▾"),
+      lessons: [
+        {
+          id: "T4-T2-L1",
+          href: "T4-T2-L1.html",
+          n: 1,
+          title: q("L1 總覽＋天上的父", "L1 Overview & Our Father", "L1 Tổng quan & Cha trên trời", "L1 Ringkasan & Bapa di Surga")
+        },
+        {
+          id: "T4-T2-L2",
+          href: "T4-T2-L2.html",
+          n: 2,
+          title: q("L2 尊名為聖", "L2 Hallowed Be Your Name", "L2 Danh Ngài được tôn thánh", "L2 Dikuduskanlah Nama-Mu")
+        },
+        {
+          id: "T4-T2-L3",
+          href: "T4-T2-L3.html",
+          n: 3,
+          title: q("L3 國度降臨", "L3 Your Kingdom Come", "L3 Nước Ngài đến", "L3 Kerajaan-Mu datang")
+        },
+        {
+          id: "T4-T2-L4",
+          href: "T4-T2-L4.html",
+          n: 4,
+          title: q("L4 旨意成就", "L4 Your Will Be Done", "L4 Ý muốn Ngài được nên", "L4 Jadilah kehendak-Mu")
+        },
+        {
+          id: "T4-T2-L5",
+          href: "T4-T2-L5.html",
+          n: 5,
+          title: q("L5 日用的飲食", "L5 Daily Bread", "L5 Bánh mỗi ngày", "L5 Roti sehari-hari")
+        },
+        {
+          id: "T4-T2-L6",
+          href: "T4-T2-L6.html",
+          n: 6,
+          title: q("L6 免我們的債", "L6 Forgive Our Debts", "L6 Tha nợ chúng tôi", "L6 Ampunilah hutang kami")
+        },
+        {
+          id: "T4-T2-L7",
+          href: "T4-T2-L7.html",
+          n: 7,
+          title: q("L7 不叫我們遇見試探", "L7 Lead Us Not into Temptation", "L7 Đừng để chúng tôi bị cám dỗ", "L7 Jangan bawa kami ke pencobaan")
+        },
+        {
+          id: "T4-T2-L8",
+          href: "T4-T2-L8.html",
+          n: 8,
+          title: q("L8 救我們脫離兇惡", "L8 Deliver Us from Evil", "L8 Cứu chúng tôi khỏi điều ác", "L8 Lepaskan kami dari yang jahat")
+        },
+        {
+          id: "T4-T2-L9",
+          href: "T4-T2-L9.html",
+          n: 9,
+          title: q("L9 頌讚＋阿們", "L9 Doxology & Amen", "L9 Tôn vinh & A-men", "L9 Doksologi & Amin")
+        },
+        {
+          id: "T4-T2-L10",
+          href: "T4-T2-L10.html",
+          n: 10,
+          title: q("L10 禱告生活", "L10 Life of Prayer", "L10 Đời sống cầu nguyện", "L10 Hidup doa")
+        }
+      ],
+      more: [
+        { href: "../../t4_landing.html", title: q("💎 四寶總覽", "💎 Four Treasures", "💎 Bốn Báu", "💎 Empat Harta") },
+        { href: "../../t4_t1_landing.html", title: q("T1 過福音橋", "T1 Gospel Bridge", "T1 Cầu Phúc Âm", "T1 Jembatan Injil") },
+        { href: "../../t4_t2_landing.html", title: q("T2 禱告屋", "T2 Prayer House", "T2 Nhà Cầu Nguyện", "T2 Rumah Doa") },
+        { href: "../../t4_t3_landing.html", title: q("T3 認信路", "T3 Confession Path", "T3 Lộ Trình Xưng Tín", "T3 Jalan Pengakuan") },
+        { href: "../../t4_t4_landing.html", title: q("T4 穿戴架", "T4 Armor Rack", "T4 Giá Mặc Lấy", "T4 Rak Perlengkapan") },
+        { href: "curriculum_table.html", title: q("📋 課綱表", "📋 Curriculum Table", "📋 Bảng Giáo trình", "📋 Tabel Kurikulum") },
+        { href: "../radiant/t4_index.html", title: q("🧰 C 工具箱", "🧰 C Toolbox", "🧰 Hộp công cụ C", "🧰 Kotak Alat C") }
+      ],
+      chapterHrefByLesson: {
+        "T4-T2-L1": "../../cn/T4/chapters/chapter5.html",
+        "T4-T2-L2": "../../cn/T4/chapters/chapter5.html",
+        "T4-T2-L3": "../../cn/T4/chapters/chapter5.html",
+        "T4-T2-L4": "../../cn/T4/chapters/chapter5.html",
+        "T4-T2-L5": "../../cn/T4/chapters/chapter6.html",
+        "T4-T2-L6": "../../cn/T4/chapters/chapter6.html",
+        "T4-T2-L7": "../../cn/T4/chapters/chapter7.html",
+        "T4-T2-L8": "../../cn/T4/chapters/chapter7.html",
+        "T4-T2-L9": "../../cn/T4/chapters/chapter8.html",
+        "T4-T2-L10": "../../cn/T4/chapters/chapter8.html"
       },
       chapterLabel: q("舊版備查", "Legacy chapter", "Bản cũ tham khảo", "Bab lama")
     }
