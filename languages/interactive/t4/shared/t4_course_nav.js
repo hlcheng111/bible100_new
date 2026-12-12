@@ -160,6 +160,96 @@
         "T4-T2-L10": "../../cn/T4/chapters/chapter8.html"
       },
       chapterLabel: q("舊版備查", "Legacy chapter", "Bản cũ tham khảo", "Bab lama")
+    },
+    t3: {
+      id: "t3",
+      homeHref: "../../t4_t3_landing.html",
+      homeLabel: q("← 回 T3 認信路", "← Back to T3 Confession Path", "← Về T3 Lộ Trình Xưng Tín", "← Kembali ke Jalan Pengakuan T3"),
+      progressOf: q("第 {n}／10 課 ▾", "Lesson {n} / 10 ▾", "Bài {n}／10 ▾", "Pelajaran {n}／10 ▾"),
+      lessons: [
+        {
+          id: "T4-T3-L1",
+          href: "T4-T3-L1.html",
+          n: 1,
+          title: q("L1 信經總覽＋動作版", "L1 Creed Overview & Action Version", "L1 Tổng quan Tín điều & Động tác", "L1 Ringkasan Pengakuan Iman & Gestur")
+        },
+        {
+          id: "T4-T3-L2",
+          href: "T4-T3-L2.html",
+          n: 2,
+          title: q("L2 我信上帝（全能的父）", "L2 God the Father Almighty", "L2 Đức Chúa Trời Cha Toàn Năng", "L2 Allah Bapa yang Mahakuasa")
+        },
+        {
+          id: "T4-T3-L3",
+          href: "T4-T3-L3.html",
+          n: 3,
+          title: q("L3 信子：降生到十架", "L3 The Son: Birth to the Cross", "L3 Chúa Con: Giáng sinh đến Thập tự", "L3 Sang Anak: Kelahiran hingga Salib")
+        },
+        {
+          id: "T4-T3-L4",
+          href: "T4-T3-L4.html",
+          n: 4,
+          title: q("L4 信子：復活升天再來", "L4 The Son: Risen, Ascended, Returning", "L4 Chúa Con: Phục sinh, Thăng thiên, Tái lâm", "L4 Sang Anak: Bangkit, Naik, Datang Kembali")
+        },
+        {
+          id: "T4-T3-L5",
+          href: "T4-T3-L5.html",
+          n: 5,
+          title: q("L5 我信聖靈", "L5 I Believe in the Holy Spirit", "L5 Tôi tin Đức Thánh Linh", "L5 Aku Percaya kepada Roh Kudus")
+        },
+        {
+          id: "T4-T3-L6",
+          href: "T4-T3-L6.html",
+          n: 6,
+          title: q("L6 三位一體：同一位神", "L6 The Trinity: One True God", "L6 Ba Ngôi: Một Đức Chúa Trời", "L6 Tritunggal: Satu Allah yang Benar")
+        },
+        {
+          id: "T4-T3-L7",
+          href: "T4-T3-L7.html",
+          n: 7,
+          title: q("L7 聖而公之教會", "L7 The Holy Catholic Church", "L7 Hội Thánh Phổ thông", "L7 Gereja yang Kudus dan Am")
+        },
+        {
+          id: "T4-T3-L8",
+          href: "T4-T3-L8.html",
+          n: 8,
+          title: q("L8 聖徒相通＋罪得赦免", "L8 Communion of Saints & Forgiveness", "L8 Thánh đồ thông công & Tha tội", "L8 Persekutuan Orang Kudus & Pengampunan")
+        },
+        {
+          id: "T4-T3-L9",
+          href: "T4-T3-L9.html",
+          n: 9,
+          title: q("L9 身體復活＋永生", "L9 Resurrection of the Body & Life Everlasting", "L9 Thân thể sống lại & Sự sống đời đời", "L9 Kebangkitan Tubuh & Hidup yang Kekal")
+        },
+        {
+          id: "T4-T3-L10",
+          href: "T4-T3-L10.html",
+          n: 10,
+          title: q("L10 守住核心：全篇複習", "L10 Holding the Core: Full Review", "L10 Giữ vững cốt lõi: Ôn toàn bài", "L10 Memegang Inti: Ulasan Lengkap")
+        }
+      ],
+      more: [
+        { href: "../../t4_landing.html", title: q("💎 四寶總覽", "💎 Four Treasures", "💎 Bốn Báu", "💎 Empat Harta") },
+        { href: "../../t4_t1_landing.html", title: q("T1 過福音橋", "T1 Gospel Bridge", "T1 Cầu Phúc Âm", "T1 Jembatan Injil") },
+        { href: "../../t4_t2_landing.html", title: q("T2 禱告屋", "T2 Prayer House", "T2 Nhà Cầu Nguyện", "T2 Rumah Doa") },
+        { href: "../../t4_t3_landing.html", title: q("T3 認信路", "T3 Confession Path", "T3 Lộ Trình Xưng Tín", "T3 Jalan Pengakuan") },
+        { href: "../../t4_t4_landing.html", title: q("T4 穿戴架", "T4 Armor Rack", "T4 Giá Mặc Lấy", "T4 Rak Perlengkapan") },
+        { href: "curriculum_table.html", title: q("📋 課綱表", "📋 Curriculum Table", "📋 Bảng Giáo trình", "📋 Tabel Kurikulum") },
+        { href: "../radiant/t4_index.html", title: q("🧰 C 工具箱", "🧰 C Toolbox", "🧰 Hộp công cụ C", "🧰 Kotak Alat C") }
+      ],
+      chapterHrefByLesson: {
+        "T4-T3-L1": "../../cn/T4/chapters/chapter9.html",
+        "T4-T3-L2": "../../cn/T4/chapters/chapter9.html",
+        "T4-T3-L3": "../../cn/T4/chapters/chapter10.html",
+        "T4-T3-L4": "../../cn/T4/chapters/chapter10.html",
+        "T4-T3-L5": "../../cn/T4/chapters/chapter11.html",
+        "T4-T3-L6": "../../cn/T4/chapters/chapter11.html",
+        "T4-T3-L7": "../../cn/T4/chapters/chapter11.html",
+        "T4-T3-L8": "../../cn/T4/chapters/chapter12.html",
+        "T4-T3-L9": "../../cn/T4/chapters/chapter12.html",
+        "T4-T3-L10": "../../cn/T4/chapters/chapter12.html"
+      },
+      chapterLabel: q("舊版備查", "Legacy chapter", "Bản cũ tham khảo", "Bab lama")
     }
   };
 

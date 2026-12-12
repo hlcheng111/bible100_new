@@ -902,9 +902,18 @@ document.addEventListener("DOMContentLoaded", () => {{
 """
 
 
+# T4-T3-L1 已升新版單層五分頁殼；重跑本腳本不得覆蓋
+SKIP_V2 = {
+    "T4-T3-L1",
+}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for uid in ALL_IDS:
+        if uid in SKIP_V2:
+            print(f"SKIP {uid} (upgraded shell — use scripts/gen_t4_t3_l*_v2_page.py)")
+            continue
         lesson = LESSONS[uid]
         path = OUT / f"{uid}.html"
         html = render(lesson)
