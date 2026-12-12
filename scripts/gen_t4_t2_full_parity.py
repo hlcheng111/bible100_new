@@ -978,11 +978,19 @@ document.addEventListener("DOMContentLoaded", () => {{
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    # T4-T2-L1～L4 已升 V2.2.1；重跑本腳本不得覆蓋
-    SKIP_V2 = {"T4-T2-L1", "T4-T2-L2", "T4-T2-L3", "T4-T2-L4"}
+    # T4-T2-L1～L7 已升 V2.2.1；重跑本腳本不得覆蓋
+    SKIP_V2 = {
+        "T4-T2-L1",
+        "T4-T2-L2",
+        "T4-T2-L3",
+        "T4-T2-L4",
+        "T4-T2-L5",
+        "T4-T2-L6",
+        "T4-T2-L7",
+    }
     for uid in ALL_IDS:
         if uid in SKIP_V2:
-            print(f"SKIP {uid} (V2.2.1 shell — use scripts/gen_t4_t2_l1_v2_page.py)")
+            print(f"SKIP {uid} (V2.2.1 shell — use scripts/gen_t4_t2_l*_v2_page.py)")
             continue
         lesson = LESSONS[uid]
         path = OUT / f"{uid}.html"
