@@ -1,6 +1,6 @@
 # 信仰四寶（T1–T4）36 課創意總藍圖 ＋ L1 後量產開展路線圖 V1
 
-> **狀態**：V2 大殼路線已記錄在案（2026-12-10）；長母稿外語 A/B 仍待拍板  
+> **狀態**：V2 大殼路線已記錄在案（2026-12-10）；**T1／T2 Gate 封關**；**T4 軍裝 L1–L10 UI 已於 2026-12-14 全柱看齊（Gate 15/15）**；**下期＝Restore 補料＋Tab 遙控器（`tab_maps`）＋路線圖 manifest（先記錄・未開工）**；禁 36 課全重審重改；長母稿外語 A/B 仍待拍板  
 > **規模鎖定**：**36 主線課**（`T1 = 6 / T2 = 10 / T3 = 10 / T4 = 10`）＋ C 層放射工具箱（永不硬塞主線）  
 > **SSOT 對齊**：[Bible100_Vol1_FourPillars_64Lessons_V2.docx](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/Bible100_Vol1_FourPillars_64Lessons_V2.docx)、[T4_V2_SHELL_CASE_LOG.md](file:///C:/Users/hlche/.cursor/bible100_new/docs/governance/T4_V2_SHELL_CASE_LOG.md)、[T1_GOLD_DUAL_PANE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/T1_GOLD_DUAL_PANE_V1.md)、[T2_TRIAGE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t2/T2_TRIAGE_V1.md)、[T3_TRIAGE_V1.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t3/T3_TRIAGE_V1.md)、[T4_TRIAGE_V2.md](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/t4/T4_TRIAGE_V2.md)、`docs/curriculum/t1..t4/L*.md`、[study_pack.schema.json](file:///c:/Users/hlche/.cursor/bible100_new/docs/curriculum/study_pack.schema.json)  
 > **永久護欄**：亮色高對比底色 · `390×844` 零橫向溢出 · 100% 離線 `file://` 可開（禁 `fetch()`、禁外站圖）· 經文鎖死 `js/b100_canon_verses.js`（和合本 `CUV`／`KJV`／`VI 1934`／`ID AYT`，統一用 `不至滅亡`、`警醒`、`阿們`、`盾牌`）· 宗派議題一律標註「依所屬教會立場」· 聖詩僅列歌名與主題方向（不貼版權歌詞）

@@ -133,6 +133,19 @@ ANCHORS: dict[str, list[str]] = {
         r'^[ \t]*<div class="section-card">\s*\n[ \t]*<h2 id="hdr-highlights"',
         r'^[ \t]*<p class="mother-foreign-hint" id="stdMotherHint"',
     ],
+    "T4-T4-L1.html": [
+        r'^[ \t]*<!-- B100-READING-ANCHOR',
+        r'^[ \t]*<div class="section-card">\s*\n[ \t]*<h2 id="hdr-highlights"',
+        r'^[ \t]*<p class="mother-foreign-hint" id="stdMotherHint"',
+    ],
+    **{
+        f"T4-T4-L{n}.html": [
+            r'^[ \t]*<!-- B100-READING-ANCHOR',
+            r'^[ \t]*<div class="section-card">\s*\n[ \t]*<h2 id="hdr-highlights"',
+            r'^[ \t]*<p class="mother-foreign-hint" id="stdMotherHint"',
+        ]
+        for n in range(2, 11)
+    },
     "T4-T3-L2.html": [
         r'^[ \t]*<!-- B100-READING-ANCHOR',
         r'^[ \t]*<div class="section-card">\s*\n[ \t]*<h2 id="hdr-highlights"',

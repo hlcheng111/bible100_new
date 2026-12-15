@@ -1,0 +1,18 @@
+window.B100_READING_I18N = window.B100_READING_I18N || {};
+window.B100_READING_I18N["T4-T4-L2"] = {
+  "en": {
+    "summary": "Full reading",
+    "meta": "~thin draft · ~3 min",
+    "html": "<h2>Helmet of Salvation / L2</h2><section class=\"b100r-sec tone-plain\"><h3>1. Opening</h3><p>Lesson 2 of the armor track: put on Christ piece by piece; battle lies, not people.</p></section><section class=\"b100r-sec tone-plain\"><h3>2. Sunday worship bridge</h3><p>Link this piece to call, sermon, prayer, or sending. Follow your church order.</p></section><section class=\"b100r-sec tone-plain\"><h3>3. Scripture focus</h3><p>Primary verse (KJV): \"There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit.\"</p></section><section class=\"b100r-sec tone-plain\"><h3>4. Learning goal</h3><p>Walk the gesture once, say the take-home line, and know the pastoral boundary.</p></section><section class=\"b100r-sec tone-plain\"><h3>5. Practice cue</h3><p>Stand, follow the lit body map, then pray a short sentence.</p></section><section class=\"b100r-sec tone-plain\"><h3>6. Pastoral care</h3><p>No scare tactics; refer crises; denomination differences follow your church.</p></section><blockquote class=\"b100r-verse\">\"There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit.\"</blockquote>"
+  },
+  "vi": {
+    "summary": "Bai doc",
+    "meta": "~ban nhap · ~3 phut",
+    "html": "<h2>Mão cứu rỗi / Bai 2</h2><section class=\"b100r-sec tone-plain\"><h3>1. Mo dau</h3><p>Bai 2: mac giap theo Christ; danh noi doi, khong danh nguoi.</p></section><section class=\"b100r-sec tone-plain\"><h3>2. Chua Nhat</h3><p>Noi voi goi tho phuong / giang / cau nguyen / chuc phuc. Theo Hoi Thanh ban.</p></section><section class=\"b100r-sec tone-plain\"><h3>3. Kinh Thanh</h3><p>Cau chinh: \"Cho nên hiện nay chẳng còn có sự đoán phạt nào cho những kẻ ở trong Đức Chúa Jêsus Christ;\"</p></section><section class=\"b100r-sec tone-plain\"><h3>4. Muc tieu</h3><p>Lam dong tac mot lan, noi cau mang ve, biet ranh gioi muc vu.</p></section><section class=\"b100r-sec tone-plain\"><h3>5. Dong tac</h3><p>Dung vung, theo so do co the, roi cau ngan.</p></section><section class=\"b100r-sec tone-plain\"><h3>6. Cham soc</h3><p>Khong doa so; chuyen tuyen khi can; lap truong theo Hoi Thanh.</p></section><blockquote class=\"b100r-verse\">\"Cho nên hiện nay chẳng còn có sự đoán phạt nào cho những kẻ ở trong Đức Chúa Jêsus Christ;\"</blockquote>"
+  },
+  "id": {
+    "summary": "Bacaan",
+    "meta": "~draf tipis · ~3 mnt",
+    "html": "<h2>Ketopong Keselamatan / Pelajaran 2</h2><section class=\"b100r-sec tone-plain\"><h3>1. Pembuka</h3><p>Pelajaran 2: kenakan Kristus bagian demi bagian; lawan kebohongan, bukan manusia.</p></section><section class=\"b100r-sec tone-plain\"><h3>2. Ibadah Minggu</h3><p>Hubungkan ke panggilan / khotbah / doa / berkat. Ikuti tata gereja Anda.</p></section><section class=\"b100r-sec tone-plain\"><h3>3. Alkitab</h3><p>Ayat utama: \"Karena itu, sekarang tidak ada lagi penghukuman bagi orang yang ada dalam Yesus Kristus.\"</p></section><section class=\"b100r-sec tone-plain\"><h3>4. Tujuan</h3><p>Lakukan gerakan sekali, ucapkan kalimat bawa pulang, tahu batas pastoral.</p></section><section class=\"b100r-sec tone-plain\"><h3>5. Gerakan</h3><p>Berdiri, ikuti peta tubuh, lalu doa singkat.</p></section><section class=\"b100r-sec tone-plain\"><h3>6. Pendampingan</h3><p>Tanpa takut-takuti; rujuk krisis; perbedaan denominasi mengikuti gereja Anda.</p></section><blockquote class=\"b100r-verse\">\"Karena itu, sekarang tidak ada lagi penghukuman bagi orang yang ada dalam Yesus Kristus.\"</blockquote>"
+  }
+};
