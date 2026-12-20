@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教材校對工作台 · Patch v0 匯出</title>
+  <style>
+    :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --brand:#0b5fa5; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Microsoft YaHei","Segoe UI",sans-serif; background:#f8fafc; color:var(--ink); }
+    .wrap { max-width:1100px; margin:0 auto; padding:16px; }
+    h1 { margin:0 0 6px; font-size:1.25rem; color:var(--brand); }
+    .lead { margin:0 0 12px; color:var(--muted); font-size:13px; }
+    .pill { display:inline-block; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; }
+    .status { margin-left:8px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; background:#e2e8f0; }
+    .status.REVIEWING { background:#dbeafe; color:#1e40af; }
+    .status.READY_FOR_PATCH { background:#d1fae5; color:#065f46; }
+    .status.DRAFT { background:#fef3c7; color:#92400e; }
+    .banner { background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:13px; color:#065f46; }
+    .meta { font-size:12px; color:var(--muted); word-break:break-all; margin-bottom:10px; }
+    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px; }
+    @media (max-width:960px){ .grid3 { grid-template-columns:1fr; } }
+    .col { background:#fff; border:1px solid var(--line); border-radius:12px; min-height:260px; display:flex; flex-direction:column; }
+    .col h2 { margin:0; padding:10px 12px; font-size:13px; border-bottom:1px solid var(--line); }
+    .col .body { padding:10px 12px; flex:1; overflow:auto; font-size:13px; line-height:1.5; white-space:pre-wrap; }
+    textarea.body { width:100%; border:0; resize:vertical; min-height:240px; font-family:inherit; outline:none; white-space:pre-wrap; }
+    mark.b100-gloss { background:#fde68a; padding:0 2px; border-radius:3px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; }
+    .card h2 { margin:0 0 8px; font-size:14px; }
+    label { display:block; font-size:12px; font-weight:700; margin:8px 0 4px; }
+    input, select { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .btn { display:inline-flex; padding:10px 12px; border-radius:8px; font-size:13px; font-weight:700; border:0; cursor:pointer; text-decoration:none; font-family:inherit; }
+    .btn-green { background:#047857; color:#fff; }
+    .btn-primary { background:var(--brand); color:#fff; }
+    .btn-ghost { background:#e2e8f0; color:#0f172a; }
+    .err { color:#b91c1c; font-size:12px; margin-top:6px; }
+    .ok { color:#047857; font-size:12px; margin-top:6px; }
+    code { background:#eff6ff; padding:1px 5px; border-radius:4px; }
+  </style>
+  <script src="../js/b100_lang_draft.js?v=20261202lang_tier03"></script>
+</head>
+<body>
+  <div class="wrap">
+    <h1>教材校對工作台 <span class="pill">機譯≠正式</span> <span class="status DRAFT" id="statusPill">DRAFT</span></h1>
+    <p class="lead">三欄審校 → 匯出 <code>bible100.lang_patch.v0</code> JSON。不自動寫 <code>languages/id</code>；落地請用 Tier‑03（下載 HTML 或本機 <code>apply_lang_patch.py</code>）。</p>
+    <div class="banner">Worker／校對台只輸出 Patch；正式合併須 Gate／人審。Schema：<code>config/i18n/lang_patch.schema.v0.json</code> · 落地：<a href="lang-tier03-apply.html">Tier‑03 產生器</a></div>
+    <p class="meta" id="srcMeta">來源：（載入中）</p>
+
+    <div class="grid3">
+      <section class="col">
+        <h2>① 中文母本（凍結）</h2>
+        <div class="body" id="originalView"></div>
+      </section>
+      <section class="col">
+        <h2>② AI／機譯草稿（參考）</h2>
+        <div class="body" id="draftView"></div>
+      </section>
+      <section class="col">
+        <h2>③ 審核定稿（Patch 唯一來源）</h2>
+        <textarea class="body" id="reviewedEdit" placeholder="在此修訂為可送審定稿…"></textarea>
+      </section>
+    </div>
+
+    <div class="card">
+      <h2>Patch 資訊</h2>
+      <div class="row2">
+        <div>
+          <label for="assetId">asset_id</label>
+          <input id="assetId" placeholder="例：hymn.practical.landing / languages.cn.ot.ch01">
+        </div>
+        <div>
+          <label for="risk">risk_level</label>
+          <select id="risk">
+            <option value="low">low</option>
+            <option value="medium" selected>medium</option>
+            <option value="high">high</option>
+            <option value="critical">critical</option>
+          </select>
+        </div>
+      </div>
+      <label for="allowList">allowed_asset_id_list（逗號分隔，可空）</label>
+      <input id="allowList" placeholder="可填允許改動的資產 id">
+      <label for="tlSel">目標語</label>
+      <select id="tlSel">
+        <option value="id">id · Bahasa Indonesia</option>
+        <option value="en">en · English</option>
+        <option value="vi">vi · Tiếng Việt</option>
+      </select>
+      <div class="btns">
+        <button type="button" class="btn btn-ghost" id="btnFromTranslate">從草稿台重新載入快照</button>
+        <button type="button" class="btn btn-primary" id="btnMarkReady">標記 READY_FOR_PATCH</button>
+        <button type="button" class="btn btn-green" id="btnExport">下載 Patch JSON</button>
+        <a class="btn btn-primary" href="lang-tier03-apply.html">Tier‑03 落地</a>
+        <a class="btn btn-ghost" href="translate.html">回草稿譯</a>
+        <a class="btn btn-ghost" href="../tools/html_editor.html" target="_blank" rel="noopener">HTML 編輯器</a>
+      </div>
+      <div class="err" id="errBox" hidden></div>
+      <div class="ok" id="okBox" hidden></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var D = window.B100LangDraft;
+    var params = new URLSearchParams(location.search);
+    var glossary = null;
+    var status = 'DRAFT';
+    var state = {
+      src_url: params.get('src') || params.get('url') || '',
+      page_title: params.get('title') || '',
+      target_lang: params.get('target_lang') || params.get('tl') || 'id',
+      original_text: '',
+      draft_text: ''
+    };
+
+    var tlSel = document.getElementById('tlSel');
+    if (['en','vi','id'].indexOf(state.target_lang) >= 0) tlSel.value = state.target_lang;
+
+    function setStatus(s) {
+      status = s;
+      var pill = document.getElementById('statusPill');
+      pill.textContent = s;
+      pill.className = 'status ' + s;
+    }
+
+    function escHtml(text) {
+      if (glossary && D) return D.highlightGlossary(text || '', glossary, tlSel.value);
+      var d = document.createElement('div');
+      d.textContent = text || '';
+      return d.innerHTML.replace(/\n/g, '<br>');
+    }
+
+    function render() {
+      document.getElementById('srcMeta').textContent =
+        '來源：' + (state.src_url || '（無）') +
+        (state.page_title ? ' ｜ ' + state.page_title : '');
+      document.getElementById('originalView').innerHTML = escHtml(state.original_text);
+      document.getElementById('draftView').innerHTML = escHtml(state.draft_text);
+      var rev = document.getElementById('reviewedEdit');
+      if (!rev.value && state.draft_text) rev.value = state.draft_text;
+    }
+
+    function loadSnap() {
+      if (!D) return;
+      var snap = D.loadSnapshot();
+      if (!snap) return;
+      if (snap.src_url) state.src_url = snap.src_url;
+      if (snap.page_title) state.page_title = snap.page_title;
+      if (snap.target_lang) {
+        state.target_lang = snap.target_lang;
+        tlSel.value = snap.target_lang;
+      }
+      state.original_text = snap.original_text || state.original_text;
+      state.draft_text = snap.draft_text || state.draft_text;
+      if (snap.status) setStatus(snap.status);
+      else setStatus(state.draft_text ? 'REVIEWING' : 'DRAFT');
+      render();
+    }
+
+    function showErr(msg) {
+      var e = document.getElementById('errBox');
+      var o = document.getElementById('okBox');
+      o.hidden = true;
+      if (!msg) { e.hidden = true; return; }
+      e.hidden = false;
+      e.textContent = msg;
+    }
+    function showOk(msg) {
+      var e = document.getElementById('errBox');
+      var o = document.getElementById('okBox');
+      e.hidden = true;
+      o.hidden = false;
+      o.textContent = msg;
+    }
+
+    document.getElementById('btnFromTranslate').onclick = loadSnap;
+    document.getElementById('btnMarkReady').onclick = function () {
+      var reviewed = document.getElementById('reviewedEdit').value || '';
+      if (!reviewed.trim()) {
+        showErr('審核定稿不可空白');
+        return;
+      }
+      setStatus('READY_FOR_PATCH');
+      showOk('已標記 READY_FOR_PATCH，可下載 Patch');
+    };
+    tlSel.onchange = function () {
+      state.target_lang = tlSel.value;
+      render();
+    };
+
+    document.getElementById('btnExport').onclick = function () {
+      if (!D) return;
+      var reviewed = document.getElementById('reviewedEdit').value || '';
+      var assetId = (document.getElementById('assetId').value || '').trim();
+      var allow = (document.getElementById('allowList').value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!reviewed.trim()) {
+        showErr('審核定稿不可空白');
+        return;
+      }
+      if (!assetId) {
+        showErr('請填 asset_id');
+        return;
+      }
+      setStatus('READY_FOR_PATCH');
+      var patch = D.buildPatchV0({
+        asset_id: assetId,
+        risk_level: document.getElementById('risk').value,
+        status: 'READY_FOR_PATCH',
+        allowed_asset_id_list: allow,
+        src_url: state.src_url,
+        page_title: state.page_title,
+        locale_to: tlSel.value,
+        original_text: state.original_text,
+        draft_text: state.draft_text,
+        reviewed_text: reviewed
+      });
+      var v = D.validatePatchV0(patch);
+      if (!v.ok) {
+        showErr('Patch 驗證失敗：' + v.errors.join(', '));
+        return;
+      }
+      var blob = new Blob([JSON.stringify(patch, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      var safeId = assetId.replace(/[^\w.-]+/g, '_');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lang_patch_v0_' + safeId + '_' + Date.now() + '.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showOk('已下載 Patch JSON。請自行放入 staging／送審；本頁不寫正式資產。');
+      if (D.saveSnapshot) {
+        D.saveSnapshot({
+          src_url: state.src_url,
+          page_title: state.page_title,
+          target_lang: tlSel.value,
+          original_text: state.original_text,
+          draft_text: state.draft_text,
+          reviewed_text: reviewed,
+          status: 'READY_FOR_PATCH',
+          asset_id: assetId,
+          from: 'lang-review-desk'
+        });
+      }
+    };
+
+    if (D && D.loadGlossary) {
+      D.loadGlossary(function (g) { glossary = g; render(); });
+    }
+    loadSnap();
+    if (!state.original_text && !state.draft_text) {
+      setStatus('DRAFT');
+      render();
+    }
+  })();
+  </script>
+</body>
+</html>

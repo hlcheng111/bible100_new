@@ -14,7 +14,22 @@
     'hub.tools': row('工具總覽', 'Tools', 'Tổng quan công cụ', 'Ikhtisar alat'),
     'hub.crm_auto': row('口述預填', 'Prefill', 'Điền trước AI', 'Isi otomatis'),
     'hub.sync': row('⚡ 同步紀錄', '⚡ Sync log', '⚡ Nhật ký đồng bộ', '⚡ Log sinkron'),
-    'hub.lang': row('介面', 'UI', 'Giao diện', 'Antarmuka'),
+    'hub.lang': row('語言', 'Lang', 'Ngôn ngữ', 'Bahasa'),
+    'hub.lang.ui': row('① 介面認路', '① UI wayfinding', '① Giao diện định hướng', '① Antarmuka navigasi'),
+    'hub.lang.draft': row('② 本頁草稿譯', '② Page draft translate', '② Bản dịch nháp trang', '② Terjemahan draf halaman'),
+    'hub.lang.draft_hint': row(
+      '帶入右欄網址 → 機譯／擴充；僅供參考，非正式教材。',
+      'Opens right-pane URL for MT/extension; draft only, not official curriculum.',
+      'Mở URL khung phải để dịch máy; chỉ bản nháp, không phải giáo trình chính thức.',
+      'Buka URL panel kanan untuk terjemahan mesin; draf saja, bukan kurikulum resmi.'
+    ),
+    'hub.lang.review': row('③ 去校對', '③ Human review', '③ Hiệu đính', '③ Koreksi manusia'),
+    'hub.lang.review_hint': row(
+      '中文母本 → 泛譯草稿 → 人審 → languages/… 專頁。',
+      'Chinese source → AI/MT draft → human review → languages/… page.',
+      'Bản gốc Trung → bản nháp → duyệt người → trang languages/…',
+      'Sumber Tionghoa → draf → tinjauan manusia → halaman languages/…'
+    ),
     'hub.search_ph': row('搜入口／課名…', 'Search menus / lessons…', 'Tìm mục lục / bài…', 'Cari menu / pelajaran…'),
     'hub.loading': row('載入中…', 'Loading…', 'Đang tải…', 'Memuat…'),
     'hub.forms.note': row(
