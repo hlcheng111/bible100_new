@@ -161,9 +161,10 @@ function buildLesson(slug) {
   const prevNextNavHtml = `${prevBtn} ${nextBtn}`.trim();
 
   const pillarTagsHtml = lesson.pillarTags
-    .map(
-      (tag) =>
-        `<span class="pillar-tag ${getSemanticTagClass(tag.label)}">${escapeHtml(tag.label)} <small class="en-inline">${escapeHtml(tag.labelEn)}</small></span>`
+    .map((tag) =>
+      useRound2Layout && tag.href
+        ? `<a class="pillar-tag ${getSemanticTagClass(tag.label)}" href="${escapeHtml(tag.href)}">${escapeHtml(tag.label)} <small class="en-inline">${escapeHtml(tag.labelEn)}</small></a>`
+        : `<span class="pillar-tag ${getSemanticTagClass(tag.label)}">${escapeHtml(tag.label)} <small class="en-inline">${escapeHtml(tag.labelEn)}</small></span>`
     )
     .join('\n          ');
 
@@ -174,10 +175,13 @@ function buildLesson(slug) {
     .join('\n          ');
 
   const objectivesHtml = lesson.introCard.objectives
-    .map(
-      (obj) =>
-        `<li>${escapeHtml(obj.text)}<small class="en-sub">${escapeHtml(obj.textEn)}</small></li>`
-    )
+    .map((obj) => {
+      const destLink =
+        useRound2Layout && obj.href
+          ? ` <a class="takeaway-dest-link" href="${escapeHtml(obj.href)}">${escapeHtml(obj.linkLabel || '前往 →')}</a>`
+          : '';
+      return `<li>${escapeHtml(obj.text)}${destLink}<small class="en-sub">${escapeHtml(obj.textEn)}</small></li>`;
+    })
     .join('\n          ');
 
   function renderStudySection(sec) {
@@ -293,11 +297,15 @@ function buildLesson(slug) {
       const qItems = card.keyQuestions.map((q) => `<li>${escapeHtml(q)}</li>`).join('');
       const aItems = card.analysisPoints.map((a) => `<li>${escapeHtml(a)}</li>`).join('');
       const dimStyle = useRound2Layout && card.themeColor ? ` style="--dim-color:${escapeHtml(card.themeColor)};"` : '';
+      const weightTagHtml =
+        !useRound2Layout && card.reportWeightNote
+          ? `<span class="dim-weight-tag">${escapeHtml(card.reportWeightNote)}</span>`
+          : '';
       return `
       <article class="dim-card"${dimStyle}>
         <div class="dim-card-header">
           <h3>${escapeHtml(card.dimension)}<small class="en-sub">${escapeHtml(card.dimensionEn)}</small></h3>
-          <span class="dim-weight-tag">${escapeHtml(card.reportWeightNote)}</span>
+          ${weightTagHtml}
         </div>
         <div class="dim-sublabel">核心提問 <small class="en-inline">Key Questions</small></div>
         <ul>${qItems}</ul>
@@ -353,13 +361,17 @@ function buildLesson(slug) {
     .join('\n');
 
   const extensionsHtml = lesson.extensionsAndHomework.extensions
-    .map(
-      (ext) => `
+    .map((ext) => {
+      const titleHtml =
+        useRound2Layout && ext.url
+          ? `<a href="${escapeHtml(ext.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ext.title)} ↗</a>`
+          : escapeHtml(ext.title);
+      return `
       <div class="scenario-item">
-        <h3>${escapeHtml(ext.title)}<small class="en-sub">${escapeHtml(ext.titleEn)}</small></h3>
+        <h3>${titleHtml}<small class="en-sub">${escapeHtml(ext.titleEn)}</small></h3>
         <p style="margin:0.3rem 0 0;">${escapeHtml(ext.description)}</p>
-      </div>`
-    )
+      </div>`;
+    })
     .join('\n');
 
   const homeworkHtml = lesson.extensionsAndHomework.homework
@@ -386,9 +398,9 @@ function buildLesson(slug) {
   const topbarJumpRowHtml = useRound2Layout
     ? `
         <nav class="topbar-jump-row" aria-label="本課段落跳轉">
-          <a class="jump-link" href="#sing-first">先唱</a>
+          <a class="jump-link" href="#study-body">課文</a>
+          <a class="jump-link" href="#sing-first">詩歌</a>
           <a class="jump-link" href="#score-section">唱譜</a>
-          <a class="jump-link" href="#study-body">正文</a>
           <a class="jump-link" href="#four-dimensions">深析</a>
           <button type="button" id="topbarAppBtn" class="jump-app-btn" aria-expanded="false" aria-controls="topbarAppMenu">附錄 ▾</button>
           <a class="jump-link" href="#extensions-homework">實踐</a>
@@ -402,6 +414,17 @@ function buildLesson(slug) {
           <a href="#appendix-lesson-plan">附錄四：教案</a>
         </div>`
     : '';
+
+  const stageSubHtml = useRound2Layout
+    ? ''
+    : `<span class="stage-sub">${escapeHtml(lesson.stageLabel)}<small class="en-inline">${escapeHtml(lesson.stageLabelEn)}</small></span>`;
+
+  const headerLinkedModulesHtml = useRound2Layout
+    ? ''
+    : `<div class="linked-courses">
+            <strong>聯結科目 <small class="en-inline">Linked Modules</small>：</strong>
+            ${linkedCoursesHtml}
+          </div>`;
 
   const legacyJumpBarHtml = useRound2Layout
     ? ''
@@ -418,14 +441,52 @@ function buildLesson(slug) {
           <a class="jump-pill" href="#glossary">詞彙</a>
         </nav>`;
 
-  const takeawayIntroHtml = useRound2Layout
-    ? `<div class="takeaway-intro-box"><p style="margin:0;">${escapeHtml(lesson.introCard.summary)}<small class="en-sub">${escapeHtml(lesson.introCard.summaryEn)}</small></p></div>`
-    : '';
+  function buildStanzas2to4Html() {
+    if (!lesson.stanzas2to4Note) return '';
+    return `
+          <details class="stanzas-2-4-details">
+            <summary>看第 2–4 節 <small class="en-inline">Stanzas 2–4</small></summary>
+            <p class="stanzas-2-4-note">${escapeHtml(lesson.stanzas2to4Note)}</p>
+          </details>`;
+  }
 
-  const legacyIntroCardHtml = useRound2Layout
-    ? ''
-    : `
-        <!-- 4. 專題介紹（本週管什麼、不管什麼、接哪一課） -->
+  function buildPreDeepContentHtml(isDist) {
+    const singHeadingPrefix = useRound2Layout ? '本課詩歌：' : '這首詩先唱：';
+    const singFirstBlock = `
+        <section id="sing-first" class="sing-first-card" aria-labelledby="singFirstHeading">
+          <div class="sing-first-head">
+            <div>
+              <h2 id="singFirstHeading" class="sing-first-title">${singHeadingPrefix}${escapeHtml(lesson.introCard.coreHymn.title)} <small class="en-inline">${escapeHtml(lesson.introCard.coreHymn.titleEn)} · ${escapeHtml(lesson.introCard.coreHymn.tuneName)}</small></h2>
+              <div class="sing-first-meta">
+                <span><strong>經文：</strong>${escapeHtml(lesson.introCard.scripture.ref)} <small class="en-inline">${escapeHtml(lesson.introCard.scripture.refEn)}</small></span>
+                <span><strong>格律：</strong>${escapeHtml(lesson.introCard.meter)}</span>
+                <span><strong>調／拍：</strong>${escapeHtml(score.keySignature)} · ${escapeHtml(score.timeSignature)}</span>
+              </div>
+            </div>
+            <div class="sing-first-actions">
+              <a class="sing-cta-btn" href="#score-section">看譜／試唱 ↓</a>
+              <a class="sing-sec-btn" href="#four-dimensions">四維深析 ↓</a>
+            </div>
+          </div>
+          <div class="hymn-stanza-box">
+            <div class="hymn-stanza-label">第一節歌詞詩行 <small class="en-inline">Stanza 1 (Sing-Along Lines)</small> · <span class="stanza-status">${escapeHtml(score.proofingStatus)}</span></div>
+            <div class="hymn-stanza-lines">
+              ${hymnStanzaHtml}
+            </div>
+          </div>
+          ${buildStanzas2to4Html()}
+          ${buildOriginalScoreHtml(isDist)}
+        </section>`;
+
+    const takeawayBlock = `
+        <section id="takeaway-three" class="takeaway-strip" aria-labelledby="takeawayHeading">
+          <h2 id="takeawayHeading" class="takeaway-title">本課帶走三句 <small class="en-inline">3 Key Takeaways (20s Scan)</small></h2>
+          <ol class="takeaway-list">
+            ${objectivesHtml}
+          </ol>
+        </section>`;
+
+    const legacyIntroCard = `
         <section id="intro-card" class="topic-focus-card" aria-labelledby="introHeading">
           <h2 id="introHeading" class="section-h2">專題介紹 <small class="en-sub">Topic Scope &amp; Course Connection</small></h2>
           <p class="topic-summary">${escapeHtml(lesson.introCard.summary)}</p>
@@ -435,9 +496,116 @@ function buildLesson(slug) {
           </div>
         </section>`;
 
-  const wrapupStageHtml = useRound2Layout
-    ? `<p class="wrapup-stage-line"><strong>所屬階段：</strong>${escapeHtml(stageEntry.label || lesson.stageLabel)} <small class="en-inline">${escapeHtml(stageEntry.labelEn || lesson.stageLabelEn || '')}</small></p>`
-    : '';
+    const scoreBlock = useRound2Layout
+      ? `
+        <section id="score-section" class="score-section" aria-labelledby="scoreHeading">
+          <div class="score-header-bar">
+            <div>
+              <h2 id="scoreHeading" class="section-h2" style="margin-bottom:0.25rem;">
+                ${escapeHtml(lesson.scoreRef.sectionTitle)}
+                <small class="en-sub">${escapeHtml(lesson.scoreRef.sectionTitleEn)}</small>
+              </h2>
+            </div>
+            <details class="proofing-badge-details">
+              <summary class="proofing-badge" role="status">
+                <span>校對狀態：${escapeHtml(score.proofingStatus)}</span>
+                <small class="en-sub" style="color:inherit;">${escapeHtml(score.proofingStatusEn)}</small>
+              </summary>
+              <div class="proofing-detail-body">
+                <strong>核校說明 <small class="en-inline">Proofing Note</small>：</strong>${escapeHtml(score.proofingNote)}
+              </div>
+            </details>
+          </div>
+
+          <div class="score-meta-strip">
+            <div><strong>曲調名稱 <small class="en-inline">Tune</small></strong><span>${escapeHtml(score.tuneName)}</span></div>
+            <div><strong>調性 <small class="en-inline">Key</small></strong><span>${escapeHtml(score.keySignature)}</span></div>
+            <div><strong>拍號 <small class="en-inline">Time</small></strong><span>${escapeHtml(score.timeSignature)}</span></div>
+            <div><strong>曲式 <small class="en-inline">Form</small></strong><span>${escapeHtml(score.formStructure)}</span></div>
+          </div>
+
+          <div class="score-usage-guide">
+            <div class="score-usage-title">使用說明 <small class="en-inline">How to Use</small></div>
+            <ol>
+              <li>按「播放」，跟著游標和亮起的琴鍵唱。</li>
+              <li>按住琴鍵可以自己試音；開啟「和弦」會同時響三個音。</li>
+              <li>不熟五線譜，可展開下方「看簡譜」。</li>
+            </ol>
+          </div>
+
+          <details class="singing-tips-details">
+            <summary>進階視唱提示 <small class="en-inline">Advanced Singing Tips</small></summary>
+            <p>${escapeHtml(lesson.scoreRef.singingNotes)}</p>
+          </details>
+
+          <div id="hymnScorePlayer"></div>
+        </section>`
+      : `
+        <section id="score-section" class="score-section" aria-labelledby="scoreHeading">
+          <div class="score-header-bar">
+            <div>
+              <h2 id="scoreHeading" class="section-h2" style="margin-bottom:0.25rem;">
+                ${escapeHtml(lesson.scoreRef.sectionTitle)}
+                <small class="en-sub">${escapeHtml(lesson.scoreRef.sectionTitleEn)}</small>
+              </h2>
+            </div>
+            <div class="proofing-badge" role="status">
+              <span>校對狀態：${escapeHtml(score.proofingStatus)}</span>
+              <small class="en-sub" style="color:inherit;">${escapeHtml(score.proofingStatusEn)}</small>
+            </div>
+          </div>
+
+          <div class="score-meta-strip">
+            <div><strong>曲調名稱 <small class="en-inline">Tune</small></strong><span>${escapeHtml(score.tuneName)}</span></div>
+            <div><strong>調性 <small class="en-inline">Key</small></strong><span>${escapeHtml(score.keySignature)}</span></div>
+            <div><strong>拍號 <small class="en-inline">Time</small></strong><span>${escapeHtml(score.timeSignature)}</span></div>
+            <div><strong>曲式 <small class="en-inline">Form</small></strong><span>${escapeHtml(score.formStructure)}</span></div>
+          </div>
+
+          <div class="proofing-note">
+            <strong>核校說明 <small class="en-inline">Proofing Note</small>：</strong>${escapeHtml(score.proofingNote)}
+            <br />
+            <strong>視唱提示 <small class="en-inline">Singing Tip</small>：</strong>${escapeHtml(lesson.scoreRef.singingNotes)}
+          </div>
+
+          <div id="hymnScorePlayer"></div>
+        </section>`;
+
+    const studyLeadHtml = useRound2Layout
+      ? `<div class="lesson-intro-lead">
+            <h2 class="section-h2" style="color:#0f6b4c;">本課導言 <small class="en-sub">Lesson Introduction</small></h2>
+            <p style="margin:0;">${escapeHtml(lesson.introCard.summary)}<small class="en-sub">${escapeHtml(lesson.introCard.summaryEn)}</small></p>
+          </div>`
+      : '';
+
+    const studyBlock = `
+        <section id="study-body" class="study-section" aria-label="研讀正文">
+          ${studyLeadHtml}
+          ${studyBodyHtml}
+          ${footnotesHtml}
+        </section>`;
+
+    if (useRound2Layout) {
+      return [studyBlock, takeawayBlock, singFirstBlock, scoreBlock].join('\n');
+    }
+    return [singFirstBlock, takeawayBlock, legacyIntroCard, scoreBlock, studyBlock].join('\n');
+  }
+
+  const wrapupInnerHtml = useRound2Layout
+    ? `
+          <h2 id="wrapupHeading" class="wrapup-title">下週預告 <small class="en-inline">Next Week Preview</small></h2>
+          <p class="wrapup-stage-line"><strong>所屬階段：</strong>${escapeHtml(stageEntry.label || lesson.stageLabel)} <small class="en-inline">${escapeHtml(stageEntry.labelEn || lesson.stageLabelEn || '')}</small></p>
+          <div class="next-week-box">
+            ${nextWeekPreviewHtml}
+          </div>`
+    : `
+          <h2 id="wrapupHeading" class="wrapup-title">課末複習與下週預告 <small class="en-inline">Lesson Review &amp; Next Week</small></h2>
+          <ol class="wrapup-review-list">
+            ${objectivesHtml}
+          </ol>
+          <div class="next-week-box">
+            ${nextWeekPreviewHtml}
+          </div>`;
 
   const mobileBottomBarHtml = useRound2Layout
     ? ''
@@ -449,14 +617,24 @@ function buildLesson(slug) {
     <a href="#extensions-homework" class="mobile-shortcut-btn">實踐</a>
   </nav>`;
 
+  const fourDimReportBannerHtml = useRound2Layout
+    ? ''
+    : `<div class="report-banner">${escapeHtml(lesson.fourDimensions.reportBadge || '')}</div>`;
+
+  const fourDimFooterNoteHtml = useRound2Layout
+    ? `<p class="four-dim-footer-note">這四個角度也是<a href="./lesson-06.html">第 6 課</a>期中分析報告（佔 25%）的架構。</p>`
+    : '';
+
   const replacements = {
     '{{ROUND2_FLAG}}': useRound2Layout ? '1' : '0',
+    '{{FOUR_DIM_REPORT_BANNER_HTML}}': fourDimReportBannerHtml,
+    '{{FOUR_DIM_FOOTER_NOTE_HTML}}': fourDimFooterNoteHtml,
     '{{TOPBAR_JUMP_ROW_HTML}}': topbarJumpRowHtml,
+    '{{STAGE_SUB_HTML}}': stageSubHtml,
+    '{{HEADER_LINKED_MODULES_HTML}}': headerLinkedModulesHtml,
     '{{LEGACY_JUMP_BAR_HTML}}': legacyJumpBarHtml,
-    '{{TAKEAWAY_INTRO_HTML}}': takeawayIntroHtml,
-    '{{LEGACY_INTRO_CARD_HTML}}': legacyIntroCardHtml,
     '{{APPENDIX_LESSON_PLAN_HTML}}': appendixLessonPlanHtml,
-    '{{WRAPUP_STAGE_HTML}}': wrapupStageHtml,
+    '{{WRAPUP_INNER_HTML}}': wrapupInnerHtml,
     '{{MOBILE_BOTTOM_BAR_HTML}}': mobileBottomBarHtml,
     '{{INLINE_TOKENS_CSS}}': tokensCss,
     '{{INLINE_LESSON_CSS}}': lessonCss,
@@ -503,7 +681,6 @@ function buildLesson(slug) {
     '{{SCORE_JSON}}': JSON.stringify(score),
     '{{FOUR_DIM_TITLE}}': escapeHtml(lesson.fourDimensions.sectionTitle),
     '{{FOUR_DIM_TITLE_EN}}': escapeHtml(lesson.fourDimensions.sectionTitleEn),
-    '{{FOUR_DIM_REPORT_BADGE}}': escapeHtml(lesson.fourDimensions.reportBadge),
     '{{FOUR_DIM_CARDS_HTML}}': fourDimCardsHtml,
     '{{APP1_TITLE}}': escapeHtml(app1.title),
     '{{APP1_TITLE_EN}}': escapeHtml(app1.titleEn),
@@ -541,7 +718,7 @@ function buildLesson(slug) {
     { outPath: path.join(ROOT, 'dist', 'lessons', `${slug}.html`), isDist: true },
   ];
   for (const t of targets) {
-    const finalHtml = output.split('{{HYMNAL_ORIGINAL_HTML}}').join(buildOriginalScoreHtml(t.isDist));
+    const finalHtml = output.split('{{PRE_DEEP_CONTENT_HTML}}').join(buildPreDeepContentHtml(t.isDist));
     fs.mkdirSync(path.dirname(t.outPath), { recursive: true });
     fs.writeFileSync(t.outPath, finalHtml, 'utf8');
     console.log(`Built ${t.outPath} (study=${studyCharCount} chars)`);

@@ -64,7 +64,7 @@ html {
   font-size: 16px;
   background-color: var(--bg-page);
   color: var(--ink-body);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -75,7 +75,7 @@ body {
   line-height: 1.7;
   background-color: var(--bg-page);
   color: var(--ink-body);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1402,10 +1402,10 @@ body.sidebar-collapsed .show-sidebar-btn {
           <li class="week-prose-item" style="border-left-color:#c9892d;">
             <div class="week-prose-top">
               <a class="week-prose-title" href="./lessons/lesson-01.html">第 1 週｜實用聖詩學導論 <small class="en-inline">Introduction to Practical Hymnology</small></a>
-              <span class="week-prose-status is-verified">課文已成稿／譜待終校</span>
+              <span class="week-prose-status is-verified">已依原譜轉錄旋律</span>
             </div>
-            <div class="week-prose-hymn">定錨詩：《堅固保障》Ein feste Burg ist unser Gott（詩篇 46、8.7.8.7.6.6.6.7）</div>
-            <p class="week-prose-takeaway">這週學會「先一詩多學、後一詩多用」的四問框架；下主日就能帶回教會，用聖經與神學眼光檢驗主日選詩，不再只憑好聽或大家熟選歌。</p>
+            <div class="week-prose-hymn">定錨詩：《堅固保障》Ein feste Burg ist unser Gott（詩篇 46、8.7.8.7.6.6.6.6.7）</div>
+            <p class="week-prose-takeaway">這週學會「先一詩多學、後一詩多用」的三大支柱與四維分析；下主日就能帶回教會，用聖經與神學眼光檢驗主日選詩，不再只憑好聽或大家熟選歌。</p>
           </li>
 
           <li class="week-prose-item" style="border-left-color:#c9892d;">
@@ -1662,6 +1662,65 @@ body.sidebar-collapsed .show-sidebar-btn {
       link.addEventListener('click', function () {
         if (window.innerWidth < 1024) closeMobileDrawer();
       });
+    });
+  }
+
+  // Round 2 topbar jump row: Appendix dropdown & Scroll-Spy
+  var appBtn = document.getElementById('topbarAppBtn');
+  var appMenu = document.getElementById('topbarAppMenu');
+  if (appBtn && appMenu) {
+    appBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var opening = appMenu.hidden;
+      appMenu.hidden = !opening;
+      appBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+    appMenu.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        appMenu.hidden = true;
+        appBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!appMenu.hidden && !appMenu.contains(e.target) && e.target !== appBtn) {
+        appMenu.hidden = true;
+        appBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  var jumpLinks = document.querySelectorAll('.topbar-jump-row a.jump-link[href^="#"]');
+  if (jumpLinks.length > 0 && 'IntersectionObserver' in window) {
+    var secIds = [];
+    var linkById = {};
+    jumpLinks.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      if (id) {
+        secIds.push(id);
+        linkById[id] = a;
+      }
+    });
+    var appIds = ['appendix-comparison', 'appendix-multiuse', 'appendix-ai-checklist', 'appendix-lesson-plan'];
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var id = entry.target.id;
+            jumpLinks.forEach(function (l) { l.classList.remove('is-current'); });
+            if (appBtn) appBtn.classList.remove('is-current');
+            if (linkById[id]) {
+              linkById[id].classList.add('is-current');
+            } else if (appIds.indexOf(id) !== -1 && appBtn) {
+              appBtn.classList.add('is-current');
+            }
+          }
+        });
+      },
+      { rootMargin: '-120px 0px -65% 0px', threshold: 0.01 }
+    );
+    secIds.concat(appIds).forEach(function (id) {
+      var target = document.getElementById(id);
+      if (target) observer.observe(target);
     });
   }
 })();

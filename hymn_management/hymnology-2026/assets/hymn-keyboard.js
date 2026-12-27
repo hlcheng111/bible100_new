@@ -38,34 +38,43 @@
   var BLACK_MODS = { 1: true, 3: true, 6: true, 8: true, 10: true };
   var NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 
-  // Computer keyboard mapping (when .hk-board has focus)
   var PC_KEY_TO_MIDI = {
     a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66,
     g: 67, y: 68, h: 69, u: 70, j: 71, k: 72, o: 73, l: 74, p: 75
   };
+
+  var ATTACK_SEC = 0.035;
+  var RELEASE_SEC = 0.095;
+  var SUSTAIN_LEVEL = 0.22;
 
   var sharedAudioCtx = null;
   var masterGain = null;
   var masterLimiter = null;
   var playVoices = [];
 
+  function ensureMasterGraph(ctx) {
+    var limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.setValueAtTime(-14, ctx.currentTime);
+    limiter.knee.setValueAtTime(8, ctx.currentTime);
+    limiter.ratio.setValueAtTime(12, ctx.currentTime);
+    limiter.attack.setValueAtTime(0.003, ctx.currentTime);
+    limiter.release.setValueAtTime(0.15, ctx.currentTime);
+
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.55, ctx.currentTime);
+    limiter.connect(gain);
+    gain.connect(ctx.destination);
+    return { limiter: limiter, gain: gain };
+  }
+
   function getAudioContext() {
     if (!sharedAudioCtx) {
       var AC = global.AudioContext || global.webkitAudioContext;
       if (AC) {
         sharedAudioCtx = new AC();
-        masterLimiter = sharedAudioCtx.createDynamicsCompressor();
-        masterLimiter.threshold.setValueAtTime(-14, sharedAudioCtx.currentTime);
-        masterLimiter.knee.setValueAtTime(8, sharedAudioCtx.currentTime);
-        masterLimiter.ratio.setValueAtTime(12, sharedAudioCtx.currentTime);
-        masterLimiter.attack.setValueAtTime(0.003, sharedAudioCtx.currentTime);
-        masterLimiter.release.setValueAtTime(0.15, sharedAudioCtx.currentTime);
-
-        masterGain = sharedAudioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.55, sharedAudioCtx.currentTime);
-
-        masterLimiter.connect(masterGain);
-        masterGain.connect(sharedAudioCtx.destination);
+        var graph = ensureMasterGraph(sharedAudioCtx);
+        masterLimiter = graph.limiter;
+        masterGain = graph.gain;
       }
     }
     if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
@@ -78,17 +87,20 @@
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
-  // Soft organ voice: fundamental + 2nd, 3rd, 4th harmonics through master limiter
-  function createOrganVoice(midi) {
-    var ctx = getAudioContext();
-    if (!ctx || !masterLimiter) return null;
-    var now = ctx.currentTime;
+  // Click-free organ voice with explicit attack (35ms), sustain anchor, and release (95ms)
+  function createOrganVoice(midi, ctxOverride, destOverride, startDelaySec) {
+    var ctx = ctxOverride || getAudioContext();
+    var dest = destOverride || masterLimiter;
+    if (!ctx || !dest) return null;
+
+    var startAt = ctx.currentTime + Math.max(0, Number(startDelaySec) || 0);
+    var attackEnd = startAt + ATTACK_SEC;
     var freq = midiToFreq(midi);
 
     var env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.24, now + 0.02);
-    env.connect(masterLimiter);
+    env.gain.setValueAtTime(0.0001, startAt);
+    env.gain.linearRampToValueAtTime(SUSTAIN_LEVEL, attackEnd);
+    env.connect(dest);
 
     var harmonics = [
       { mult: 1, type: 'triangle', gain: 0.58 },
@@ -101,43 +113,73 @@
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
       osc.type = h.type;
-      osc.frequency.setValueAtTime(freq * h.mult, now);
-      g.gain.setValueAtTime(h.gain, now);
+      osc.frequency.setValueAtTime(freq * h.mult, startAt);
+      g.gain.setValueAtTime(h.gain, startAt);
       osc.connect(g);
       g.connect(env);
-      osc.start(now);
+      osc.start(startAt);
       return osc;
     });
 
+    var scheduledReleaseStart = null;
+    var stopped = false;
+
+    function estimateGainAt(t) {
+      if (t <= startAt) return 0.0001;
+      if (t < attackEnd) {
+        var frac = (t - startAt) / ATTACK_SEC;
+        return 0.0001 + (SUSTAIN_LEVEL - 0.0001) * frac;
+      }
+      if (scheduledReleaseStart !== null && t >= scheduledReleaseStart) {
+        var relFrac = Math.min(1, (t - scheduledReleaseStart) / RELEASE_SEC);
+        return SUSTAIN_LEVEL * Math.pow(0.0001 / SUSTAIN_LEVEL, relFrac);
+      }
+      return SUSTAIN_LEVEL;
+    }
+
     return {
-      stop: function (delaySec) {
-        var t = ctx.currentTime + (delaySec || 0);
+      midi: midi,
+      // Pre-schedule fade-out starting from SUSTAIN_LEVEL (never from 0)
+      scheduleEnd: function (durSec) {
+        if (stopped) return;
+        var relStart = Math.max(attackEnd + 0.005, startAt + Math.max(0.04, Number(durSec) || 0.4));
+        scheduledReleaseStart = relStart;
+        env.gain.setValueAtTime(SUSTAIN_LEVEL, relStart);
+        env.gain.exponentialRampToValueAtTime(0.0001, relStart + RELEASE_SEC);
+        oscs.forEach(function (osc) { osc.stop(relStart + RELEASE_SEC + 0.02); });
+      },
+      // Immediate smooth fade-out from actual current gain, canceling any prior schedule
+      stopNow: function () {
+        if (stopped) return;
+        stopped = true;
+        var t = ctx.currentTime;
         try {
+          var cur = Math.max(0.0001, estimateGainAt(t));
           env.gain.cancelScheduledValues(t);
-          env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), t);
-          env.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
-          oscs.forEach(function (osc) { osc.stop(t + 0.07); });
+          env.gain.setValueAtTime(cur, t);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + RELEASE_SEC);
+          oscs.forEach(function (osc) { osc.stop(t + RELEASE_SEC + 0.02); });
         } catch (e) {}
       }
     };
   }
 
-  function playTone(midi, durationSec) {
-    var voice = createOrganVoice(midi);
+  function playTone(midi, durationSec, opts) {
+    var options = opts || {};
+    var startDelay = Number(options.startDelay || 0);
+    var voice = createOrganVoice(midi, null, null, startDelay);
     if (!voice) return;
-    // Leave ~45ms articulation gap so repeated notes are clearly separated
-    var rawDur = Number(durationSec) || 0.45;
-    var dur = Math.min(3.5, Math.max(0.08, rawDur - 0.045));
+    var dur = Math.min(3.5, Math.max(0.05, Number(durationSec) || 0.45));
+    voice.scheduleEnd(dur);
     playVoices.push(voice);
-    voice.stop(dur);
     setTimeout(function () {
       var idx = playVoices.indexOf(voice);
       if (idx !== -1) playVoices.splice(idx, 1);
-    }, (dur + 0.12) * 1000);
+    }, (startDelay + dur + RELEASE_SEC + 0.1) * 1000);
   }
 
   function stopAllTones() {
-    playVoices.slice().forEach(function (v) { v.stop(0); });
+    playVoices.slice().forEach(function (v) { v.stopNow(); });
     playVoices = [];
   }
 
@@ -170,16 +212,15 @@
   function createInstance(el, opts) {
     injectStyles();
     var options = opts || {};
-    var startMidi = Number(options.startMidi || 53); // F3
-    var endMidi = Number(options.endMidi || 79);     // G5
+    var startMidi = Number(options.startMidi || 53);
+    var endMidi = Number(options.endMidi || 79);
     var transpose = Number(options.transpose || el.getAttribute('data-transpose') || 0);
     var chordMode = false;
 
-    // Separate playback lights from manual held notes so playback never cuts manual holds
     var playLitSet = {};
     var playTimers = {};
     var manualRefCounts = {};
-    var manualVoices = {}; // tokenId -> { midis: [], voices: [] }
+    var manualVoices = {};
     var heldPcKeys = {};
     var pointerTokens = {};
 
@@ -294,7 +335,7 @@
       var entry = manualVoices[tokenId];
       if (!entry) return;
       delete manualVoices[tokenId];
-      entry.voices.forEach(function (v) { v.stop(0); });
+      entry.voices.forEach(function (v) { v.stopNow(); });
       entry.midis.forEach(function (m) {
         manualRefCounts[m] = Math.max(0, (manualRefCounts[m] || 1) - 1);
         updateVisualState(m);
@@ -307,24 +348,30 @@
       pointerTokens = {};
     }
 
-    function lightUp(midi, durationMs) {
+    function lightUp(midi, durationMs, delayMs) {
       var mNum = Number(midi);
-      if (playTimers[mNum]) {
-        clearTimeout(playTimers[mNum]);
-        delete playTimers[mNum];
-      }
-      playLitSet[mNum] = true;
-      updateVisualState(mNum);
-      if (durationMs && durationMs > 0) {
-        playTimers[mNum] = setTimeout(function () {
-          delete playLitSet[mNum];
+      var activate = function () {
+        if (playTimers[mNum]) {
+          clearTimeout(playTimers[mNum]);
           delete playTimers[mNum];
-          updateVisualState(mNum);
-        }, durationMs);
+        }
+        playLitSet[mNum] = true;
+        updateVisualState(mNum);
+        if (durationMs && durationMs > 0) {
+          playTimers[mNum] = setTimeout(function () {
+            delete playLitSet[mNum];
+            delete playTimers[mNum];
+            updateVisualState(mNum);
+          }, durationMs);
+        }
+      };
+      if (delayMs && delayMs > 0) {
+        setTimeout(activate, delayMs);
+      } else {
+        activate();
       }
     }
 
-    // Clears playback lights only (never interrupts manual holds)
     function clearPlayLights() {
       Object.keys(playTimers).forEach(function (k) {
         clearTimeout(playTimers[k]);
@@ -346,7 +393,6 @@
       applyColors();
     }
 
-    // Pointer hold/release (multi-touch supported)
     board.addEventListener('pointerdown', function (e) {
       var btn = e.target.closest('button[data-midi]');
       if (!btn) return;
@@ -370,7 +416,6 @@
     board.addEventListener('pointercancel', onPointerEnd);
     board.addEventListener('lostpointercapture', onPointerEnd);
 
-    // Computer keyboard hold/release ONLY when board itself is focused
     board.addEventListener('keydown', function (e) {
       if (document.activeElement !== board) return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -430,11 +475,13 @@
   global.HymnKeyboard = {
     mount: function (el, opts) { return createInstance(el, opts); },
     mountAll: mountAll,
-    lightUp: function (el, midi, ms) { var inst = resolveInstance(el); if (inst) inst.lightUp(midi, ms); },
+    lightUp: function (el, midi, ms, delayMs) { var inst = resolveInstance(el); if (inst) inst.lightUp(midi, ms, delayMs); },
     clearPlayLights: function (el) { var inst = resolveInstance(el); if (inst) inst.clearPlayLights(); },
     clearAll: function (el) { var inst = resolveInstance(el); if (inst) inst.clearAll(); },
     setKey: function (el, semi) { var inst = resolveInstance(el); if (inst) inst.setKey(semi); },
     getAudioContext: getAudioContext,
+    ensureMasterGraph: ensureMasterGraph,
+    createOrganVoice: createOrganVoice,
     playTone: playTone,
     stopAllTones: stopAllTones
   };

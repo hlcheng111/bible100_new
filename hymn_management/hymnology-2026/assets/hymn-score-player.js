@@ -69,56 +69,122 @@
   }
 
   // Derive continuous Phrase Rows directly from single-source ABC string
+  function splitBarTokens(bar) {
+    var raw = bar.trim().split(/\s+/).filter(Boolean);
+    var out = [];
+    var inSlur = false;
+    raw.forEach(function (tok) {
+      var opens = (tok.match(/\(/g) || []).length;
+      var closes = (tok.match(/\)/g) || []).length;
+      var clean = tok.replace(/[()]/g, '');
+      // Split beamed eighth-note groups like A/B/ or F/E/ into individual eighth tokens
+      var slashMatches = clean.match(/[\^_=]?[A-Ga-gz]\d*(?:\/\d*)?/g);
+      if (slashMatches && slashMatches.length > 1 && clean.indexOf('/') !== -1) {
+        slashMatches.forEach(function (sub, idx) {
+          var isEighth = sub.indexOf('/') !== -1 || clean.indexOf('/') !== -1;
+          var noteTok = isEighth && sub.indexOf('/') === -1 ? sub + '/' : sub;
+          out.push({
+            tok: noteTok,
+            slurStart: (opens > 0 && idx === 0),
+            slurEnd: (closes > 0 && idx === slashMatches.length - 1),
+            inSlur: inSlur || opens > 0
+          });
+        });
+      } else {
+        out.push({
+          tok: clean,
+          slurStart: opens > 0,
+          slurEnd: closes > 0,
+          inSlur: inSlur || opens > 0
+        });
+      }
+      if (opens > closes) inSlur = true;
+      else if (closes > opens) inSlur = false;
+    });
+    return out;
+  }
+
   function parseAbcToPhraseRows(abcStr) {
-    var rawLines = abcStr.split(/\r?\n/);
     var rows = [];
     var barCounter = 1;
+    var carryMeasure = false;
+    var pos = 0;
+    var rawLines = abcStr.split(/\r?\n/);
+
     for (var i = 0; i < rawLines.length; i++) {
-      var line = rawLines[i].trim();
+      var rawLine = rawLines[i];
+      var lineStart = pos;
+      var lineEnd = pos + rawLine.length;
+      pos = lineEnd + 1;
+
+      var line = rawLine.trim();
       if (!line || /^[A-Za-z]:/.test(line) || line.indexOf('%') === 0) continue;
-      var nextLine = (rawLines[i + 1] || '').trim();
+
+      var nextRaw = rawLines[i + 1] || '';
+      var nextLine = nextRaw.trim();
       var lyricTokens = [];
       if (nextLine.indexOf('w:') === 0) {
         lyricTokens = nextLine.slice(2).trim().split(/\s+/);
+        pos += nextRaw.length + 1;
         i++;
       }
+
+      var endsWithBar = /(?:\||\|\]|\|\||\|:)\s*$/.test(line);
       var bars = line.replace(/\|\]|\|\||\|:/g, '|').split('|').map(function (b) { return b.trim(); }).filter(Boolean);
       if (bars.length === 0) continue;
 
       var startM = barCounter;
-      var endM = barCounter + bars.length - 1;
-      barCounter = endM + 1;
+      var totalBars = bars.length;
+      if (carryMeasure) {
+        barCounter += Math.max(0, totalBars - 1);
+      } else {
+        barCounter += totalBars;
+      }
+      var endM = endsWithBar ? (barCounter - 1) : barCounter;
+      if (!endsWithBar) {
+        barCounter = endM;
+        carryMeasure = true;
+      } else {
+        carryMeasure = false;
+      }
 
       var lyrIdx = 0;
       var cells = [];
       bars.forEach(function (bar, bIdx) {
-        if (bIdx === 0) cells.push({ type: 'barline' });
-        var tokens = bar.split(/\s+/);
-        tokens.forEach(function (tok) {
-          var m = tok.match(/^([\^_=]?[A-Ga-gz])(\d*(?:\/\d+)?)?/);
+        if (bIdx === 0 && !(i > 0 && !endsWithBar && bIdx === 0)) {
+          cells.push({ type: 'barline' });
+        } else if (bIdx > 0) {
+          cells.push({ type: 'barline' });
+        }
+        var items = splitBarTokens(bar);
+        items.forEach(function (item) {
+          var m = item.tok.match(/^([\^_=]?[A-Ga-gz])(\d*\.?\/?\d*)?/);
           if (!m) return;
           var pitch = m[1];
           var dur = m[2] || '';
           var deg = ABC_TO_JIANPU[pitch] || pitch;
+          var isEighth = dur.indexOf('/') !== -1;
           if (dur === '2') deg += '-';
-          else if (dur === '3') deg += '--';
+          else if (dur === '2.' || dur === '3') deg += '--';
           else if (dur === '4') deg += '---';
 
           if (pitch === 'z') {
-            cells.push({ type: 'cell', note: '0', word: '', isRest: true });
+            cells.push({ type: 'cell', note: '0', word: '', isRest: true, isEighth: isEighth, slurStart: item.slurStart, slurEnd: item.slurEnd });
           } else {
             var rawLyr = lyrIdx < lyricTokens.length ? lyricTokens[lyrIdx++] : '';
             var word = rawLyr === '*' ? '—' : rawLyr;
-            cells.push({ type: 'cell', note: deg, word: word, isRest: false });
+            cells.push({ type: 'cell', note: deg, word: word, isRest: false, isEighth: isEighth, slurStart: item.slurStart, slurEnd: item.slurEnd });
           }
         });
-        cells.push({ type: 'barline' });
       });
+      if (endsWithBar) cells.push({ type: 'barline' });
 
       rows.push({
         phraseNo: rows.length + 1,
         startMeasure: startM,
         endMeasure: endM,
+        startChar: lineStart,
+        endChar: lineEnd,
         cells: cells
       });
     }
@@ -138,7 +204,8 @@
     synth: null,
     audioCtx: null,
     timingCallbacks: null,
-    phraseRows: []
+    phraseRows: [],
+    lastEventPitches: []
   };
 
   function getActiveAbc() {
@@ -220,23 +287,32 @@
     state.phraseRows = parseAbcToPhraseRows(abcStr);
     var grid = document.getElementById('jianpuSyncGrid');
     if (!grid) return;
+    var byPhrase = SCORE.phraseMode === 'byPhrase';
+    var phraseLabels = SCORE.phraseLabels || {};
     grid.innerHTML = state.phraseRows.map(function (row, idx) {
       var cellsHtml = (row.cells || []).map(function (c) {
         if (c.type === 'barline') {
           return '<span class="jp-barline" aria-hidden="true">|</span>';
         }
         var restCls = c.isRest ? ' is-rest' : '';
+        var eighthCls = c.isEighth ? ' is-eighth' : '';
+        var prefix = c.slurStart ? '(' : '';
+        var suffix = c.slurEnd ? ')' : '';
         var wordHtml = c.word ? c.word : '&nbsp;';
         return (
-          '<span class="jp-cell' + restCls + '">' +
-            '<span class="jp-note">' + c.note + '</span>' +
+          '<span class="jp-cell' + restCls + eighthCls + '">' +
+            '<span class="jp-note">' + prefix + c.note + suffix + '</span>' +
             '<span class="jp-word">' + wordHtml + '</span>' +
           '</span>'
         );
       }).join('');
+      var rangeText = byPhrase ? ('第 ' + row.phraseNo + ' 句') : ('m.' + row.startMeasure + '–' + row.endMeasure);
+      var labelBadge = byPhrase && phraseLabels[String(row.phraseNo)]
+        ? '<span class="jp-phrase-badge">' + phraseLabels[String(row.phraseNo)] + '</span>'
+        : '';
       return (
-        '<div class="phrase-row" data-row-idx="' + idx + '" data-start="' + row.startMeasure + '" data-end="' + row.endMeasure + '">' +
-          '<div class="phrase-range">第 ' + row.phraseNo + ' 句</div>' +
+        '<div class="phrase-row" data-row-idx="' + idx + '" data-start="' + row.startMeasure + '" data-end="' + row.endMeasure + '" data-start-char="' + row.startChar + '" data-end-char="' + row.endChar + '">' +
+          '<div class="phrase-range">' + labelBadge + '<span>' + rangeText + '</span></div>' +
           '<div class="phrase-content">' +
             '<div class="jp-phrase-cells">' + cellsHtml + '</div>' +
           '</div>' +
@@ -287,16 +363,34 @@
     } catch (e) {}
   }
 
-  function highlightMeasure(mno) {
-    document.querySelectorAll('.phrase-row').forEach(function (el) {
-      var s = Number(el.getAttribute('data-start'));
-      var e = Number(el.getAttribute('data-end'));
-      if (mno >= s && mno <= e) {
-        el.classList.add('is-playing');
-      } else {
-        el.classList.remove('is-playing');
-      }
-    });
+  function highlightByEvent(ev) {
+    var sc = ev && typeof ev.startChar === 'number' ? ev.startChar : null;
+    var mno = ev && ev.measureNumber !== undefined ? (ev.measureNumber + 1) : -1;
+    var rows = document.querySelectorAll('.phrase-row');
+    var matchedByChar = false;
+    if (sc !== null) {
+      rows.forEach(function (el) {
+        var a = Number(el.getAttribute('data-start-char'));
+        var b = Number(el.getAttribute('data-end-char'));
+        if (sc >= a && sc <= b) {
+          el.classList.add('is-playing');
+          matchedByChar = true;
+        } else {
+          el.classList.remove('is-playing');
+        }
+      });
+    }
+    if (!matchedByChar) {
+      rows.forEach(function (el) {
+        var s = Number(el.getAttribute('data-start'));
+        var e = Number(el.getAttribute('data-end'));
+        if (mno >= s && mno <= e) {
+          el.classList.add('is-playing');
+        } else {
+          el.classList.remove('is-playing');
+        }
+      });
+    }
   }
 
   function ensureCursorSvg() {
@@ -356,6 +450,7 @@
   function stopPlayback() {
     state.isPlaying = false;
     state.isPaused = false;
+    state.lastEventPitches = [];
     if (state.synth) {
       try { state.synth.stop(); } catch (e) {}
     }
@@ -368,7 +463,7 @@
       if (kbEl && window.HymnKeyboard.clearPlayLights) window.HymnKeyboard.clearPlayLights(kbEl);
       window.HymnKeyboard.stopAllTones();
     }
-    highlightMeasure(-1);
+    highlightByEvent(null);
     var cursor = document.querySelector('#hymnPaper .abcjs-cursor');
     if (cursor) {
       cursor.setAttribute('x1', 0);
@@ -395,23 +490,29 @@
       cursor.setAttribute('y1', ev.top);
       cursor.setAttribute('y2', ev.top + ev.height);
     }
-    if (ev.measureNumber !== undefined) {
-      highlightMeasure(ev.measureNumber + 1);
+    if (ev.measureNumber !== undefined || typeof ev.startChar === 'number') {
+      highlightByEvent(ev);
     }
     if (kbEl && window.HymnKeyboard) {
       if (window.HymnKeyboard.clearPlayLights) window.HymnKeyboard.clearPlayLights(kbEl);
+      var curPitches = [];
       if (ev.midiPitches && ev.midiPitches.length) {
         ev.midiPitches.forEach(function (p) {
           if (p && typeof p.pitch === 'number') {
             var durSec = Math.min(3.5, Math.max(0.12, ((p.duration || 0.25) * 4) * (60 / state.bpm)));
             var targetPitch = CFG.useOfflineSynth ? (p.pitch + state.transpose) : p.pitch;
+            var isRepeatedSamePitch = state.lastEventPitches.indexOf(targetPitch) !== -1;
+            var startDelay = isRepeatedSamePitch ? 0.04 : 0;
+            var playDur = isRepeatedSamePitch ? Math.max(0.06, durSec - 0.04) : durSec;
+            curPitches.push(targetPitch);
             if (CFG.useOfflineSynth) {
-              window.HymnKeyboard.playTone(targetPitch, durSec);
+              window.HymnKeyboard.playTone(targetPitch, playDur, { startDelay: startDelay });
             }
-            window.HymnKeyboard.lightUp(kbEl, targetPitch, Math.round(durSec * 920));
+            window.HymnKeyboard.lightUp(kbEl, targetPitch, Math.round(playDur * 920), Math.round(startDelay * 1000));
           }
         });
       }
+      state.lastEventPitches = curPitches;
     }
   }
 

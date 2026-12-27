@@ -65,9 +65,9 @@ export function renderGlobalSidebar({ rootDir, activeSlug, isOverview = false, u
           ? useRound2Layout
             ? `
             <div class="sidebar-subnav is-lesson-subnav" aria-label="本課段落">
-              <a href="#sing-first">先唱</a>
+              <a href="#study-body">課文</a>
+              <a href="#sing-first">詩歌</a>
               <a href="#score-section">唱譜</a>
-              <a href="#study-body">正文</a>
               <a href="#four-dimensions">深析</a>
               <a href="#appendix-comparison">附錄</a>
               <a href="#extensions-homework">實踐</a>
