@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 5 課　AI 音樂工程實戰（上）—— 樂譜轉譯、AI 虛擬歌姬與「零門檻學聖詩」｜《實用聖詩學》2026</title>
+  <style>
+:root {
+  --bg-page: #f7f4ec;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efeae0;
+  --bg-tint: #fbf9f4;
+  --ink-primary: #1b2a4a;
+  --ink-body: #1f2937;
+  --ink-muted: #526075;
+  --accent-bronze: #b47b2b;
+  --accent-bronze-soft: #f9f1e2;
+  --border-color: #dfd6c5;
+  --border-strong: #c4b8a1;
+
+  /* Semantic Pillar Colors */
+  --tag-doctrine-bg: #eef4fc;
+  --tag-doctrine-ink: #1e4e8c;
+  --tag-doctrine-border: #bfd4f2;
+
+  --tag-pastoral-bg: #eaf6ef;
+  --tag-pastoral-ink: #1b6b46;
+  --tag-pastoral-border: #b6dfc8;
+
+  --tag-meter-bg: #fdf2e6;
+  --tag-meter-ink: #a85212;
+  --tag-meter-border: #f2cfa8;
+
+  --tag-ai-bg: #f3eefb;
+  --tag-ai-ink: #5b3a8c;
+  --tag-ai-border: #d5c4f0;
+
+  --status-done-bg: #e6f4ea;
+  --status-done-ink: #135d2e;
+  --status-done-border: #a8dab5;
+
+  --badge-warn-bg: #fff3cd;
+  --badge-warn-ink: #664d03;
+  --badge-warn-border: #e6c875;
+
+  --shadow-sm: 0 2px 6px rgba(27, 42, 74, 0.05);
+  --shadow-md: 0 8px 24px rgba(27, 42, 74, 0.08);
+  --font-serif: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", Georgia, serif;
+  --font-kai: "DFKai-SB", "BiauKai", "STKaiti", "KaiTi", "Kaiti TC", "Noto Serif TC", serif;
+  --font-sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --sidebar-width: 260px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--bg-page);
+  color: var(--ink-body);
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.7;
+  background-color: var(--bg-page);
+  color: var(--ink-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Bilingual toggle */
+small.en-sub {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.76em;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+small.en-inline {
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--ink-muted);
+  margin-left: 0.3rem;
+}
+
+body.hide-en small.en-sub,
+body.hide-en small.en-inline {
+  display: none !important;
+}
+
+/* Global App Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.global-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  transition: transform 0.22s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+body.sidebar-collapsed .global-sidebar {
+  transform: translateX(calc(-1 * var(--sidebar-width)));
+}
+
+.sidebar-brand {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-tint);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-brand-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--ink-primary);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.sidebar-collapse-btn {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.28rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.85rem 0.9rem 1.5rem;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.sidebar-overview-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.52rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13.5px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 0.75rem;
+}
+
+.sidebar-overview-btn.is-active {
+  background: var(--ink-primary);
+  color: #ffffff;
+  border-color: var(--ink-primary);
+}
+
+.sidebar-group {
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.sidebar-group summary {
+  padding: 0.48rem 0.7rem;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background: var(--bg-tint);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar-group summary::after {
+  content: "▸";
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.sidebar-group[open] summary::after {
+  content: "▾";
+}
+
+.inpage-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0.45rem;
+}
+
+.inpage-toc a {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-radius: 5px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink-body);
+  text-decoration: none;
+}
+
+.inpage-toc a:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.sidebar-section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin: 0.75rem 0 0.45rem;
+}
+
+.sidebar-week-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-week-list > li {
+  margin-bottom: 0.22rem;
+}
+
+.sidebar-stage-group {
+  margin-bottom: 0.65rem;
+}
+
+.sidebar-stage-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.35rem 0.22rem;
+  border-bottom: 1px dashed var(--border-color);
+  margin-bottom: 0.3rem;
+}
+
+.week-short-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.38rem 0.55rem;
+  border-radius: 7px;
+  text-decoration: none;
+  color: var(--ink-body);
+  font-size: 13px;
+  line-height: 1.38;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.week-short-link:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border-color: var(--border-color);
+}
+
+.week-short-link.is-active {
+  background: var(--ink-primary);
+  color: #ffffff;
+  border-color: var(--ink-primary);
+}
+
+.week-short-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.week-short-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.week-short-hymn {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.week-short-link.is-active .week-short-hymn {
+  color: #dbe6f7;
+}
+
+.week-code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-bronze);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.week-short-link.is-active .week-code {
+  color: #f3d79e;
+}
+
+.sidebar-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  padding: 0.35rem 0.45rem 0.55rem 0.55rem;
+  margin: -0.35rem 0 0.55rem;
+  border-left: 2px solid var(--border-strong);
+  margin-left: 0.45rem;
+}
+
+.sidebar-subnav.is-lesson-subnav {
+  margin: 0.25rem 0 0.3rem 0.45rem;
+  padding: 0.25rem 0.3rem 0.25rem 0.55rem;
+  border-left-color: var(--ink-primary);
+}
+
+.sidebar-subnav a {
+  display: inline-block;
+  padding: 0.16rem 0.46rem;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sidebar-subnav a:hover {
+  background: #0f6b4c;
+  color: #ffffff;
+}
+
+/* Main Workspace Area */
+.app-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.22s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+body.sidebar-collapsed .app-main {
+  margin-left: 0;
+}
+
+/* Top Utility Bar */
+.utility-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.6rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.38rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.topbar-btn:hover {
+  background: #e5decb;
+}
+
+.topbar-btn.primary {
+  background: var(--ink-primary);
+  color: #ffffff;
+  border-color: var(--ink-primary);
+}
+
+.topbar-btn.primary:hover {
+  opacity: 0.92;
+}
+
+.show-sidebar-btn {
+  display: none;
+}
+
+body.sidebar-collapsed .show-sidebar-btn {
+  display: inline-flex;
+}
+
+/* Semantic Pillar Tags */
+.pillar-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.pillar-tag {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.22rem 0.78rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.pillar-tag.tag-doctrine {
+  background: var(--tag-doctrine-bg);
+  color: var(--tag-doctrine-ink);
+  border-color: var(--tag-doctrine-border);
+}
+
+.pillar-tag.tag-pastoral {
+  background: var(--tag-pastoral-bg);
+  color: var(--tag-pastoral-ink);
+  border-color: var(--tag-pastoral-border);
+}
+
+.pillar-tag.tag-meter {
+  background: var(--tag-meter-bg);
+  color: var(--tag-meter-ink);
+  border-color: var(--tag-meter-border);
+}
+
+.pillar-tag.tag-ai {
+  background: var(--tag-ai-bg);
+  color: var(--tag-ai-ink);
+  border-color: var(--tag-ai-border);
+}
+
+/* Content Container */
+.content-wrap {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.75rem 1.75rem 4.5rem;
+}
+
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 42, 74, 0.35);
+  z-index: 45;
+}
+
+.drawer-backdrop.open {
+  display: block;
+}
+
+/* Mobile Responsive (< 1024px & < 768px) */
+@media (max-width: 1023px) {
+  .global-sidebar {
+    transform: translateX(calc(-1 * var(--sidebar-width)));
+  }
+
+  .global-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .app-main {
+    margin-left: 0 !important;
+  }
+
+  .show-sidebar-btn {
+    display: inline-flex !important;
+  }
+
+  .sidebar-collapse-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .utility-topbar {
+    padding: 0.55rem 0.85rem;
+  }
+
+  .content-wrap {
+    padding: 1rem 0.85rem 5rem;
+  }
+}
+
+/* Print */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.65;
+  }
+
+  .global-sidebar,
+  .utility-topbar,
+  .drawer-backdrop,
+  .mobile-bottom-bar,
+  .score-controls {
+    display: none !important;
+  }
+
+  .app-main {
+    margin-left: 0 !important;
+  }
+
+  .content-wrap {
+    max-width: 100%;
+    padding: 0;
+  }
+}
+
+/* 1. Lesson Header (Green Hero Band matching Overview) */
+.lesson-header {
+  background: linear-gradient(135deg, #0f6b4c 0%, #1f8a62 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.35rem;
+  box-shadow: 0 8px 22px rgba(15, 107, 76, 0.16);
+}
+
+.institution-line {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  color: #d7f2e5;
+  margin: 0 0 0.55rem;
+}
+
+.lesson-stage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.65rem;
+}
+
+.stage-badge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0f6b4c;
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 0.22rem 0.78rem;
+}
+
+.stage-sub {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  color: #d7f2e5;
+}
+
+.stage-sub small.en-inline {
+  color: #c2ebd7;
+}
+
+.lesson-header h1 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-kai);
+  font-size: 1.98rem;
+  line-height: 1.32;
+  color: #ffffff;
+}
+
+.lesson-header h1 small.en-sub {
+  color: #d7f2e5;
+}
+
+.lesson-must-learn {
+  margin: 0 0 0.9rem;
+  font-size: 1.06rem;
+  line-height: 1.68;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.lesson-header .pillar-tag {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.lesson-header .pillar-tag small.en-inline {
+  color: #d7f2e5;
+}
+
+.linked-courses {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.3);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: #d7f2e5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  align-items: center;
+}
+
+.linked-courses strong,
+.linked-courses small.en-inline {
+  color: #ffffff;
+}
+
+.linked-courses a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 2. Sing First Card (Core Hymn + Poetic Stanza Lines) */
+.sing-first-card {
+  background: #fdfaf2;
+  border: 1px solid #dfd3ba;
+  border-left: 5px solid var(--accent-bronze);
+  border-radius: 14px;
+  padding: 1.45rem 1.75rem;
+  margin-bottom: 1.35rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.sing-first-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sing-first-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-kai);
+  font-size: 1.38rem;
+  color: #3f2b1d;
+}
+
+.sing-first-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  color: var(--ink-body);
+}
+
+.sing-first-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sing-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  background: #0f6b4c;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+}
+
+.sing-cta-btn:hover {
+  background: #145c3e;
+}
+
+.sing-sec-btn {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  color: #145c3e;
+  border: 1px solid #b8dec6;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.46rem 0.9rem;
+  border-radius: 999px;
+}
+
+.hymn-stanza-box {
+  background: #ffffff;
+  border: 1px solid #e6dcc7;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.hymn-stanza-label {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 0.55rem;
+}
+
+.stanza-status {
+  color: #7a4b1e;
+}
+
+.hymn-stanza-lines {
+  display: grid;
+  gap: 0.35rem;
+  font-family: var(--font-kai);
+  font-size: 1.16rem;
+  line-height: 1.75;
+  color: #1c1917;
+}
+
+.stanza-line {
+  padding-left: 0.65rem;
+  border-left: 2px solid #e4d2ae;
+}
+
+/* 3. Three Key Takeaways Strip */
+.takeaway-strip {
+  background: #eef7f2;
+  border: 1px solid #c5e3d2;
+  border-radius: 12px;
+  padding: 1.25rem 1.65rem;
+  margin-bottom: 1.35rem;
+}
+
+.takeaway-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #0f6b4c;
+}
+
+.takeaway-list {
+  margin: 0;
+  padding-left: 1.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ink-body);
+}
+
+.takeaway-list li {
+  margin-bottom: 0.42rem;
+}
+
+/* 4. Topic Focus Card */
+.topic-focus-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.45rem 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.topic-summary {
+  margin: 0 0 0.45rem;
+  line-height: 1.8;
+}
+
+.topic-scope-line {
+  margin-top: 0.85rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-tint);
+  border-left: 3px solid #1f8a62;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--ink-body);
+}
+
+/* Study Body */
+.study-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 2rem 2.1rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.study-article-block {
+  margin-bottom: 2.15rem;
+  padding-bottom: 1.65rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.study-article-block:last-of-type {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.section-h2 {
+  font-family: var(--font-kai);
+  font-size: 1.48rem;
+  line-height: 1.38;
+  color: var(--ink-primary);
+  margin: 0 0 1rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--ink-primary);
+}
+
+.section-h3 {
+  font-family: var(--font-sans);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent-bronze);
+  margin: 1.45rem 0 0.75rem;
+}
+
+.study-section p {
+  font-family: var(--font-serif);
+  margin: 0 0 1rem;
+  text-align: justify;
+}
+
+.study-section strong {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.study-bullets {
+  margin: 0.65rem 0 1.15rem;
+  padding-left: 1.4rem;
+  line-height: 1.78;
+}
+
+.study-bullets li {
+  margin-bottom: 0.45rem;
+}
+
+.callout-box {
+  background: var(--tag-doctrine-bg);
+  border: 1px solid var(--tag-doctrine-border);
+  border-left: 4px solid var(--ink-primary);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 1.2rem;
+}
+
+.callout-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 0.35rem;
+}
+
+.fn-ref a {
+  font-family: var(--font-sans);
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-decoration: none;
+  padding: 0 0.15rem;
+}
+
+.footnotes-block {
+  margin-top: 1.85rem;
+  padding-top: 1.2rem;
+  border-top: 2px solid var(--border-color);
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.footnotes-block h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+  color: var(--ink-primary);
+}
+
+.footnotes-list {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.footnotes-list li {
+  margin-bottom: 0.45rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.fn-back {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+  text-decoration: none;
+  margin-left: 0.35rem;
+}
+
+/* Interactive Score Player */
+.score-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.score-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.proofing-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--badge-warn-bg);
+  color: var(--badge-warn-ink);
+  border: 1px solid var(--badge-warn-border);
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.score-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  background: var(--bg-tint);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+}
+
+.score-meta-strip div strong {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.proofing-note {
+  background: var(--accent-bronze-soft);
+  border: 1px solid #e6cfa7;
+  border-radius: 6px;
+  padding: 0.7rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  color: var(--ink-body);
+  margin-bottom: 1.15rem;
+}
+
+.score-controls {
+  background: var(--bg-tint);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-family: var(--font-sans);
+}
+
+.ctrl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.sc-btn {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 0.4rem 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sc-btn.primary {
+  background: var(--ink-primary);
+  color: #ffffff;
+  border-color: var(--ink-primary);
+}
+
+.sc-btn[aria-pressed="true"] {
+  background: var(--accent-bronze);
+  color: #ffffff;
+  border-color: var(--accent-bronze);
+}
+
+.sc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--ink-body);
+  font-weight: 600;
+}
+
+.sc-select,
+.sc-select-sm {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink-body);
+}
+
+.abcjs-paper {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: #ffffff;
+  overflow-x: auto;
+}
+
+.abcjs-cursor {
+  stroke: #c62828;
+  stroke-width: 2px;
+}
+
+.jianpu-sync-box {
+  margin-top: 1rem;
+  padding: 0.95rem 1.1rem;
+  background: var(--bg-tint);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent-bronze);
+  border-radius: 8px;
+}
+
+.jianpu-sync-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  margin-bottom: 0.65rem;
+}
+
+.jianpu-sync-tip {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.jianpu-sync-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.phrase-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--ink-primary);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.phrase-row.is-playing {
+  border-left-color: var(--accent-bronze);
+  background: var(--accent-bronze-soft);
+}
+
+.phrase-range {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.phrase-content {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.phrase-jianpu {
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.phrase-lyrics {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  color: var(--ink-body);
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Four Dimensions */
+.four-dim-section {
+  margin-bottom: 1.75rem;
+}
+
+.report-banner {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--accent-bronze);
+  border-radius: 6px;
+  padding: 0.28rem 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.four-dim-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.dim-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 5px solid var(--ink-primary);
+  border-radius: 10px;
+  padding: 1.3rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.dim-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.dim-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--ink-primary);
+}
+
+.dim-weight-tag {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  background: var(--bg-subtle);
+  color: var(--accent-bronze);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+  font-weight: 600;
+}
+
+.dim-sublabel {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin: 0.6rem 0 0.25rem;
+}
+
+.dim-card ul {
+  margin: 0 0 0.45rem;
+  padding-left: 1.25rem;
+}
+
+/* Appendices, Homework & Glossary */
+.appendix-card,
+.homework-section,
+.glossary-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.55rem 1.8rem;
+  margin-bottom: 1.65rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.glossary-section {
+  border-top: 4px solid var(--accent-bronze);
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  margin-top: 0.8rem;
+}
+
+.comparison-table th,
+.comparison-table td {
+  border: 1px solid var(--border-color);
+  padding: 0.68rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.comparison-table th {
+  background: var(--bg-subtle);
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+.scenario-list,
+.track-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.scenario-item,
+.track-item,
+.hw-item {
+  background: var(--bg-tint);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1rem 1.15rem;
+}
+
+.hw-item {
+  border-left: 4px solid var(--accent-bronze);
+}
+
+.scenario-item h3,
+.track-item h3,
+.hw-item h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--ink-primary);
+}
+
+.checklist-items {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+}
+
+.checklist-items li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-top: 0.95rem;
+}
+
+.glossary-item {
+  background: var(--bg-tint);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.9rem 1.05rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.glossary-item:target {
+  border-color: var(--ink-primary);
+  background: var(--tag-doctrine-bg);
+}
+
+.glossary-term {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink-primary);
+  margin-bottom: 0.3rem;
+}
+
+.glossary-def {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.68;
+}
+
+.lesson-timeline {
+  list-style: none;
+  margin: 0.85rem 0 1rem;
+  padding: 0 0 0 1.1rem;
+  border-left: 3px solid #1f8a62;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lesson-timeline li {
+  position: relative;
+  padding: 0.5rem 0.85rem;
+  background: #f8fbf9;
+  border: 1px solid #d5eadc;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.lesson-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -1.48rem;
+  top: 0.95rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1f8a62;
+  border: 2px solid #ffffff;
+}
+
+/* 8. Lesson Wrap-Up & Next Week Preview */
+.wrapup-band {
+  background: #eef7f2;
+  border: 1px solid #c5e3d2;
+  border-radius: 12px;
+  padding: 1.45rem 1.75rem;
+  margin-bottom: 1.65rem;
+}
+
+.wrapup-title {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-kai);
+  font-size: 1.28rem;
+  color: #0f6b4c;
+}
+
+.wrapup-review-list {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.next-week-box {
+  padding: 0.8rem 1.05rem;
+  background: #ffffff;
+  border: 1px solid #c5e3d2;
+  border-left: 4px solid #0f6b4c;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+}
+
+.next-week-box a {
+  color: #0f6b4c;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Mobile Bottom Bar */
+.lesson-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  margin-bottom: 1.35rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.jump-bar-label {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-right: 0.2rem;
+}
+
+.jump-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.jump-pill:hover {
+  background: #0f6b4c;
+  border-color: #0f6b4c;
+  color: #ffffff;
+}
+
+@media print {
+  .lesson-jump-bar,
+  .score-advanced-ctrl {
+    display: none !important;
+  }
+}
+
+.score-advanced-ctrl {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.score-advanced-ctrl summary {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 0.25rem 0;
+}
+
+.jp-phrase-cells {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.22rem 0.35rem;
+}
+
+.jp-barline {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  color: var(--ink-muted);
+  padding: 0 0.15rem;
+  line-height: 1.35;
+}
+
+.jp-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 1.45rem;
+}
+
+.jp-note {
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.jp-cell.is-rest .jp-note {
+  color: var(--ink-muted);
+}
+
+.jp-word {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--ink-body);
+  line-height: 1.35;
+  margin-top: 0.12rem;
+}
+
+.mobile-bottom-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-strong);
+  padding: 0.48rem 0.75rem;
+  gap: 0.55rem;
+}
+
+.mobile-shortcut-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.mobile-shortcut-btn.primary {
+  background: var(--ink-primary);
+  color: #ffffff;
+  border-color: var(--ink-primary);
+}
+
+@media (max-width: 767px) {
+  .mobile-bottom-bar {
+    display: flex;
+  }
+
+  .lesson-header,
+  .sing-first-card,
+  .takeaway-strip,
+  .topic-focus-card,
+  .study-section,
+  .score-section,
+  .appendix-card,
+  .homework-section,
+  .wrapup-band,
+  .glossary-section {
+    padding: 1.15rem 1rem;
+  }
+
+  .lesson-header h1 {
+    font-size: 1.48rem;
+  }
+
+  .intro-meta-grid,
+  .score-meta-strip,
+  .glossary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .comparison-table,
+  .comparison-table thead,
+  .comparison-table tbody,
+  .comparison-table th,
+  .comparison-table td,
+  .comparison-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .comparison-table thead {
+    display: none;
+  }
+
+  .comparison-table tr {
+    margin-bottom: 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-tint);
+    padding: 0.4rem 0.6rem;
+  }
+
+  .comparison-table td {
+    border: none;
+    border-bottom: 1px dashed var(--border-color);
+    padding: 0.42rem 0.25rem;
+  }
+
+  .comparison-table td:last-child {
+    border-bottom: none;
+  }
+
+  .comparison-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 0.15rem;
+  }
+}
+
+  </style>
+  <script src="../assets/abcjs-basic-min.js"></script>
+</head>
+<body data-lesson-slug="lesson-05">
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 全局固定側欄（12 週樹狀目錄 + 本課章節 + Bible100 入口） -->
+    
+  <aside id="globalSidebar" class="global-sidebar" aria-label="課程導覽">
+    <div class="sidebar-brand">
+      <a class="sidebar-brand-title" href="../index.html">《實用聖詩學》2026</a>
+      <button type="button" id="sidebarCollapseBtn" class="sidebar-collapse-btn" title="收合側欄">◀ 收合</button>
+    </div>
+    <div class="sidebar-scroll">
+      <a class="sidebar-overview-btn" href="../index.html">
+        <span>課程總覽</span>
+        <span>⌂</span>
+      </a>
+      
+      <div class="sidebar-section-label">12 週課題</div>
+      
+      <div class="sidebar-stage-group">
+        <div class="sidebar-stage-title">先懂信仰</div>
+        <ul class="sidebar-week-list">
+          
+          <li data-week="1" class="">
+            <a class="week-short-link" href="./lesson-01.html">
+              <span class="week-code">W01</span>
+              <span class="week-short-text">
+                <span class="week-short-title">實用聖詩學導論</span>
+                <span class="week-short-hymn">《堅固保障》</span>
+              </span>
+            </a>
+            
+          </li>
+          <li data-week="2" class="">
+            <a class="week-short-link" href="./lesson-02.html">
+              <span class="week-code">W02</span>
+              <span class="week-short-text">
+                <span class="week-short-title">經文如何變成詩</span>
+                <span class="week-short-hymn">《太初父神生聖子》</span>
+              </span>
+            </a>
+            
+          </li>
+          <li data-week="3" class="">
+            <a class="week-short-link" href="./lesson-03.html">
+              <span class="week-code">W03</span>
+              <span class="week-short-text">
+                <span class="week-short-title">格律與換曲</span>
+                <span class="week-short-hymn">《千古保障》</span>
+              </span>
+            </a>
+            
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-stage-group">
+        <div class="sidebar-stage-title">拆開詞曲</div>
+        <ul class="sidebar-week-list">
+          
+          <li data-week="4" class="">
+            <a class="week-short-link" href="./lesson-04.html">
+              <span class="week-code">W04</span>
+              <span class="week-short-text">
+                <span class="week-short-title">曲調與適唱度</span>
+                <span class="week-short-hymn">《聖哉三一》</span>
+              </span>
+            </a>
+            
+          </li>
+          <li data-week="5" class="is-active-week">
+            <a class="week-short-link is-active" href="./lesson-05.html">
+              <span class="week-code">W05</span>
+              <span class="week-short-text">
+                <span class="week-short-title">AI 先審後用</span>
+                <span class="week-short-hymn">《耶穌恩友》</span>
+              </span>
+            </a>
+            
+            <div class="sidebar-subnav is-lesson-subnav" aria-label="本課段落">
+              <a href="#sing-first">先唱</a>
+              <a href="#intro-card">本週門</a>
+              <a href="#score-section">唱譜</a>
+              <a href="#study-body">正文</a>
+              <a href="#extensions-homework">實踐</a>
+              <a href="#lesson-wrapup">回訪</a>
+            </div>
+          </li>
+          <li data-week="6" class="">
+            <a class="week-short-link" href="./lesson-06.html">
+              <span class="week-code">W06</span>
+              <span class="week-short-text">
+                <span class="week-short-title">四維期中報告</span>
+                <span class="week-short-hymn">《奇異恩典》</span>
+              </span>
+            </a>
+            
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-stage-group">
+        <div class="sidebar-stage-title">用在現場</div>
+        <ul class="sidebar-week-list">
+          
+          <li data-week="7" class="">
+            <a class="week-short-link" href="./lesson-07.html">
+              <span class="week-code">W07</span>
+              <span class="week-short-text">
+                <span class="week-short-title">詩班領航會眾</span>
+                <span class="week-short-hymn">《讚美上主》</span>
+              </span>
+            </a>
+            
+          </li>
+          <li data-week="8" class="">
+            <a class="week-short-link" href="./lesson-08.html">
+              <span class="week-code">W08</span>
+              <span class="week-short-text">
+                <span class="week-short-title">樂器託人聲</span>
+                <span class="week-short-hymn">《萬福源頭》</span>
+              </span>
+            </a>
+            
+          </li>
+          <li data-week="9" class="">
+            <a class="week-short-link" href="./lesson-09.html">
+              <span class="week-code">W09</span>
+              <span class="week-short-text">
+                <span class="week-short-title">詩班與樂團協同</span>
+                <span class="week-short-hymn">《你真偉大》</span>
+              </span>
+            </a>
+            
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-stage-group">
+        <div class="sidebar-stage-title">華人與展演</div>
+        <ul class="sidebar-week-list">
+          
+          <li data-week="10" class="">
+            <a class="week-short-link" href="./lesson-10.html">
+              <span class="week-code">W10</span>
+              <span class="week-short-text">
+                <span class="week-short-title">母語與倒字</span>
+                <span class="week-short-hymn">《清晨歌》</span>
+              </span>
+            </a>
+            
+          </li>
+          <li data-week="11" class="">
+            <a class="week-short-link" href="./lesson-11.html">
+              <span class="week-code">W11</span>
+              <span class="week-short-text">
+                <span class="week-short-title">哀歌與真安慰</span>
+                <span class="week-short-hymn">《我心靈得安寧》</span>
+              </span>
+            </a>
+            
+          </li>
+          <li data-week="12" class="">
+            <a class="week-short-link" href="./lesson-12.html">
+              <span class="week-code">W12</span>
+              <span class="week-short-text">
+                <span class="week-short-title">展演與差遣</span>
+                <span class="week-short-hymn">《三一頌》</span>
+              </span>
+            </a>
+            
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+    <div class="app-main">
+      <!-- 頂部功能列 -->
+      <header class="utility-topbar">
+        <div class="topbar-left">
+          <button type="button" id="showSidebarBtn" class="topbar-btn show-sidebar-btn" aria-label="開啟課程導覽">☰ 目錄</button>
+          <a class="topbar-btn" href="../index.html">← 課程總覽</a>
+          <a class="topbar-btn" href="./lesson-04.html">← 第 4 課</a> <a class="topbar-btn primary" href="./lesson-06.html">第 6 課 →</a>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="langToggleBtn" class="topbar-btn" aria-pressed="false">隱藏英文副標</button>
+          <button type="button" class="topbar-btn" onclick="window.print()">列印／PDF</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- 1. 課首帶（與總覽同色系深綠英雄帶） -->
+        <section class="lesson-header" aria-labelledby="lessonTitle">
+          <p class="institution-line">香港國際音樂學校 <small class="en-inline">Hong Kong International Institute of Music</small>｜《實用聖詩學》教材 2026</p>
+          <div class="lesson-stage-row">
+            <span class="stage-badge">W05 · 第二站｜拆開詞曲</span>
+            <span class="stage-sub">第二階段：一詩多學與四維拆解｜第 5 週<small class="en-inline">Stage II: Multi-Disciplinary Study &amp; 4D Analysis | Week 5</small></span>
+          </div>
+          <h1 id="lessonTitle">第 5 課　AI 音樂工程實戰（上）—— 樂譜轉譯、AI 虛擬歌姬與「零門檻學聖詩」<small class="en-sub">Lesson 5: AI Music Engineering in Action I — Score Translation, Virtual Vocalists &amp; Zero-Threshold Hymn Learning</small></h1>
+          <p class="lesson-must-learn">這週學會 OMR／MusicXML 結構轉譯與虛擬歌姬導唱製作；回到教會就能產出大字簡譜與分部音檔，幫不識五線譜的會友開口唱。</p>
+          <div class="pillar-tags">
+            <span class="pillar-tag tag-ai">AI 賽道一：樂譜轉譯 <small class="en-inline">AI Track 1: Score Translation</small></span>
+          <span class="pillar-tag tag-ai">AI 賽道二：虛擬歌姬 <small class="en-inline">AI Track 2: Virtual Vocalist</small></span>
+          <span class="pillar-tag tag-doctrine">零門檻學聖詩 <small class="en-inline">Zero-Threshold Learning</small></span>
+          <span class="pillar-tag tag-doctrine">抗折舊工作流 <small class="en-inline">Anti-Obsolescence Workflow</small></span>
+          </div>
+          <div class="linked-courses">
+            <strong>聯結科目 <small class="en-inline">Linked Modules</small>：</strong>
+            <a href="https://bible100.lovestoblog.com/hymn_management/practical_hymnology/disciplines/A01-1-score-reading.html" target="_blank" rel="noopener noreferrer">A01.1 讀譜 Score Reading ↗</a>
+          <a href="https://bible100.lovestoblog.com/hymn_management/practical_hymnology/disciplines/D01-4-song-leading.html" target="_blank" rel="noopener noreferrer">D01.4 領詩 Song Leading ↗</a>
+          </div>
+        </section>
+
+        <!-- 本課頁內跳轉列 -->
+        <nav class="lesson-jump-bar" aria-label="本課段落跳轉">
+          <span class="jump-bar-label">本課跳轉</span>
+          <a class="jump-pill" href="#sing-first">先唱</a>
+          <a class="jump-pill" href="#intro-card">本週門</a>
+          <a class="jump-pill" href="#score-section">唱譜</a>
+          <a class="jump-pill" href="#study-body">正文</a>
+          <a class="jump-pill" href="#extensions-homework">實踐</a>
+          <a class="jump-pill" href="#lesson-wrapup">回訪</a>
+          <a class="jump-pill" href="#glossary">詞彙</a>
+        </nav>
+
+        <!-- 2. 這首詩先唱（詩名、調名、經文、格律、第一節詩行＋看譜／試唱） -->
+        <section id="sing-first" class="sing-first-card" aria-labelledby="singFirstHeading">
+          <div class="sing-first-head">
+            <div>
+              <h2 id="singFirstHeading" class="sing-first-title">這首詩先唱：《耶穌恩友》 <small class="en-inline">What a Friend We Have in Jesus · CONVERSE (1868)</small></h2>
+              <div class="sing-first-meta">
+                <span><strong>經文：</strong>約翰福音 15:13–15；馬太福音 11:28–30；腓立比書 4:6–7 <small class="en-inline">John 15:13–15; Matthew 11:28–30; Philippians 4:6–7</small></span>
+                <span><strong>格律：</strong>8.7.8.7.D（雙倍四行體）</span>
+                <span><strong>調／拍：</strong>C 大調 (C Major) · 4/4</span>
+              </div>
+            </div>
+            <div class="sing-first-actions">
+              <a class="sing-cta-btn" href="#score-section">看譜／試唱 ↓</a>
+              <a class="sing-sec-btn" href="#four-dimensions">四維深析 ↓</a>
+            </div>
+          </div>
+          <div class="hymn-stanza-box">
+            <div class="hymn-stanza-label">第一節歌詞詩行 <small class="en-inline">Stanza 1 (Sing-Along Lines)</small> · <span class="stanza-status">尚未匯入完整譜檔，僅提供參考音高</span></div>
+            <div class="hymn-stanza-lines">
+              <div class="stanza-line">耶穌是我至好朋友</div>
+              <div class="stanza-line">擔當我罪</div>
+              <div class="stanza-line">與憂愁</div>
+              <div class="stanza-line">何等權利</div>
+              <div class="stanza-line">能將萬事</div>
+              <div class="stanza-line">帶到主前</div>
+              <div class="stanza-line">去祈求</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 本課帶走三句（20 秒速覽） -->
+        <section id="takeaway-three" class="takeaway-strip" aria-labelledby="takeawayHeading">
+          <h2 id="takeawayHeading" class="takeaway-title">本課帶走三句 <small class="en-inline">3 Key Takeaways (20s Scan)</small></h2>
+          <ol class="takeaway-list">
+            <li>實作 AI 聖樂賽道一：透過 OMR 與 MusicXML 將紙本聖詩轉為可移調、可產出簡譜的結構化樂譜資料。<small class="en-sub">Execute AI Track 1 by translating paper hymn scores into transposable MusicXML and Jianpu structures.</small></li>
+          <li>實作 AI 聖樂賽道二：運用 AI 虛擬歌姬與分軌分離技術生成 S/A/T/B 分部導唱音軌，並修正呼吸與咬字瑕疵。<small class="en-sub">Execute AI Track 2 using virtual vocalists and stem separation to generate part-learning tracks with human breath/diction fixes.</small></li>
+          <li>設計一套「零門檻學聖詩」會友學習包（大字簡譜＋視覺音高圖＋一分鐘導讀＋導唱音檔）。<small class="en-sub">Build a complete Zero-Threshold Hymn Learning Package combining Jianpu, visual pitch graphs, a brief intro, and vocal stems.</small></li>
+          </ol>
+        </section>
+
+        <!-- 4. 專題介紹（本週管什麼、不管什麼、接哪一課） -->
+        <section id="intro-card" class="topic-focus-card" aria-labelledby="introHeading">
+          <h2 id="introHeading" class="section-h2">專題介紹 <small class="en-sub">Topic Scope &amp; Course Connection</small></h2>
+          <p class="topic-summary">本課進入「AI 聖樂四大音樂工程」的前半段實戰（賽道一與賽道二）。針對教會實務中「紙譜難以跨調編輯」與「會友不識五線譜」兩大痛點，我們以親切易唱的《耶穌恩友》（What a Friend We Have in Jesus / CONVERSE）為實作載體，演練如何以 OMR 光學辨識與 MusicXML 轉譯樂譜結構、運用 AI 虛擬歌姬產出分部導唱音軌，並建構「零門檻學聖詩」學習包。</p>
+          <p><small class="en-sub">Entering the first half of AI Sacred-Music Engineering (Tracks 1 &amp; 2), Lesson 5 addresses two practical church challenges: rigid paper scores and non-score-reading congregations. Using &#39;What a Friend We Have in Jesus&#39; (CONVERSE), students practice OMR/MusicXML score translation, AI virtual-vocalist stem generation, and building Zero-Threshold Hymn Learning Packages.</small></p>
+          <div class="topic-scope-line">
+            <strong>所屬階段：</strong>第 4–6 週｜拆開詞、曲、經文與牧養<br /><strong>課程銜接：</strong>本課完成後，下一課（第 6 週）將進入「「一詩多用」核心理念與事工場景矩陣（期中四維報告）」
+          </div>
+        </section>
+
+        <!-- 6. 互動樂譜與簡譜（上移至專題介紹之後、長文之前） -->
+        <section id="score-section" class="score-section" aria-labelledby="scoreHeading">
+          <div class="score-header-bar">
+            <div>
+              <h2 id="scoreHeading" class="section-h2" style="margin-bottom:0.25rem;">
+                核心聖詩唱譜與五線／簡譜對照
+                <small class="en-sub">Core Hymn Score &amp; Staff/Jianpu Alignment</small>
+              </h2>
+            </div>
+            <div class="proofing-badge" role="status">
+              <span>校對狀態：尚未匯入完整譜檔，僅提供參考音高</span>
+              <small class="en-sub" style="color:inherit;">Reference Pitch Only (Full Score Pending Import)</small>
+            </div>
+          </div>
+
+          <div class="score-meta-strip">
+            <div><strong>曲調名稱 <small class="en-inline">Tune</small></strong><span>CONVERSE</span></div>
+            <div><strong>調性 <small class="en-inline">Key</small></strong><span>C 大調 (C Major)</span></div>
+            <div><strong>拍號 <small class="en-inline">Time</small></strong><span>4/4</span></div>
+            <div><strong>曲式 <small class="en-inline">Form</small></strong><span>AABA 二段雙倍體（8.7.8.7.D）：旋律極具歌唱性與重複度，五音為主輔以自然音級，零門檻易學</span></div>
+          </div>
+
+          <div class="proofing-note">
+            <strong>核校說明 <small class="en-inline">Proofing Note</small>：</strong>本唱譜依 Charles C. Converse 1868 年 CONVERSE 曲調整理為 C 大調 4/4 拍對照版，供第 8 課「向下扎根」零門檻會眾學習包與 AI 賽道二導唱分軌實作；正式刊印前須依指定教會詩本完成終校。
+            <br />
+            <strong>視唱提示 <small class="en-inline">Singing Tip</small>：</strong>請對照《耶穌恩友》8 小節五線譜與首調簡譜，檢視如何將其轉製為「零門檻學聖詩」大字簡譜卡與 AI 虛擬歌姬導唱音軌，並特別留意每兩小節結尾的換氣氣口。
+          </div>
+
+          <div id="hymnScorePlayer"></div>
+        </section>
+
+        <!-- 5. 研讀正文（開頭核心發現黑體 + 短論 + 術語黑體 + 條列 + 教案時間軸） -->
+        <section id="study-body" class="study-section" aria-label="研讀正文">
+          
+      <article id="sec-1" class="study-article-block">
+        <h2 class="section-h2">1　抗折舊工程原則：先掌握結構資料，再談工具操作<small class="en-sub">1. Anti-Obsolescence Engineering: Structure Before Software</small></h2>
+        <p>在人工智能工具每隔數月便大幅改版的時代，教會音樂教育最危險的陷阱，就是把寶貴的課堂時間消耗在教導某一款商業軟體的按鈕位置與介面操作。一旦該軟體改版、收費或停止維護，學員所學的技能便隨之折舊歸零。因此，本課程的「AI 聖樂音樂工程」嚴守**抗折舊原則** <small class="en-inline">Anti-Obsolescence Principle</small>：我們不綁定單一軟體，而是訓練學員掌握以開放標準格式 `MusicXML`、純文字簡譜與結構化 JSON 為核心的可遷移工作流。<sup class="fn-ref"><a href="#fn-1" id="fnref-1">[1]</a></sup></p>
+        <p>在賽道一「樂譜結構轉譯」<small class="en-inline">Score Structure Translation</small> 中，實務起點往往是一本泛黃的教會紙本詩集或解析度參差的 PDF 掃描檔。透過光學樂譜辨識 <small class="en-inline">Optical Music Recognition, OMR</small> 技術，我們能將靜態圖像轉譯為具備語意結構的數位樂譜資料。然而，未經人工審校的 OMR 轉譯結果經常暗藏四種典型錯誤：第一是「譜號與調號漏讀」，例如將原本 F 大調的降 B 漏讀為 C 大調，導致整首曲子音階失真；第二是「附點與切分節奏誤判」，特別是在古老印刷字體墨漬沾黏處，極易把附點四分音符錯認成八分音符；第三是「聲部歸屬錯亂」，在四部混聲（SATB）大譜表中，OMR 常把男高音（Tenor）的低音符桿誤判到女低音（Alto）聲部；第四則是「歌詞音節對齊漂移」，多節歌詞上下對齊時容易發生跨小節錯位。唯有先在結構層把這四類錯誤抓出來並修正，後續的自動移調、簡譜轉換與虛擬歌姬導唱才有可靠的單一真源。</p>
+        
+        
+          <div id="sec-1-1">
+            <h3 class="section-h3">1.1 從紙譜到結構化 JSON／MusicXML 的四步審校法<small class="en-sub">Four-Step Audit from Paper Score to Structured Data</small></h3>
+            <p>標準的賽道一審校流程包含四步：首先核對調號與拍號元資料；其次逐小節比對各聲部總拍數是否符合拍號（例如 4/4 拍每小節必須嚴格等於四拍）；第三步檢查全曲最高音與最低音是否在會眾舒適音域（C4–D5）之內，必要時在結構層直接執行一鍵移調（如將 F 大調或 Eb 大調移至更親切的 C 或 D 大調）；最後一步則是輸出「五線音名＋首調簡譜＋歌詞音節」三行並列的對照資料，作為教會詩庫的永久數位資產。</p>
+          </div>
+        
+        <div class="callout-box">
+          <div class="callout-title">工程實戰鐵律 <small class="en-inline">Engineering Rule</small></div>
+          <p style="margin:0;">軟體操作於課前短片自學；課堂 90 分鐘全數用於「黑盒挑戰」聽辨批判與結構抓蟲，絕不上成電腦操作課。</p>
+        </div>
+      </article>
+
+      <article id="sec-2" class="study-article-block">
+        <h2 class="section-h2">2　AI 虛擬歌姬與分軌分離：打造無壓力詩班與會眾練習軌<small class="en-sub">2. AI Virtual Vocalists &amp; Stem Separation for Part Learning</small></h2>
+        <p>解決了樂譜數位結構之後，教會現場立刻面臨第二個現實難題：許多中小型堂會的詩班員與普通會友並不具備獨立視譜能力，特別是女低音（Alto）與男高音（Tenor）等內聲部，在沒有鋼琴伴奏或領唱示範的情況下，極難在家自行練唱。過去若要錄製四部示範音檔，必須聘請四位聲樂歌手進錄音室，成本高昂且難以因應臨時換歌或降調需求。本課導入的賽道二——**AI 虛擬人聲與分軌分離** <small class="en-inline">Virtual Voice and Stem Separation</small>——正是為了解決這項牧養與排練瓶頸。<sup class="fn-ref"><a href="#fn-2" id="fnref-2">[2]</a></sup></p>
+        <p>賽道二包含兩條互補的技術路徑：第一條是「從零合成」的 **AI 虛擬歌姬** <small class="en-inline">AI Virtual Vocalist</small>，將校對完畢的 `MusicXML` 與中文／英文歌詞匯入歌聲合成引擎，立即產出音準精確、聲部獨立的 S/A/T/B 導唱音軌，讓指揮在詩班到場前就能先預聽四部和聲融合度；第二條則是「從既有錄音拆解」的 **AI 分軌分離** <small class="en-inline">Stem Separation</small>，當教會手邊只有一段優秀的詩班或管弦混音錄音時，運用分離模型將人聲、鋼琴、弦樂與鼓組拆成獨立音軌，再把特定人聲聲部推前、伴奏適當壓低，製作成極具真實人聲溫度的練唱檔案。</p>
+        
+        
+          <div id="sec-2-1">
+            <h3 class="section-h3">2.1 虛擬歌姬的三大常見瑕疵與聲樂生理修正<small class="en-sub">Three Common Virtual-Vocalist Flaws &amp; Physiological Fixes</small></h3>
+            <p>然而，AI 虛擬歌姬並不具備人類肺活量與屬靈情感，未經人工精修的合成人聲往往令人一聽就感到「塑膠感」或「恐怖谷效應」。實務上必須抓出並修正三大瑕疵：第一是「無呼吸的無限長句」，AI 可以連續唱完十六小節而不換氣，但這會誤導練唱的會友在錯誤位置斷氣，因此必須在每兩小節或四小節的句法斷點手動切出 `150–250ms` 的自然換氣空隙；第二是「機械式顫音與過度滑音」，部分預設流行唱腔的虛擬歌姬會在聖詩字尾加上誇張的哭腔或抖動，破壞聖詩的端莊敬虔，必須將顫音幅度調降為柔和自然的古典／聖樂美聲設定；第三是「漢語子音與母音咬字失真」，特別是粵語入聲字尾（`-p, -t, -k`）或國語捲舌音，常須人工微調音素切分點並補充真實人聲口頭提示。</p>
+          </div>
+        
+      </article>
+
+      <article id="sec-3" class="study-article-block">
+        <h2 class="section-h2">3　《耶穌恩友》個案實作：建構「零門檻學聖詩」學習包<small class="en-sub">3. Case Study (&#39;What a Friend We Have in Jesus&#39;): Zero-Threshold Learning Package</small></h2>
+        <p>本課選用約瑟・斯克里文 <small class="en-inline">Joseph M. Scriven, 1819–1886</small> 寫作歌詞、查爾斯・康弗斯 <small class="en-inline">Charles C. Converse, 1832–1918</small> 於 1868 年譜曲的《耶穌恩友》<small class="en-inline">What a Friend We Have in Jesus</small> 作為賽道一與賽道二整合實作的標準個案。<sup class="fn-ref"><a href="#fn-3" id="fnref-3">[3]</a></sup> 從音樂與神學雙重視角來看，`CONVERSE` 曲調採用極為工整的 `AABA` 雙倍體結構（8.7.8.7.D）：第 1–2 小節與第 3–4 小節（A₁）建立親切平緩的五聲骨幹音程，接著反覆 A₂ 鞏固記憶，第 5–6 小節（B 段）以柔和級進上行引導會眾思想禱告的權利，第 7–8 小節（A&#39;）立刻回歸主題並級進落於主音 C4。全曲總音域僅為 C4 至 A4（大六度），幾乎沒有任何令人卻步的高音或複雜切分，正是向會友推廣「零門檻學聖詩」的絕佳入門教材。</p>
+        <p>結合賽道一與賽道二的產出，我們為《耶穌恩友》建構標準的「零門檻學習包」<small class="en-inline">Zero-Threshold Learning Package</small>，包含四項缺一不可的元件：第一，**大字雙軌簡譜卡**（18pt 高對比黑字白底，僅保留單行首調簡譜與歌詞，並在每兩小節結尾以紅色 `V` 標註換氣點）；第二，**視覺音高階梯圖**（以簡潔上下階梯線條標示「哪裡上揚、哪裡回落」，讓完全不識譜的長輩與新信徒也能看圖哼唱）；第三，**一分鐘神學與牧養導讀**（說明斯克里文在經歷未婚妻溺斃與離鄉孤獨後，如何寫下這首見證基督作「擔當我罪與憂愁之良友」的禱告詩，避免將歌詞稀釋為世俗交友抒情）；第四，**雙版本導唱音檔**（開頭均附帶一小節清晰的四拍預備拍與起唱基準音，分別提供「全體主旋律慢速版」與「分部導唱突顯版」）。<sup class="fn-ref"><a href="#fn-4" id="fnref-4">[4]</a></sup></p>
+        
+        
+          <div id="sec-3-1">
+            <h3 class="section-h3">3.1 反例警示：為何「直接把 AI 伴奏與四部總譜丟進群組」會失敗？<small class="en-sub">Counter-Example: Why Raw Scores &amp; Unedited AI Audio Fail Congregations</small></h3>
+            <p>許多教會同工滿懷熱忱地把掃描下來的四部五線譜 PDF 或未經剪輯的 AI 合成音檔直接傳進教會通訊群組，結果點閱率極低、主日齊唱依然零落。原因在於「認知負荷過載」：對不識譜的會友而言，四行密密麻麻的五線譜符號只會引發挫敗感；而沒有預備拍、直接從第 1 拍突然開唱的 AI 音檔，更會讓練習者措手不及。唯有經過減法設計與人工牧養微調的零門檻學習包，才能真正實踐「信徒皆祭司」的普及歌唱神學。</p>
+          </div>
+        
+      </article>
+
+      <article id="sec-4" class="study-article-block">
+        <h2 class="section-h2">4　90 分鐘課堂流程與黑盒批判實作<small class="en-sub">4. 90-Minute Lesson Plan &amp; Black-Box Audit</small></h2>
+        <p><strong>90 分鐘課堂議程</strong>：前 20 分鐘不看五線譜，僅憑《耶穌恩友》大字簡譜與視覺音高階梯圖進行全班齊唱與分部應答體驗，讓學員親身感受「零門檻設計」的流暢度；中間 40 分鐘講授抗折舊工程原則、OMR 轉譯四大常見錯誤、AI 虛擬歌姬與分軌分離工作流，以及虛擬人聲的聲樂生理修正技巧；接著 20 分鐘進入「黑盒挑戰」實作——各組比對一份刻意埋入降記號漏讀、聲部錯位與無呼吸長句瑕疵的《耶穌恩友》MusicXML 與虛擬人聲樣本，限時抓出全部問題並填寫人工審校紀錄；最後 10 分鐘說明本週作業，並提醒學員將本課產出的簡譜學習卡與審校紀錄整合為第 6 課 25% 期中報告的應用附件。</p>
+        
+        
+        
+      </article>
+          <div id="footnotes" class="footnotes-block" aria-label="研讀註腳">
+          <h3>註腳 <small class="en-inline">Footnotes</small></h3>
+          <ol class="footnotes-list">
+            <li id="fn-1">MusicXML 開放樂譜交換格式與 OMR 結構審校標準，參 W3C Music Notation Community Group 技術文件。 <a class="fn-back" href="#fnref-1" aria-label="返回正文註腳 1">↩</a></li>
+            <li id="fn-2">AI 虛擬歌聲合成與多軌音訊分離（Stem Separation）於教會合唱預習之應用規範，參本課程 AI 工程講義。 <a class="fn-back" href="#fnref-2" aria-label="返回正文註腳 2">↩</a></li>
+            <li id="fn-3">《耶穌恩友》作者 Joseph M. Scriven 與曲調 CONVERSE (1868) 背景，參 Kenneth W. Osbeck, <em>101 Hymn Stories</em> (Grand Rapids: Kregel, 1982). <a class="fn-back" href="#fnref-3" aria-label="返回正文註腳 3">↩</a></li>
+            <li id="fn-4">會眾簡譜普及教育與零門檻教唱法，參 Bible100 單元 A01.1〈讀譜〉與 D01.4〈領詩〉。 <a class="fn-back" href="#fnref-4" aria-label="返回正文註腳 4">↩</a></li>
+          </ol>
+        </div>
+        </section>
+
+        <!-- 四維深析 -->
+        <section id="four-dimensions" class="four-dim-section" aria-labelledby="fourDimHeading">
+          <h2 id="fourDimHeading" class="section-h2">
+            四維深析回扣：預備第 6 課 25% 期中分析報告
+            <small class="en-sub">Four-Dimensional Accountability (Aligned with Lesson 6 25% Midterm Report)</small>
+          </h2>
+          <div class="report-banner">對應第 6 課 25% 四維深度分析報告評核框架</div>
+          <div class="four-dim-stack">
+            
+      <article class="dim-card">
+        <div class="dim-card-header">
+          <h3>一、教義維度<small class="en-sub">Doctrine &amp; Prayer Mediation</small></h3>
+          <span class="dim-weight-tag">對應第 6 課 25% 報告構面一：救贖友誼與禱告神學</span>
+        </div>
+        <div class="dim-sublabel">核心提問 <small class="en-inline">Key Questions</small></div>
+        <ul><li>零門檻學習包的一分鐘導讀如何點出「擔當我罪與憂愁」的福音根基？</li></ul>
+        <div class="dim-sublabel">深析要點 <small class="en-inline">Analytical Points</small></div>
+        <ul><li>連結約翰福音 15:15 與希伯來書 4:15，避免將歌詞簡化為世俗交友抒情。</li></ul>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-card-header">
+          <h3>二、牧養維度<small class="en-sub">Pastoral Care &amp; Accessibility</small></h3>
+          <span class="dim-weight-tag">對應第 6 課 25% 報告構面二：消除不識譜會友的參與門檻</span>
+        </div>
+        <div class="dim-sublabel">核心提問 <small class="en-inline">Key Questions</small></div>
+        <ul><li>長輩與新信徒拿到學習包後，能否在五分鐘內自信跟唱？</li></ul>
+        <div class="dim-sublabel">深析要點 <small class="en-inline">Analytical Points</small></div>
+        <ul><li>大字簡譜與導唱音檔能大幅降低會眾在崇拜中的焦慮感。</li></ul>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-card-header">
+          <h3>三、格律維度<small class="en-sub">Meter &amp; Breath Phrasing</small></h3>
+          <span class="dim-weight-tag">對應第 6 課 25% 報告構面三：8.7.8.7.D 氣口與 MusicXML 斷句</span>
+        </div>
+        <div class="dim-sublabel">核心提問 <small class="en-inline">Key Questions</small></div>
+        <ul><li>OMR 轉譯後是否在每兩小節結尾正確標註換氣符號（V）？</li></ul>
+        <div class="dim-sublabel">深析要點 <small class="en-inline">Analytical Points</small></div>
+        <ul><li>清晰的 `4+4` 呼吸標記是虛擬歌姬與真人會眾自然換氣的關鍵。</li></ul>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-card-header">
+          <h3>四、音樂結構維度<small class="en-sub">Musical Structure &amp; AI QA</small></h3>
+          <span class="dim-weight-tag">對應第 6 課 25% 報告構面四：OMR 準確度與虛擬人聲審校</span>
+        </div>
+        <div class="dim-sublabel">核心提問 <small class="en-inline">Key Questions</small></div>
+        <ul><li>AI 虛擬歌姬的音準、滑音與咬字是否通過人工聽辨檢核？</li></ul>
+        <div class="dim-sublabel">深析要點 <small class="en-inline">Analytical Points</small></div>
+        <ul><li>須附人工審校紀錄（Human Review Log），標明修正處與原因。</li></ul>
+      </article>
+          </div>
+        </section>
+
+        <!-- 三大固定附錄模組 -->
+        <section id="appendix-comparison" class="appendix-card" aria-labelledby="app1Heading">
+          <h2 id="app1Heading" class="section-h2">
+            附錄一：文本與曲調對照框
+            <small class="en-sub">Appendix I: Text-Tune Alignment Matrix</small>
+          </h2>
+          <p>檢視《耶穌恩友》AABA 結構如何成為「零門檻學聖詩」的典範。</p>
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>詩行與音節 <small class="en-sub">Line &amp; Syllables</small></th>
+                <th>神學焦點 <small class="en-sub">Theological Focus</small></th>
+                <th>曲調與節奏手法 <small class="en-sub">Musical Gesture</small></th>
+                <th>會眾聽覺效應 <small class="en-sub">Congregational Effect</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              
+      <tr>
+        <td data-label="詩行與音節">A₁ 段：耶穌是我至好朋友，擔當我罪與憂愁</td>
+        <td data-label="神學焦點">基督為擔罪者與同行良友</td>
+        <td data-label="曲調與節奏手法">屬音平緩起唱，六度溫柔上揚</td>
+        <td data-label="會眾聽覺效應">零門檻易學，迅速建立群體親切感</td>
+      </tr>
+
+      <tr>
+        <td data-label="詩行與音節">B 段：何等權利，能將萬事帶到主前去祈求</td>
+        <td data-label="神學焦點">禱告的屬靈權利與平安確據</td>
+        <td data-label="曲調與節奏手法">中音區級進上行後回歸 A&#39; 主題</td>
+        <td data-label="會眾聽覺效應">重複記憶點高，不識譜者亦能一次上手</td>
+      </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="appendix-multiuse" class="appendix-card" aria-labelledby="app2Heading">
+          <h2 id="app2Heading" class="section-h2">
+            附錄二：一曲多用微縮示範
+            <small class="en-sub">Appendix II: Multi-Context Application Mini-Showcase</small>
+          </h2>
+          <p>示範如何透過賽道一與賽道二產出不同群體的零門檻學習資源。</p>
+          <div class="scenario-list">
+            
+      <div class="scenario-item">
+        <h3>場景 A：長者團契 18pt 大字簡譜與音高階梯卡<small class="en-sub">Senior Fellowship Large-Print Jianpu Card</small></h3>
+        <p style="margin:0.25rem 0;"><strong>編排配置：</strong>由 MusicXML 一鍵轉出高對比簡譜，加上紅色換氣記號。</p>
+        <p style="margin:0.25rem 0 0;"><strong>禮儀角色：</strong>消除視力與讀譜障礙，恢復長輩領唱信心。</p>
+      </div>
+
+      <div class="scenario-item">
+        <h3>場景 B：AI 虛擬歌姬四部預習音軌包<small class="en-sub">AI Virtual Vocalist Four-Part Practice Stems</small></h3>
+        <p style="margin:0.25rem 0;"><strong>編排配置：</strong>S/A/T/B 各自突顯 6dB 導唱音軌，開頭附一小節預備拍。</p>
+        <p style="margin:0.25rem 0 0;"><strong>禮儀角色：</strong>協助無固定排練時間的上班族詩班員在家自學。</p>
+      </div>
+          </div>
+        </section>
+
+        <section id="appendix-ai-checklist" class="appendix-card" aria-labelledby="app3Heading">
+          <h2 id="app3Heading" class="section-h2">
+            附錄三：AI 聖樂四大音樂工程賽道審校清單
+            <small class="en-sub">Appendix III: Four AI Music Engineering Tracks &amp; Human Review Log</small>
+          </h2>
+          <p>本課實作聚焦賽道一（樂譜轉譯）與賽道二（虛擬歌姬與分軌）。</p>
+          <div class="track-list">
+            
+      <div class="track-item">
+        <h3>賽道一：樂譜結構轉譯（本課核心）<small class="en-sub">Track 1: Score Structure Translation (Core)</small></h3>
+        <ul class="checklist-items">
+          <li>
+            <input type="checkbox" id="chk-0-0" />
+            <label for="chk-0-0">核對 OMR 掃描後之 MusicXML 音高、拍號與休止符完全無誤。</label>
+          </li></ul>
+      </div>
+
+      <div class="track-item">
+        <h3>賽道二：AI 虛擬人聲與分軌（本課核心）<small class="en-sub">Track 2: Virtual Voice &amp; Stem Separation (Core)</small></h3>
+        <ul class="checklist-items">
+          <li>
+            <input type="checkbox" id="chk-1-0" />
+            <label for="chk-1-0">修正虛擬歌姬不自然的滑音、咬字與換氣點，加入清晰預備拍。</label>
+          </li></ul>
+      </div>
+
+      <div class="track-item">
+        <h3>賽道三：生成式和聲配器<small class="en-sub">Track 3: Generative Harmony &amp; Orchestration</small></h3>
+        <ul class="checklist-items">
+          <li>
+            <input type="checkbox" id="chk-2-0" />
+            <label for="chk-2-0">背景伴奏音軌音量適度降低，不掩蓋導唱主聲部。</label>
+          </li></ul>
+      </div>
+
+      <div class="track-item">
+        <h3>賽道四：跨語言音韻校準<small class="en-sub">Track 4: Cross-Lingual Prosody Calibration</small></h3>
+        <ul class="checklist-items">
+          <li>
+            <input type="checkbox" id="chk-3-0" />
+            <label for="chk-3-0">確認簡譜卡與視覺音高圖的詞曲斷點一致並附人工審校紀錄。</label>
+          </li></ul>
+      </div>
+          </div>
+        </section>
+
+        <!-- 延伸教材與本課課業 -->
+        <section id="extensions-homework" class="homework-section" aria-labelledby="hwHeading">
+          <h2 id="hwHeading" class="section-h2">
+            延伸教材與本課課業
+            <small class="en-sub">Extended Resources &amp; Lesson Assignment</small>
+          </h2>
+          <h3 class="section-h3">延伸研讀教材 <small class="en-sub">Extended Readings &amp; Listening</small></h3>
+          <div class="scenario-list">
+            
+      <div class="scenario-item">
+        <h3>A01.1 讀譜 &amp; D01.4 領詩（Bible100 學科單元）<small class="en-sub">A01.1 Score Reading &amp; D01.4 Song Leading</small></h3>
+        <p style="margin:0.3rem 0 0;">複習簡譜視唱教學法與三分鐘教唱新詩技巧。</p>
+      </div>
+          </div>
+          <h3 class="section-h3">本課實作課業 <small class="en-sub">Lesson Assignments</small></h3>
+          <div class="scenario-list">
+            
+      <div class="hw-item">
+        <h3>作業 5-A：AI 賽道一＋二實戰與「零門檻學習包」初稿<small class="en-sub">Assignment 5-A: AI Tracks 1–2 &amp; Zero-Threshold Package Draft</small></h3>
+        <p style="margin:0.3rem 0;">將您選定核心聖詩的譜面轉為結構化簡譜（賽道一），測試 AI 虛擬歌姬或分軌工具產出一段導唱示範（賽道二），並撰寫人工審校紀錄，同時整合為第 6 課 25% 期中報告的應用附件。</p>
+        <p style="margin:0;font-size:0.92rem;"><strong>繳交成果：</strong>繳交 1 份零門檻簡譜學習卡與審校紀錄。</p>
+      </div>
+          </div>
+        </section>
+
+        <!-- 8. 課末三句複習＋下週預告 -->
+        <section id="lesson-wrapup" class="wrapup-band" aria-labelledby="wrapupHeading">
+          <h2 id="wrapupHeading" class="wrapup-title">課末複習與下週預告 <small class="en-inline">Lesson Review &amp; Next Week</small></h2>
+          <ol class="wrapup-review-list">
+            <li>實作 AI 聖樂賽道一：透過 OMR 與 MusicXML 將紙本聖詩轉為可移調、可產出簡譜的結構化樂譜資料。<small class="en-sub">Execute AI Track 1 by translating paper hymn scores into transposable MusicXML and Jianpu structures.</small></li>
+          <li>實作 AI 聖樂賽道二：運用 AI 虛擬歌姬與分軌分離技術生成 S/A/T/B 分部導唱音軌，並修正呼吸與咬字瑕疵。<small class="en-sub">Execute AI Track 2 using virtual vocalists and stem separation to generate part-learning tracks with human breath/diction fixes.</small></li>
+          <li>設計一套「零門檻學聖詩」會友學習包（大字簡譜＋視覺音高圖＋一分鐘導讀＋導唱音檔）。<small class="en-sub">Build a complete Zero-Threshold Hymn Learning Package combining Jianpu, visual pitch graphs, a brief intro, and vocal stems.</small></li>
+          </ol>
+          <div class="next-week-box">
+            <strong>下週預告（第 6 週）：</strong><a href="./lesson-06.html">「一詩多用」核心理念與事工場景矩陣（期中四維報告）</a> — 定錨詩：《奇異恩典》NEW BRITAIN（25% 期中四維報告與事工場景矩陣）
+          </div>
+        </section>
+
+        <!-- 詞彙附錄（同頁頁底與頁內錨點） -->
+        <section id="glossary" class="glossary-section" aria-labelledby="glossaryHeading">
+          <h2 id="glossaryHeading" class="section-h2">
+            詞彙附錄（同頁頁底索引）
+            <small class="en-sub">In-Page Lesson Glossary</small>
+          </h2>
+          <div class="glossary-grid">
+            
+      <div id="glossary-omr-5" class="glossary-item">
+        <div class="glossary-term">光學樂譜辨識（OMR）<small class="en-sub">Optical Music Recognition</small></div>
+        <p class="glossary-def">將紙本或 PDF 掃描樂譜轉換為可編輯、可移調之數位結構資料（MusicXML）的技術。</p>
+      </div>
+
+      <div id="glossary-virtual-vocalist" class="glossary-item">
+        <div class="glossary-term">AI 虛擬歌姬與分軌<small class="en-sub">AI Virtual Vocalist &amp; Stem Separation</small></div>
+        <p class="glossary-def">運用 AI 歌聲合成或音訊分離技術製作單聲部導唱練習軌，須經人工修正呼吸與咬字瑕疵。</p>
+      </div>
+
+      <div id="glossary-zero-threshold-5" class="glossary-item">
+        <div class="glossary-term">零門檻學聖詩<small class="en-sub">Zero-Threshold Hymn Learning</small></div>
+        <p class="glossary-def">透過大字簡譜、視覺音高圖與分部導唱音檔，讓完全不識五線譜的會友也能自信開口歌唱的普及策略。</p>
+      </div>
+
+      <div id="glossary-anti-obsolescence-5" class="glossary-item">
+        <div class="glossary-term">抗折舊工作流<small class="en-sub">Anti-Obsolescence Workflow</small></div>
+        <p class="glossary-def">不綁定單一商業軟體，而是以開放格式 MusicXML 與結構化資料為核心的可遷移聖樂工程流程。</p>
+      </div>
+
+      <div id="glossary-musicxml-5" class="glossary-item">
+        <div class="glossary-term">MusicXML 結構標準<small class="en-sub">MusicXML Standard</small></div>
+        <p class="glossary-def">跨平台交換樂譜的開放 XML 格式，記錄音高、調號、拍號、聲部歸屬與歌詞音節對齊，是 AI 賽道一的單一真源。</p>
+      </div>
+
+      <div id="glossary-visual-pitch-graph-5" class="glossary-item">
+        <div class="glossary-term">視覺音高階梯圖<small class="en-sub">Visual Pitch Contour</small></div>
+        <p class="glossary-def">以直觀的高低階梯或波形標示旋律起伏，協助完全不看樂譜的會友抓準樂句走向。</p>
+      </div>
+
+      <div id="glossary-cognitive-overload-5" class="glossary-item">
+        <div class="glossary-term">讀譜認知負荷<small class="en-sub">Score-Reading Cognitive Load</small></div>
+        <p class="glossary-def">未受訓練的會友面對密密麻麻的四部五線譜時產生的視覺與心理壓迫感，常導致在崇拜中沉默旁觀。</p>
+      </div>
+
+      <div id="glossary-human-review-log-5" class="glossary-item">
+        <div class="glossary-term">人工審校紀錄<small class="en-sub">Human Review Log</small></div>
+        <p class="glossary-def">逐項記錄 OMR 誤判修正、虛擬人聲換氣調整與調性牧養決策的可追溯審核文件。</p>
+      </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 手機版底部捷徑列 -->
+  <nav class="mobile-bottom-bar" aria-label="手機版快速捷徑">
+    <a href="#sing-first" class="mobile-shortcut-btn primary">先唱</a>
+    <a href="#score-section" class="mobile-shortcut-btn">唱譜</a>
+    <a href="#extensions-homework" class="mobile-shortcut-btn">實踐</a>
+  </nav>
+
+  <script>
+    window.__HYMN_SCORE__ = {"id":"converse","title":"《耶穌恩友》","titleEn":"What a Friend We Have in Jesus","tuneName":"CONVERSE","composer":"Charles C. Converse (1832–1918)","composerYear":"1868","textAuthor":"Joseph M. Scriven (1819–1886)","meter":"8.7.8.7.D","keySignature":"C 大調 (C Major)","timeSignature":"4/4","tempo":"親切流暢（Moderato cantabile，約 ♩ = 84–92）","proofingStatus":"尚未匯入完整譜檔，僅提供參考音高","proofingStatusEn":"Reference Pitch Only (Full Score Pending Import)","proofingNote":"本唱譜依 Charles C. Converse 1868 年 CONVERSE 曲調整理為 C 大調 4/4 拍對照版，供第 8 課「向下扎根」零門檻會眾學習包與 AI 賽道二導唱分軌實作；正式刊印前須依指定教會詩本完成終校。","formStructure":"AABA 二段雙倍體（8.7.8.7.D）：旋律極具歌唱性與重複度，五音為主輔以自然音級，零門檻易學","measures":[{"measureNo":1,"phrase":"A₁ 第 1 句","phraseEn":"Phrase A1","staffNotes":["G4","G4","A4","G4"],"jianpu":["5","5","6","5"],"lyrics":["耶","穌","是","我"],"note":"屬音親切起唱，音程溫和"},{"measureNo":2,"phrase":"A₁ 第 1 句","phraseEn":"Phrase A1","staffNotes":["E4","C4","C4","D4"],"jianpu":["3","1","1","2"],"lyrics":["至","好","朋","友"],"note":"下行落回主音後上揚"},{"measureNo":3,"phrase":"A₁ 第 2 句","phraseEn":"Phrase A1","staffNotes":["E4","E4","C4","A4"],"jianpu":["3","3","1","6"],"lyrics":["擔","當","我","罪"],"note":"六度溫柔上揚，表達託付"},{"measureNo":4,"phrase":"A₁ 第 2 句終止","phraseEn":"Phrase A1 Cadence","staffNotes":["G4","G4","—","—"],"jianpu":["5","5","—","—"],"lyrics":["與","憂","愁",""],"note":"屬音半終止，呼吸點明確"},{"measureNo":5,"phrase":"B 段第 5 句","phraseEn":"Phrase B","staffNotes":["D4","E4","F4","D4"],"jianpu":["2","3","4","2"],"lyrics":["何","等","權","利"],"note":"中段柔和對比，引導會眾默想禱告"},{"measureNo":6,"phrase":"B 段第 6 句","phraseEn":"Phrase B","staffNotes":["E4","F4","G4","G4"],"jianpu":["3","4","5","5"],"lyrics":["能","將","萬","事"],"note":"級進上行至屬音"},{"measureNo":7,"phrase":"A' 再現第 7 句","phraseEn":"Phrase A' Return","staffNotes":["G4","G4","A4","G4"],"jianpu":["5","5","6","5"],"lyrics":["帶","到","主","前"],"note":"再現開頭動機，極易記憶"},{"measureNo":8,"phrase":"A' 終止第 8 句","phraseEn":"Final Cadence","staffNotes":["E4","D4","C4","—"],"jianpu":["3","2","1","—"],"lyrics":["去","祈","求",""],"note":"級進落於主音 C4，平實親切"}]};
+  </script>
+  <script>
+(function () {
+  var body = document.body;
+  var sidebar = document.getElementById('globalSidebar');
+  var backdrop = document.getElementById('drawerBackdrop');
+  var collapseBtn = document.getElementById('sidebarCollapseBtn');
+  var showBtn = document.getElementById('showSidebarBtn');
+  var langBtn = document.getElementById('langToggleBtn');
+
+  // Restore bilingual preference
+  try {
+    if (localStorage.getItem('hymnology_hide_en') === '1') {
+      body.classList.add('hide-en');
+    }
+    var currentSlug = body.getAttribute('data-lesson-slug');
+    if (currentSlug) {
+      localStorage.setItem('hymnology_last_lesson', currentSlug);
+    }
+  } catch (e) {}
+
+  function updateLangBtn() {
+    if (!langBtn) return;
+    var hidden = body.classList.contains('hide-en');
+    langBtn.textContent = hidden ? '顯示英文副標' : '隱藏英文副標';
+    langBtn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+  }
+  updateLangBtn();
+
+  if (langBtn) {
+    langBtn.addEventListener('click', function () {
+      body.classList.toggle('hide-en');
+      updateLangBtn();
+      try {
+        localStorage.setItem(
+          'hymnology_hide_en',
+          body.classList.contains('hide-en') ? '1' : '0'
+        );
+      } catch (e) {}
+    });
+  }
+
+  function closeMobileDrawer() {
+    if (!sidebar || !backdrop) return;
+    sidebar.classList.remove('mobile-open');
+    backdrop.classList.remove('open');
+  }
+
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', function () {
+      body.classList.add('sidebar-collapsed');
+    });
+  }
+
+  if (showBtn) {
+    showBtn.addEventListener('click', function () {
+      if (window.innerWidth < 1024) {
+        var opening = !sidebar.classList.contains('mobile-open');
+        sidebar.classList.toggle('mobile-open', opening);
+        backdrop.classList.toggle('open', opening);
+      } else {
+        body.classList.remove('sidebar-collapsed');
+      }
+    });
+  }
+
+  if (backdrop) {
+    backdrop.addEventListener('click', closeMobileDrawer);
+  }
+
+  if (sidebar) {
+    sidebar.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (window.innerWidth < 1024) closeMobileDrawer();
+      });
+    });
+  }
+})();
+
+(function () {
+  var SCORE = window.__HYMN_SCORE__;
+  var root = document.getElementById('hymnScorePlayer');
+  if (!SCORE || !root) return;
+
+  var KEY_MAP = {
+    '-6': 'Gb大調 / 1=Gb',
+    '-5': 'G大調 / 1=G',
+    '-4': 'Ab大調 / 1=Ab',
+    '-3': 'A大調 / 1=A',
+    '-2': 'Bb大調 / 1=Bb',
+    '-1': 'B大調 / 1=B',
+    '0': 'C大調 / 1=C',
+    '1': 'Db大調 / 1=Db',
+    '2': 'D大調 / 1=D',
+    '3': 'Eb大調 / 1=Eb',
+    '4': 'E大調 / 1=E',
+    '5': 'F大調 / 1=F',
+    '6': 'F#大調 / 1=F#'
+  };
+
+  var TRANSPOSE_OPTIONS = [
+    { val: -6, label: '-6 (Gb大調 / 1=Gb)' },
+    { val: -5, label: '-5 (G大調 / 1=G)' },
+    { val: -4, label: '-4 (Ab大調 / 1=Ab)' },
+    { val: -3, label: '-3 (A大調 / 1=A)' },
+    { val: -2, label: '-2 (Bb大調 / 1=Bb)' },
+    { val: -1, label: '-1 (B大調 / 1=B)' },
+    { val: 0, label: '0 (C大調原譜 / 1=C)' },
+    { val: 1, label: '+1 (Db大調 / 1=Db)' },
+    { val: 2, label: '+2 (D大調 / 1=D)' },
+    { val: 3, label: '+3 (Eb大調 / 1=Eb)' },
+    { val: 4, label: '+4 (E大調 / 1=E)' },
+    { val: 5, label: '+5 (F大調 / 1=F)' },
+    { val: 6, label: '+6 (F#大調 / 1=F#)' }
+  ];
+
+  var NOTE_TO_ABC = {
+    C4: 'C', D4: 'D', E4: 'E', F4: 'F', 'F#4': '^F', G4: 'G', A4: 'A', B4: 'B',
+    C5: 'c', D5: 'd', E5: 'e', F5: 'f', 'F#5': '^f', G5: 'g', A5: 'a', B5: 'b'
+  };
+
+  var ABC_TO_JIANPU = {
+    C: '1', D: '2', E: '3', F: '4', '^F': '#4', _G: 'b5', G: '5', '^G': '#5', _A: 'b6', A: '6', _B: 'b7', B: '7',
+    c: '1̇', d: '2̇', e: '3̇', f: '4̇', '^f': '#4̇', _g: 'b5̇', g: '5̇', a: '6̇', b: '7̇',
+    z: '0'
+  };
+
+  function toAbcToken(noteGroup) {
+    var s = String(noteGroup || '').trim();
+    if (!s || s === '—' || s === '-') return 'z';
+    var parts = s.split('-').filter(Boolean);
+    if (parts.length === 1) return NOTE_TO_ABC[parts[0]] || 'C';
+    if (parts.length === 2) return (NOTE_TO_ABC[parts[0]] || 'C') + '1/2' + (NOTE_TO_ABC[parts[1]] || 'C') + '1/2';
+    var dur = parts.length === 3 ? '1/3' : '1/4';
+    return parts.map(function (p) { return (NOTE_TO_ABC[p] || 'C') + dur; }).join('');
+  }
+
+  function buildFallbackAbc(measures, bpm) {
+    var meter = (SCORE.timeSignature || '4/4').indexOf('3/4') !== -1 ? '3/4' : '4/4';
+    var lines = [];
+    for (var i = 0; i < measures.length; i += 4) {
+      var chunk = measures.slice(i, i + 4);
+      var barStr = chunk.map(function (m) {
+        var notes = (m.staffNotes || []).slice(0, meter === '3/4' ? 3 : 4);
+        return notes.map(toAbcToken).join(' ');
+      }).join(' | ');
+      var lyrStr = chunk.map(function (m) {
+        var lyrs = (m.lyrics || []).slice(0, meter === '3/4' ? 3 : 4);
+        return lyrs.map(function (l) {
+          var clean = String(l || '').replace(/\s+/g, '');
+          return !clean || clean === '—' ? '*' : clean;
+        }).join(' ');
+      }).join(' ');
+      lines.push(barStr + ' |\nw: ' + lyrStr);
+    }
+    return ['X:1', 'T:' + (SCORE.title || 'Hymn'), 'M:' + meter, 'L:1/4', 'Q:1/4=' + bpm, 'K:C', lines.join('\n') + ']'].join('\n');
+  }
+
+  // Derive continuous Phrase Rows directly from single-source ABC string
+  function parseAbcToPhraseRows(abcStr) {
+    var rawLines = abcStr.split(/\r?\n/);
+    var rows = [];
+    var barCounter = 1;
+    for (var i = 0; i < rawLines.length; i++) {
+      var line = rawLines[i].trim();
+      if (!line || /^[A-Za-z]:/.test(line) || line.indexOf('%') === 0) continue;
+      var nextLine = (rawLines[i + 1] || '').trim();
+      var lyricTokens = [];
+      if (nextLine.indexOf('w:') === 0) {
+        lyricTokens = nextLine.slice(2).trim().split(/\s+/);
+        i++;
+      }
+      var bars = line.replace(/\|\]|\|\||\|:/g, '|').split('|').map(function (b) { return b.trim(); }).filter(Boolean);
+      if (bars.length === 0) continue;
+
+      var startM = barCounter;
+      var endM = barCounter + bars.length - 1;
+      barCounter = endM + 1;
+
+      var lyrIdx = 0;
+      var cells = [];
+      bars.forEach(function (bar, bIdx) {
+        if (bIdx === 0) cells.push({ type: 'barline' });
+        var tokens = bar.split(/\s+/);
+        tokens.forEach(function (tok) {
+          var m = tok.match(/^([\^_=]?[A-Ga-gz])(\d*(?:\/\d+)?)?/);
+          if (!m) return;
+          var pitch = m[1];
+          var dur = m[2] || '';
+          var deg = ABC_TO_JIANPU[pitch] || pitch;
+          if (dur === '2') deg += '-';
+          else if (dur === '3') deg += '--';
+          else if (dur === '4') deg += '---';
+
+          if (pitch === 'z') {
+            cells.push({ type: 'cell', note: '0', word: '', isRest: true });
+          } else {
+            var rawLyr = lyrIdx < lyricTokens.length ? lyricTokens[lyrIdx++] : '';
+            var word = rawLyr === '*' ? '—' : rawLyr;
+            cells.push({ type: 'cell', note: deg, word: word, isRest: false });
+          }
+        });
+        cells.push({ type: 'barline' });
+      });
+
+      rows.push({
+        phraseNo: rows.length + 1,
+        startMeasure: startM,
+        endMeasure: endM,
+        cells: cells
+      });
+    }
+    return rows;
+  }
+
+  var state = {
+    transpose: 0,
+    bpm: 88,
+    program: 19,
+    metronome: false,
+    loop: false,
+    customAbc: null,
+    isPlaying: false,
+    visualObj: null,
+    synth: null,
+    audioCtx: null,
+    timingCallbacks: null,
+    phraseRows: []
+  };
+
+  function getActiveAbc() {
+    var base = state.customAbc || SCORE.abc || buildFallbackAbc(SCORE.measures || [], state.bpm);
+    if (/Q:1\/4=\d+/.test(base)) {
+      base = base.replace(/Q:1\/4=\d+/, 'Q:1/4=' + state.bpm);
+    }
+    return base;
+  }
+
+  function renderUI() {
+    var optsHtml = TRANSPOSE_OPTIONS.map(function (o) {
+      return '<option value="' + o.val + '"' + (o.val === 0 ? ' selected' : '') + '>' + o.label + '</option>';
+    }).join('');
+
+    root.innerHTML =
+      '<div class="score-controls" role="toolbar" aria-label="互動樂譜控制列">' +
+        '<div class="ctrl-row">' +
+          '<button type="button" id="hymnPlayBtn" class="sc-btn primary">▶ 播放</button>' +
+          '<button type="button" id="hymnPauseBtn" class="sc-btn">⏸ 暫停</button>' +
+          '<button type="button" id="hymnStopBtn" class="sc-btn">■ 停止</button>' +
+        '</div>' +
+        '<details class="score-advanced-ctrl">' +
+          '<summary>進階：轉調 / 速度 / 音色 / 匯入譜檔</summary>' +
+          '<div class="ctrl-row" style="margin-top:0.55rem;">' +
+            '<button type="button" id="hymnMetroBtn" class="sc-btn" aria-pressed="false">節拍器：關</button>' +
+            '<button type="button" id="hymnLoopBtn" class="sc-btn" aria-pressed="false">循環：關</button>' +
+            '<label class="sc-label">即時轉調：' +
+              '<select id="hymnTransposeSel" class="sc-select">' + optsHtml + '</select>' +
+            '</label>' +
+            '<label class="sc-label">速度：' +
+              '<input id="hymnBpmRange" type="range" min="60" max="140" value="' + state.bpm + '" /> ' +
+              '<span id="hymnBpmVal">' + state.bpm + '</span> BPM' +
+            '</label>' +
+            '<label class="sc-label">音色：' +
+              '<select id="hymnProgramSel" class="sc-select">' +
+                '<option value="19" selected>管風琴 (Church Organ)</option>' +
+                '<option value="0">鋼琴 (Acoustic Grand)</option>' +
+                '<option value="40">小提琴 (Violin)</option>' +
+              '</select>' +
+            '</label>' +
+            '<label class="sc-btn file-btn">載入 ABC / MusicXML' +
+              '<input type="file" id="hymnFileInput" accept=".abc,.txt,.xml,.musicxml" hidden />' +
+            '</label>' +
+          '</div>' +
+        '</details>' +
+      '</div>' +
+      '<div id="hymnPaper" class="abcjs-paper"></div>' +
+      '<div class="jianpu-sync-box">' +
+        '<div class="jianpu-sync-head">' +
+          '<strong id="jianpuSyncTitle">首調簡譜連續樂句對照（1 = C，' + (SCORE.timeSignature || '4/4') + '）</strong>' +
+          '<span class="jianpu-sync-tip">與五線譜共用單一譜源，播放時自動高亮當前樂句</span>' +
+        '</div>' +
+        '<div id="jianpuSyncGrid" class="jianpu-sync-grid"></div>' +
+      '</div>';
+  }
+
+  function renderPhraseRows(abcStr) {
+    state.phraseRows = parseAbcToPhraseRows(abcStr);
+    var grid = document.getElementById('jianpuSyncGrid');
+    if (!grid) return;
+    grid.innerHTML = state.phraseRows.map(function (row, idx) {
+      var cellsHtml = (row.cells || []).map(function (c) {
+        if (c.type === 'barline') {
+          return '<span class="jp-barline" aria-hidden="true">|</span>';
+        }
+        var restCls = c.isRest ? ' is-rest' : '';
+        var wordHtml = c.word ? c.word : '&nbsp;';
+        return (
+          '<span class="jp-cell' + restCls + '">' +
+            '<span class="jp-note">' + c.note + '</span>' +
+            '<span class="jp-word">' + wordHtml + '</span>' +
+          '</span>'
+        );
+      }).join('');
+      return (
+        '<div class="phrase-row" data-row-idx="' + idx + '" data-start="' + row.startMeasure + '" data-end="' + row.endMeasure + '">' +
+          '<div class="phrase-range">第 ' + row.phraseNo + ' 句</div>' +
+          '<div class="phrase-content">' +
+            '<div class="jp-phrase-cells">' + cellsHtml + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function clickMetronome() {
+    if (!state.metronome || !state.audioCtx) return;
+    try {
+      var osc = state.audioCtx.createOscillator();
+      var gain = state.audioCtx.createGain();
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.08, state.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.04);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start();
+      osc.stop(state.audioCtx.currentTime + 0.045);
+    } catch (e) {}
+  }
+
+  function highlightMeasure(mno) {
+    document.querySelectorAll('.phrase-row').forEach(function (el) {
+      var s = Number(el.getAttribute('data-start'));
+      var e = Number(el.getAttribute('data-end'));
+      if (mno >= s && mno <= e) {
+        el.classList.add('is-playing');
+      } else {
+        el.classList.remove('is-playing');
+      }
+    });
+  }
+
+  function ensureCursorSvg() {
+    var svg = document.querySelector('#hymnPaper svg');
+    if (!svg) return null;
+    var cursor = svg.querySelector('.abcjs-cursor');
+    if (!cursor) {
+      cursor = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      cursor.setAttribute('class', 'abcjs-cursor');
+      cursor.setAttribute('x1', 0);
+      cursor.setAttribute('y1', 0);
+      cursor.setAttribute('x2', 0);
+      cursor.setAttribute('y2', 0);
+      svg.appendChild(cursor);
+    }
+    return cursor;
+  }
+
+  function renderScore() {
+    var jpTitle = document.getElementById('jianpuSyncTitle');
+    if (jpTitle) {
+      jpTitle.textContent = '首調簡譜連續樂句對照（' + (KEY_MAP[String(state.transpose)] || '1=C') + '，' + (SCORE.timeSignature || '4/4') + '）';
+    }
+
+    var abc = getActiveAbc();
+    renderPhraseRows(abc);
+
+    if (typeof window.ABCJS === 'undefined') {
+      document.getElementById('hymnPaper').innerHTML =
+        '<p style="padding:1rem;color:#526075;">五線譜引擎載入中，請確認 assets/abcjs-basic-min.js 存在。</p>';
+      return;
+    }
+
+    // True visualTranspose: transposes both key signature & note positions on visualObj
+    var tunes = window.ABCJS.renderAbc('hymnPaper', abc, {
+      responsive: 'resize',
+      staffwidth: 820,
+      add_classes: true,
+      visualTranspose: state.transpose
+    });
+    state.visualObj = tunes && tunes[0] ? tunes[0] : null;
+  }
+
+  function stopPlayback() {
+    state.isPlaying = false;
+    if (state.synth) {
+      try { state.synth.stop(); } catch (e) {}
+    }
+    if (state.timingCallbacks) {
+      try { state.timingCallbacks.stop(); } catch (e) {}
+    }
+    highlightMeasure(-1);
+    var cursor = document.querySelector('#hymnPaper .abcjs-cursor');
+    if (cursor) {
+      cursor.setAttribute('x1', 0);
+      cursor.setAttribute('x2', 0);
+      cursor.setAttribute('y1', 0);
+      cursor.setAttribute('y2', 0);
+    }
+  }
+
+  function startPlayback() {
+    if (!state.visualObj || !window.ABCJS || !window.ABCJS.synth || !window.ABCJS.synth.supportsAudio()) return;
+    stopPlayback();
+    if (!state.audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      state.audioCtx = new AC();
+    }
+    var resumePromise = state.audioCtx.state === 'suspended' ? state.audioCtx.resume() : Promise.resolve();
+    resumePromise.then(function () {
+      var synth = new window.ABCJS.synth.CreateSynth();
+      state.synth = synth;
+      // Pass midiTranspose === state.transpose so abcjs plays the exact visualTranspose pitch
+      return synth.init({
+        audioContext: state.audioCtx,
+        visualObj: state.visualObj,
+        options: {
+          program: state.program,
+          chordsOff: true,
+          midiTranspose: state.transpose
+        }
+      }).then(function () {
+        return synth.prime();
+      }).then(function () {
+        state.isPlaying = true;
+        if (window.ABCJS.TimingCallbacks) {
+          state.timingCallbacks = new window.ABCJS.TimingCallbacks(state.visualObj, {
+            beatCallback: function () {
+              clickMetronome();
+            },
+            eventCallback: function (ev) {
+              if (!ev) {
+                if (state.loop && state.isPlaying) {
+                  setTimeout(startPlayback, 60);
+                } else {
+                  stopPlayback();
+                }
+                return;
+              }
+              var cursor = ensureCursorSvg();
+              if (cursor && ev.left !== undefined) {
+                cursor.setAttribute('x1', ev.left - 2);
+                cursor.setAttribute('x2', ev.left - 2);
+                cursor.setAttribute('y1', ev.top);
+                cursor.setAttribute('y2', ev.top + ev.height);
+              }
+              if (ev.measureNumber !== undefined) {
+                highlightMeasure(ev.measureNumber + 1);
+              }
+            }
+          });
+          state.timingCallbacks.start();
+        }
+        synth.start();
+      });
+    }).catch(function () {
+      state.isPlaying = false;
+    });
+  }
+
+  function bindEvents() {
+    document.getElementById('hymnPlayBtn').addEventListener('click', startPlayback);
+    document.getElementById('hymnPauseBtn').addEventListener('click', function () {
+      if (state.synth) try { state.synth.pause(); } catch (e) {}
+      if (state.timingCallbacks) try { state.timingCallbacks.pause(); } catch (e) {}
+      state.isPlaying = false;
+    });
+    document.getElementById('hymnStopBtn').addEventListener('click', stopPlayback);
+
+    document.getElementById('hymnMetroBtn').addEventListener('click', function (e) {
+      state.metronome = !state.metronome;
+      e.target.textContent = state.metronome ? '節拍器：開' : '節拍器：關';
+      e.target.setAttribute('aria-pressed', state.metronome ? 'true' : 'false');
+    });
+
+    document.getElementById('hymnLoopBtn').addEventListener('click', function (e) {
+      state.loop = !state.loop;
+      e.target.textContent = state.loop ? '循環：開' : '循環：關';
+      e.target.setAttribute('aria-pressed', state.loop ? 'true' : 'false');
+    });
+
+    document.getElementById('hymnTransposeSel').addEventListener('change', function (e) {
+      state.transpose = parseInt(e.target.value, 10) || 0;
+      stopPlayback();
+      renderScore();
+    });
+
+    var bpmRange = document.getElementById('hymnBpmRange');
+    bpmRange.addEventListener('input', function (e) {
+      state.bpm = parseInt(e.target.value, 10) || 88;
+      document.getElementById('hymnBpmVal').textContent = state.bpm;
+    });
+    bpmRange.addEventListener('change', function () {
+      stopPlayback();
+      renderScore();
+    });
+
+    document.getElementById('hymnProgramSel').addEventListener('change', function (e) {
+      state.program = parseInt(e.target.value, 10) || 19;
+      if (state.isPlaying) startPlayback();
+    });
+
+    document.getElementById('hymnFileInput').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var text = String(ev.target.result || '');
+        if (file.name.endsWith('.abc') || text.indexOf('X:') !== -1) {
+          state.customAbc = text;
+          stopPlayback();
+          renderScore();
+        } else {
+          alert('已載入檔案：' + file.name + '（MusicXML 外掛介面已就緒，請匯出為 ABC 格式即可直接渲染與轉調）。');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  renderUI();
+  bindEvents();
+  renderScore();
+})();
+
+  </script>
+</body>
+</html>

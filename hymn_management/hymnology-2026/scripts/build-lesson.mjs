@@ -1,0 +1,551 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { escapeHtml, renderGlobalSidebar } from './sidebar-helper.mjs';
+
+const ROOT = process.cwd();
+const LESSON_ARG = process.argv[2] || 'lesson-01';
+
+function formatRichText(str) {
+  let out = escapeHtml(str);
+  out = out
+    .replace(/&lt;small&gt;([\s\S]*?)&lt;\/small&gt;/g, '<small class="en-inline">$1</small>')
+    .replace(/&lt;strong&gt;([\s\S]*?)&lt;\/strong&gt;/g, '<strong>$1</strong>')
+    .replace(/&lt;em&gt;([\s\S]*?)&lt;\/em&gt;/g, '<em>$1</em>')
+    .replace(
+      /\[\^(\d+)\]/g,
+      '<sup class="fn-ref"><a href="#fn-$1" id="fnref-$1">[$1]</a></sup>'
+    );
+  return out;
+}
+
+function getSemanticTagClass(label) {
+  const s = String(label || '');
+  if (/神學|教義|尼西亞|三一/.test(s)) return 'tag-doctrine';
+  if (/牧養|宣教|禮儀|哀歌|安慰|華人|心靈/.test(s)) return 'tag-pastoral';
+  if (/格律|曲式|和聲|聲樂|器樂|合唱|編創|適唱/.test(s)) return 'tag-meter';
+  if (/AI|賽道|轉譯|歌姬|倫理|黑盒|審校/.test(s)) return 'tag-ai';
+  return 'tag-doctrine';
+}
+
+function extractStanzaLines(lesson, score) {
+  if (Array.isArray(lesson.firstStanzaLines) && lesson.firstStanzaLines.length > 0) {
+    return lesson.firstStanzaLines;
+  }
+  const measures = Array.isArray(score.measures) ? score.measures : [];
+  if (measures.length === 0) return [];
+  const lines = [];
+  let curPhrase = null;
+  let curChars = [];
+  for (const m of measures) {
+    const p = m.phrase || '';
+    const chars = (m.lyrics || []).filter((c) => c && c !== '—' && c !== '（休）' && c !== '（換氣）');
+    if (curPhrase === null) {
+      curPhrase = p;
+      curChars = [...chars];
+    } else if (p && p === curPhrase) {
+      curChars.push(...chars);
+    } else {
+      if (curChars.length > 0) lines.push(curChars.join(''));
+      curPhrase = p;
+      curChars = [...chars];
+    }
+  }
+  if (curChars.length > 0) lines.push(curChars.join(''));
+  return lines.slice(0, 8);
+}
+
+function buildLesson(slug) {
+  const lessonPath = path.join(ROOT, 'content', `${slug}.json`);
+  const syllabusPath = path.join(ROOT, 'content', 'syllabus.json');
+  const templatePath = path.join(ROOT, 'templates', 'lesson.html');
+  const tokensCssPath = path.join(ROOT, 'assets', 'tokens.css');
+  const lessonCssPath = path.join(ROOT, 'assets', 'lesson.css');
+  const shellJsPath = path.join(ROOT, 'assets', 'shell.js');
+  const playerJsPath = path.join(ROOT, 'assets', 'hymn-score-player.js');
+
+  const lesson = JSON.parse(fs.readFileSync(lessonPath, 'utf8'));
+  const syllabus = JSON.parse(fs.readFileSync(syllabusPath, 'utf8'));
+  const scorePath = path.join(ROOT, lesson.scoreRef.scorePath);
+  const score = JSON.parse(fs.readFileSync(scorePath, 'utf8'));
+  const template = fs.readFileSync(templatePath, 'utf8');
+  const tokensCss = fs.readFileSync(tokensCssPath, 'utf8');
+  const lessonCss = fs.readFileSync(lessonCssPath, 'utf8');
+  const shellJs = fs.readFileSync(shellJsPath, 'utf8');
+  const playerJs = fs.readFileSync(playerJsPath, 'utf8');
+  const playerConfig = lesson.scorePlayerConfig || {};
+  const useRound2Layout = !!playerConfig.useRound2Layout;
+  const keyboardJs = playerConfig.enableColorKeyboard
+    ? fs.readFileSync(path.join(ROOT, 'assets', 'hymn-keyboard.js'), 'utf8')
+    : '';
+
+  function buildOriginalScoreHtml(isDist) {
+    const orig = lesson.hymnalOriginalScore;
+    if (!orig || !Array.isArray(orig.pages) || orig.pages.length === 0) return '';
+    const imgsHtml = orig.pages
+      .map((p) => {
+        const src = isDist ? p.srcFromDistLesson : p.srcFromRootLesson;
+        return `<a class="original-score-link" href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt)}" loading="lazy" /></a>`;
+      })
+      .join('\n');
+    return `
+          <details class="original-score-details">
+            <summary>${escapeHtml(orig.summaryLabel || '看詩本原譜')} <small class="en-inline">${escapeHtml(orig.summaryLabelEn || '')}</small></summary>
+            <div class="original-score-grid">
+              ${imgsHtml}
+            </div>
+            <p class="original-score-caption">${escapeHtml(orig.caption || '')}</p>
+          </details>`;
+  }
+
+  const inPageTocItems = [
+    '<li><a href="#sing-first">這首詩先唱</a></li>',
+    '<li><a href="#takeaway-three">本課帶走三句</a></li>',
+    '<li><a href="#intro-card">專題介紹</a></li>',
+    '<li><a href="#score-section">互動樂譜與簡譜</a></li>',
+    ...lesson.studyBody.map(
+      (sec) => `<li><a href="#${escapeHtml(sec.id)}">${escapeHtml(sec.heading)}</a></li>`
+    ),
+    '<li><a href="#four-dimensions">四維深析</a></li>',
+    '<li><a href="#appendix-comparison">三大固定附錄</a></li>',
+    '<li><a href="#extensions-homework">延伸教材與課業</a></li>',
+    '<li><a href="#lesson-wrapup">課末複習與預告</a></li>',
+    '<li><a href="#glossary">詞彙附錄（同頁）</a></li>',
+  ].join('\n        ');
+
+  const globalSidebarHtml = renderGlobalSidebar({
+    rootDir: ROOT,
+    activeSlug: slug,
+    inPageTocHtml: inPageTocItems,
+    isOverview: false,
+    useRound2Layout,
+  });
+
+  const n = Number(lesson.lessonNumber || 1);
+  const weekEntry = (syllabus.weeks || []).find((w) => w.week === n) || {};
+  const stageEntry = (syllabus.stages || []).find((s) => s.id === weekEntry.stageId) || {};
+  const nextWeekEntry = (syllabus.weeks || []).find((w) => w.week === n + 1) || null;
+  const stationNames = {
+    'stage-1': '第一站｜先懂信仰',
+    'stage-2': '第二站｜拆開詞曲',
+    'stage-3': '第三站｜用在現場',
+    'stage-4': '第四站｜華人與展演',
+  };
+  const weekStationBadge = `W${String(n).padStart(2, '0')} · ${stationNames[weekEntry.stageId] || '課程單元'}`;
+  const mustLearnLine = weekEntry.takeaway || lesson.introCard.summary;
+
+  const stanzaLines = extractStanzaLines(lesson, score);
+  const hymnStanzaHtml =
+    stanzaLines.length > 0
+      ? stanzaLines.map((line) => `<div class="stanza-line">${escapeHtml(line)}</div>`).join('\n              ')
+      : `<div class="stanza-line">${escapeHtml(lesson.introCard.coreHymn.title)}（請見下方唱譜與歌詞對照）</div>`;
+
+  const topicConnectionHtml = [
+    `<strong>所屬階段：</strong>${escapeHtml(stageEntry.label || lesson.stageLabel)}`,
+    nextWeekEntry
+      ? `<strong>課程銜接：</strong>本課完成後，下一課（第 ${nextWeekEntry.week} 週）將進入「${escapeHtml(nextWeekEntry.title)}」`
+      : '<strong>課程銜接：</strong>本課為第 12 週總結展演，整合全學期「一詩多學・一詩多用」成果。',
+  ].join('<br />');
+
+  const nextWeekPreviewHtml = nextWeekEntry
+    ? `<strong>下週預告（第 ${nextWeekEntry.week} 週）：</strong><a href="./lesson-${String(nextWeekEntry.week).padStart(2, '0')}.html">${escapeHtml(nextWeekEntry.title)}</a> — 定錨詩：${escapeHtml(nextWeekEntry.coreHymn)}`
+    : '<strong>學期總結：</strong>全學期 12 週課程至此收尾，請依本課展演流程完成 40% 作品集呈現與半年事奉行動計畫。';
+
+  const prevBtn =
+    n > 1
+      ? `<a class="topbar-btn" href="./lesson-${String(n - 1).padStart(2, '0')}.html">← 第 ${n - 1} 課</a>`
+      : '';
+  const nextBtn =
+    n < 12
+      ? `<a class="topbar-btn primary" href="./lesson-${String(n + 1).padStart(2, '0')}.html">第 ${n + 1} 課 →</a>`
+      : '';
+  const prevNextNavHtml = `${prevBtn} ${nextBtn}`.trim();
+
+  const pillarTagsHtml = lesson.pillarTags
+    .map(
+      (tag) =>
+        `<span class="pillar-tag ${getSemanticTagClass(tag.label)}">${escapeHtml(tag.label)} <small class="en-inline">${escapeHtml(tag.labelEn)}</small></span>`
+    )
+    .join('\n          ');
+
+  const linkedCoursesHtml = (lesson.linkedCourses || [])
+    .map(
+      (c) => `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.label)} ↗</a>`
+    )
+    .join('\n          ');
+
+  const objectivesHtml = lesson.introCard.objectives
+    .map(
+      (obj) =>
+        `<li>${escapeHtml(obj.text)}<small class="en-sub">${escapeHtml(obj.textEn)}</small></li>`
+    )
+    .join('\n          ');
+
+  function renderStudySection(sec) {
+    const isLessonPlan = sec.id === 'sec-6' || String(sec.heading || '').includes('教案');
+    const paras = sec.paragraphs
+      .map((p) => {
+        studyCharCount += p.length;
+        if (isLessonPlan && p.includes('90 分鐘流程') && p.includes('；')) {
+          const parts = p.replace(/^<strong>90 分鐘流程<\/strong>[：:]\s*/, '').split('；').filter(Boolean);
+          return `<div class="callout-title" style="margin-top:0.4rem;">90 分鐘時間軸</div><ol class="lesson-timeline">${parts
+            .map((step) => `<li>${formatRichText(step)}</li>`)
+            .join('')}</ol>`;
+        }
+        let htmlP = formatRichText(p);
+        if (useRound2Layout && String(p).trim().startsWith('<strong>')) {
+          htmlP = htmlP.replace(/^<strong>/, '<strong class="lead-strong">');
+        }
+        return `<p>${htmlP}</p>`;
+      })
+      .join('\n        ');
+
+    const bulletsHtml =
+      Array.isArray(sec.bullets) && sec.bullets.length > 0
+        ? `<ul class="study-bullets">\n          ${sec.bullets
+            .map((b) => {
+              studyCharCount += b.length;
+              return `<li>${formatRichText(b)}</li>`;
+            })
+            .join('\n          ')}\n        </ul>`
+        : '';
+
+    const subs = (sec.subsections || [])
+      .map((sub) => {
+        const subParas = sub.paragraphs
+          .map((p) => {
+            studyCharCount += p.length;
+            return `<p>${formatRichText(p)}</p>`;
+          })
+          .join('\n          ');
+        return `
+          <div id="${escapeHtml(sub.id)}">
+            <h3 class="section-h3">${escapeHtml(sub.subheading)}<small class="en-sub">${escapeHtml(sub.subheadingEn)}</small></h3>
+            ${subParas}
+          </div>`;
+      })
+      .join('\n');
+
+    const callout = sec.callout
+      ? `
+        <div class="callout-box">
+          <div class="callout-title">${escapeHtml(sec.callout.title)} <small class="en-inline">${escapeHtml(sec.callout.titleEn)}</small></div>
+          <p style="margin:0;">${escapeHtml(sec.callout.body)}</p>
+        </div>`
+      : '';
+
+    const colorStyle = useRound2Layout && sec.themeColor ? ` style="--sec-color:${escapeHtml(sec.themeColor)};"` : '';
+    return {
+      paras,
+      bulletsHtml,
+      subs,
+      callout,
+      html: `
+      <article id="${escapeHtml(sec.id)}" class="study-article-block"${colorStyle}>
+        <h2 class="section-h2">${escapeHtml(sec.heading)}<small class="en-sub">${escapeHtml(sec.headingEn)}</small></h2>
+        ${paras}
+        ${bulletsHtml}
+        ${subs}
+        ${callout}
+      </article>`,
+    };
+  }
+
+  let studyCharCount = 0;
+  let appendixLessonPlanHtml = '';
+  const bodySections = [];
+  for (const sec of lesson.studyBody) {
+    const rendered = renderStudySection(sec);
+    if (useRound2Layout && sec.id === 'sec-6') {
+      appendixLessonPlanHtml = `
+        <section id="appendix-lesson-plan" class="appendix-card" aria-labelledby="app4Heading">
+          <h2 id="app4Heading" class="section-h2">
+            附錄四：教案
+            <small class="en-sub">Appendix 4: Lesson Plan</small>
+          </h2>
+          ${rendered.paras}
+          ${rendered.bulletsHtml}
+          ${rendered.subs}
+          ${rendered.callout}
+        </section>`;
+    } else {
+      bodySections.push(rendered.html);
+    }
+  }
+  const studyBodyHtml = bodySections.join('\n');
+
+  const footnotesHtml =
+    lesson.footnotes && lesson.footnotes.length > 0
+      ? `<div id="footnotes" class="footnotes-block" aria-label="研讀註腳">
+          <h3>註腳 <small class="en-inline">Footnotes</small></h3>
+          <ol class="footnotes-list">
+            ${lesson.footnotes
+              .map(
+                (fn) =>
+                  `<li id="fn-${escapeHtml(fn.id)}">${formatRichText(fn.text)} <a class="fn-back" href="#fnref-${escapeHtml(fn.id)}" aria-label="返回正文註腳 ${escapeHtml(fn.id)}">↩</a></li>`
+              )
+              .join('\n            ')}
+          </ol>
+        </div>`
+      : '';
+
+  const fourDimCardsHtml = lesson.fourDimensions.cards
+    .map((card) => {
+      const qItems = card.keyQuestions.map((q) => `<li>${escapeHtml(q)}</li>`).join('');
+      const aItems = card.analysisPoints.map((a) => `<li>${escapeHtml(a)}</li>`).join('');
+      const dimStyle = useRound2Layout && card.themeColor ? ` style="--dim-color:${escapeHtml(card.themeColor)};"` : '';
+      return `
+      <article class="dim-card"${dimStyle}>
+        <div class="dim-card-header">
+          <h3>${escapeHtml(card.dimension)}<small class="en-sub">${escapeHtml(card.dimensionEn)}</small></h3>
+          <span class="dim-weight-tag">${escapeHtml(card.reportWeightNote)}</span>
+        </div>
+        <div class="dim-sublabel">核心提問 <small class="en-inline">Key Questions</small></div>
+        <ul>${qItems}</ul>
+        <div class="dim-sublabel">深析要點 <small class="en-inline">Analytical Points</small></div>
+        <ul>${aItems}</ul>
+      </article>`;
+    })
+    .join('\n');
+
+  const app1 = lesson.appendices.textTuneComparison;
+  const app1RowsHtml = app1.rows
+    .map(
+      (r) => `
+      <tr>
+        <td data-label="詩行與音節">${escapeHtml(r.stanzaOrLine)}</td>
+        <td data-label="神學焦點">${escapeHtml(r.theologicalFocus)}</td>
+        <td data-label="曲調與節奏手法">${escapeHtml(r.musicalGesture)}</td>
+        <td data-label="會眾聽覺效應">${escapeHtml(r.congregationalEffect)}</td>
+      </tr>`
+    )
+    .join('\n');
+
+  const app2 = lesson.appendices.multiUseDemo;
+  const app2ScenariosHtml = app2.scenarios
+    .map(
+      (s) => `
+      <div class="scenario-item">
+        <h3>${escapeHtml(s.context)}<small class="en-sub">${escapeHtml(s.contextEn)}</small></h3>
+        <p style="margin:0.25rem 0;"><strong>編排配置：</strong>${escapeHtml(s.arrangement)}</p>
+        <p style="margin:0.25rem 0 0;"><strong>禮儀角色：</strong>${escapeHtml(s.liturgicalRole)}</p>
+      </div>`
+    )
+    .join('\n');
+
+  const app3 = lesson.appendices.aiFourTrackChecklist;
+  const app3TracksHtml = app3.tracks
+    .map((t, tIdx) => {
+      const checks = t.checkItems
+        .map(
+          (item, cIdx) => `
+          <li>
+            <input type="checkbox" id="chk-${tIdx}-${cIdx}" />
+            <label for="chk-${tIdx}-${cIdx}">${escapeHtml(item)}</label>
+          </li>`
+        )
+        .join('');
+      return `
+      <div class="track-item">
+        <h3>${escapeHtml(t.trackName)}<small class="en-sub">${escapeHtml(t.trackNameEn)}</small></h3>
+        <ul class="checklist-items">${checks}</ul>
+      </div>`;
+    })
+    .join('\n');
+
+  const extensionsHtml = lesson.extensionsAndHomework.extensions
+    .map(
+      (ext) => `
+      <div class="scenario-item">
+        <h3>${escapeHtml(ext.title)}<small class="en-sub">${escapeHtml(ext.titleEn)}</small></h3>
+        <p style="margin:0.3rem 0 0;">${escapeHtml(ext.description)}</p>
+      </div>`
+    )
+    .join('\n');
+
+  const homeworkHtml = lesson.extensionsAndHomework.homework
+    .map(
+      (hw) => `
+      <div class="hw-item">
+        <h3>${escapeHtml(hw.taskTitle)}<small class="en-sub">${escapeHtml(hw.taskTitleEn)}</small></h3>
+        <p style="margin:0.3rem 0;">${escapeHtml(hw.instructions)}</p>
+        <p style="margin:0;font-size:0.92rem;"><strong>繳交成果：</strong>${escapeHtml(hw.deliverable)}</p>
+      </div>`
+    )
+    .join('\n');
+
+  const glossaryHtml = lesson.glossary
+    .map(
+      (g) => `
+      <div id="glossary-${escapeHtml(g.id)}" class="glossary-item">
+        <div class="glossary-term">${escapeHtml(g.term)}<small class="en-sub">${escapeHtml(g.termEn)}</small></div>
+        <p class="glossary-def">${escapeHtml(g.definition)}</p>
+      </div>`
+    )
+    .join('\n');
+
+  const topbarJumpRowHtml = useRound2Layout
+    ? `
+        <nav class="topbar-jump-row" aria-label="本課段落跳轉">
+          <a class="jump-link" href="#sing-first">先唱</a>
+          <a class="jump-link" href="#score-section">唱譜</a>
+          <a class="jump-link" href="#study-body">正文</a>
+          <a class="jump-link" href="#four-dimensions">深析</a>
+          <button type="button" id="topbarAppBtn" class="jump-app-btn" aria-expanded="false" aria-controls="topbarAppMenu">附錄 ▾</button>
+          <a class="jump-link" href="#extensions-homework">實踐</a>
+          <a class="jump-link" href="#lesson-wrapup">回訪</a>
+          <a class="jump-link" href="#glossary">詞彙</a>
+        </nav>
+        <div id="topbarAppMenu" class="topbar-app-menu" hidden>
+          <a href="#appendix-comparison">附錄一：文本與曲調對照</a>
+          <a href="#appendix-multiuse">附錄二：一曲多用微縮示範</a>
+          <a href="#appendix-ai-checklist">附錄三：AI 審校清單</a>
+          <a href="#appendix-lesson-plan">附錄四：教案</a>
+        </div>`
+    : '';
+
+  const legacyJumpBarHtml = useRound2Layout
+    ? ''
+    : `
+        <!-- 本課頁內跳轉列 -->
+        <nav class="lesson-jump-bar" aria-label="本課段落跳轉">
+          <span class="jump-bar-label">本課跳轉</span>
+          <a class="jump-pill" href="#sing-first">先唱</a>
+          <a class="jump-pill" href="#intro-card">本週門</a>
+          <a class="jump-pill" href="#score-section">唱譜</a>
+          <a class="jump-pill" href="#study-body">正文</a>
+          <a class="jump-pill" href="#extensions-homework">實踐</a>
+          <a class="jump-pill" href="#lesson-wrapup">回訪</a>
+          <a class="jump-pill" href="#glossary">詞彙</a>
+        </nav>`;
+
+  const takeawayIntroHtml = useRound2Layout
+    ? `<div class="takeaway-intro-box"><p style="margin:0;">${escapeHtml(lesson.introCard.summary)}<small class="en-sub">${escapeHtml(lesson.introCard.summaryEn)}</small></p></div>`
+    : '';
+
+  const legacyIntroCardHtml = useRound2Layout
+    ? ''
+    : `
+        <!-- 4. 專題介紹（本週管什麼、不管什麼、接哪一課） -->
+        <section id="intro-card" class="topic-focus-card" aria-labelledby="introHeading">
+          <h2 id="introHeading" class="section-h2">專題介紹 <small class="en-sub">Topic Scope &amp; Course Connection</small></h2>
+          <p class="topic-summary">${escapeHtml(lesson.introCard.summary)}</p>
+          <p><small class="en-sub">${escapeHtml(lesson.introCard.summaryEn)}</small></p>
+          <div class="topic-scope-line">
+            ${topicConnectionHtml}
+          </div>
+        </section>`;
+
+  const wrapupStageHtml = useRound2Layout
+    ? `<p class="wrapup-stage-line"><strong>所屬階段：</strong>${escapeHtml(stageEntry.label || lesson.stageLabel)} <small class="en-inline">${escapeHtml(stageEntry.labelEn || lesson.stageLabelEn || '')}</small></p>`
+    : '';
+
+  const mobileBottomBarHtml = useRound2Layout
+    ? ''
+    : `
+  <!-- 手機版底部捷徑列 -->
+  <nav class="mobile-bottom-bar" aria-label="手機版快速捷徑">
+    <a href="#sing-first" class="mobile-shortcut-btn primary">先唱</a>
+    <a href="#score-section" class="mobile-shortcut-btn">唱譜</a>
+    <a href="#extensions-homework" class="mobile-shortcut-btn">實踐</a>
+  </nav>`;
+
+  const replacements = {
+    '{{ROUND2_FLAG}}': useRound2Layout ? '1' : '0',
+    '{{TOPBAR_JUMP_ROW_HTML}}': topbarJumpRowHtml,
+    '{{LEGACY_JUMP_BAR_HTML}}': legacyJumpBarHtml,
+    '{{TAKEAWAY_INTRO_HTML}}': takeawayIntroHtml,
+    '{{LEGACY_INTRO_CARD_HTML}}': legacyIntroCardHtml,
+    '{{APPENDIX_LESSON_PLAN_HTML}}': appendixLessonPlanHtml,
+    '{{WRAPUP_STAGE_HTML}}': wrapupStageHtml,
+    '{{MOBILE_BOTTOM_BAR_HTML}}': mobileBottomBarHtml,
+    '{{INLINE_TOKENS_CSS}}': tokensCss,
+    '{{INLINE_LESSON_CSS}}': lessonCss,
+    '{{INLINE_SHELL_JS}}': shellJs,
+    '{{INLINE_KEYBOARD_JS}}': keyboardJs,
+    '{{INLINE_PLAYER_JS}}': playerJs,
+    '{{PLAYER_CONFIG_JSON}}': JSON.stringify(playerConfig),
+    '{{GLOBAL_SIDEBAR_HTML}}': globalSidebarHtml,
+    '{{PREV_NEXT_NAV_HTML}}': prevNextNavHtml,
+    '{{SLUG}}': escapeHtml(slug),
+    '{{INSTITUTION}}': formatRichText(lesson.institution || ''),
+    '{{LINKED_COURSES_HTML}}': linkedCoursesHtml,
+    '{{FOOTNOTES_HTML}}': footnotesHtml,
+    '{{TITLE}}': escapeHtml(lesson.title),
+    '{{TITLE_EN}}': escapeHtml(lesson.titleEn),
+    '{{WEEK_STATION_BADGE}}': escapeHtml(weekStationBadge),
+    '{{MUST_LEARN_LINE}}': escapeHtml(mustLearnLine),
+    '{{HYMN_STANZA_HTML}}': hymnStanzaHtml,
+    '{{TOPIC_CONNECTION_HTML}}': topicConnectionHtml,
+    '{{NEXT_WEEK_PREVIEW_HTML}}': nextWeekPreviewHtml,
+    '{{STAGE_LABEL}}': escapeHtml(lesson.stageLabel),
+    '{{STAGE_LABEL_EN}}': escapeHtml(lesson.stageLabelEn),
+    '{{PILLAR_TAGS_HTML}}': pillarTagsHtml,
+    '{{INTRO_SUMMARY}}': escapeHtml(lesson.introCard.summary),
+    '{{INTRO_SUMMARY_EN}}': escapeHtml(lesson.introCard.summaryEn),
+    '{{CORE_HYMN_TITLE}}': escapeHtml(lesson.introCard.coreHymn.title),
+    '{{CORE_HYMN_EN}}': escapeHtml(lesson.introCard.coreHymn.titleEn),
+    '{{CORE_HYMN_TUNE}}': escapeHtml(lesson.introCard.coreHymn.tuneName),
+    '{{SCRIPTURE_REF}}': escapeHtml(lesson.introCard.scripture.ref),
+    '{{SCRIPTURE_REF_EN}}': escapeHtml(lesson.introCard.scripture.refEn),
+    '{{METER}}': escapeHtml(lesson.introCard.meter),
+    '{{OBJECTIVES_HTML}}': objectivesHtml,
+    '{{STUDY_BODY_HTML}}': studyBodyHtml,
+    '{{SCORE_SECTION_TITLE}}': escapeHtml(lesson.scoreRef.sectionTitle),
+    '{{SCORE_SECTION_TITLE_EN}}': escapeHtml(lesson.scoreRef.sectionTitleEn),
+    '{{PROOFING_STATUS}}': escapeHtml(score.proofingStatus),
+    '{{PROOFING_STATUS_EN}}': escapeHtml(score.proofingStatusEn),
+    '{{SCORE_TUNE_NAME}}': escapeHtml(score.tuneName),
+    '{{SCORE_KEY}}': escapeHtml(score.keySignature),
+    '{{SCORE_TIME}}': escapeHtml(score.timeSignature),
+    '{{SCORE_FORM}}': escapeHtml(score.formStructure),
+    '{{PROOFING_NOTE}}': escapeHtml(score.proofingNote),
+    '{{SINGING_NOTES}}': escapeHtml(lesson.scoreRef.singingNotes),
+    '{{SCORE_JSON}}': JSON.stringify(score),
+    '{{FOUR_DIM_TITLE}}': escapeHtml(lesson.fourDimensions.sectionTitle),
+    '{{FOUR_DIM_TITLE_EN}}': escapeHtml(lesson.fourDimensions.sectionTitleEn),
+    '{{FOUR_DIM_REPORT_BADGE}}': escapeHtml(lesson.fourDimensions.reportBadge),
+    '{{FOUR_DIM_CARDS_HTML}}': fourDimCardsHtml,
+    '{{APP1_TITLE}}': escapeHtml(app1.title),
+    '{{APP1_TITLE_EN}}': escapeHtml(app1.titleEn),
+    '{{APP1_SUMMARY}}': escapeHtml(app1.summary),
+    '{{APP1_ROWS_HTML}}': app1RowsHtml,
+    '{{APP2_TITLE}}': escapeHtml(app2.title),
+    '{{APP2_TITLE_EN}}': escapeHtml(app2.titleEn),
+    '{{APP2_SUMMARY}}': escapeHtml(app2.summary),
+    '{{APP2_SCENARIOS_HTML}}': app2ScenariosHtml,
+    '{{APP3_TITLE}}': escapeHtml(app3.title),
+    '{{APP3_TITLE_EN}}': escapeHtml(app3.titleEn),
+    '{{APP3_SUMMARY}}': escapeHtml(app3.summary),
+    '{{APP3_TRACKS_HTML}}': app3TracksHtml,
+    '{{HW_SECTION_TITLE}}': escapeHtml(lesson.extensionsAndHomework.sectionTitle),
+    '{{HW_SECTION_TITLE_EN}}': escapeHtml(lesson.extensionsAndHomework.sectionTitleEn),
+    '{{EXTENSIONS_HTML}}': extensionsHtml,
+    '{{HOMEWORK_HTML}}': homeworkHtml,
+    '{{GLOSSARY_HTML}}': glossaryHtml,
+  };
+
+  let output = template;
+  for (const [token, value] of Object.entries(replacements)) {
+    output = output.split(token).join(value);
+  }
+
+  const forbidden = ['空白佔位', '不會假造'];
+  for (const word of forbidden) {
+    if (output.includes(word)) {
+      throw new Error(`Forbidden disclaimer text detected: ${word}`);
+    }
+  }
+
+  const targets = [
+    { outPath: path.join(ROOT, 'lessons', `${slug}.html`), isDist: false },
+    { outPath: path.join(ROOT, 'dist', 'lessons', `${slug}.html`), isDist: true },
+  ];
+  for (const t of targets) {
+    const finalHtml = output.split('{{HYMNAL_ORIGINAL_HTML}}').join(buildOriginalScoreHtml(t.isDist));
+    fs.mkdirSync(path.dirname(t.outPath), { recursive: true });
+    fs.writeFileSync(t.outPath, finalHtml, 'utf8');
+    console.log(`Built ${t.outPath} (study=${studyCharCount} chars)`);
+  }
+}
+
+buildLesson(LESSON_ARG);
