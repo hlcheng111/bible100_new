@@ -39,6 +39,7 @@ export function renderGlobalSidebar({ rootDir, activeSlug, isOverview = false, u
 
   const overviewHref = isOverview ? './index.html' : '../index.html';
   const lessonPrefix = isOverview ? './lessons/' : './';
+  const rootPrefix = isOverview ? './' : '../';
   const weekMap = new Map(syllabus.weeks.map((w) => [w.week, w]));
 
   const overviewSubnavHtml = isOverview
@@ -122,6 +123,21 @@ export function renderGlobalSidebar({ rootDir, activeSlug, isOverview = false, u
       ${overviewSubnavHtml}
       <div class="sidebar-section-label">12 週課題</div>
       ${groupsHtml}
+      <div class="sidebar-section-label">共用附頁</div>
+      <div class="sidebar-shared-appendices">
+        <a class="shared-appendix-link" href="${rootPrefix}appendix-yi.html">
+          <span>這堂聚會怎樣選詩、怎樣陪人唱</span>
+          <small>附錄乙</small>
+        </a>
+        <a class="shared-appendix-link" href="${rootPrefix}appendix-wu.html">
+          <span>三種詩歌各做什麼，沒有樂團也能唱穩</span>
+          <small>附錄戊</small>
+        </a>
+        <a class="shared-appendix-link" href="${rootPrefix}appendix-ji.html">
+          <span>AI 可以幫忙起草，信仰告白要人負責</span>
+          <small>附錄己</small>
+        </a>
+      </div>
     </div>
   </aside>`;
 }

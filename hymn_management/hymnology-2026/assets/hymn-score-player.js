@@ -4,27 +4,70 @@
   var root = document.getElementById('hymnScorePlayer');
   if (!SCORE || !root) return;
 
+  var KEY_OFFSET_MAP = {
+    C: 0, Db: 1, 'C#': 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: -6, G: -5, Ab: -4, A: -3, Bb: -2, B: -1
+  };
+  var KEY_SIG_MAP = {
+    C: {}, G: { F: 1 }, D: { F: 1, C: 1 }, A: { F: 1, C: 1, G: 1 }, E: { F: 1, C: 1, G: 1, D: 1 },
+    B: { F: 1, C: 1, G: 1, D: 1, A: 1 }, 'F#': { F: 1, C: 1, G: 1, D: 1, A: 1, E: 1 },
+    F: { B: -1 }, Bb: { B: -1, E: -1 }, Eb: { B: -1, E: -1, A: -1 }, Ab: { B: -1, E: -1, A: -1, D: -1 },
+    Db: { B: -1, E: -1, A: -1, D: -1, G: -1 }, Gb: { B: -1, E: -1, A: -1, D: -1, G: -1, C: -1 }
+  };
+  var BASE_MIDI = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71 };
+  var DEG_NAMES = ['1', '#1', '2', '#2', '3', '4', '#4', '5', '#5', '6', '#6', '7'];
+
+  function wrapHalfSteps(n) {
+    var r = ((n % 12) + 12) % 12;
+    return r > 6 ? r - 12 : r;
+  }
+
+  function getAbcKeyInfo(abcStr) {
+    var m = String(abcStr || '').match(/^K:\s*([A-G][b#]?)/m);
+    var keyName = (m && KEY_OFFSET_MAP[m[1]] !== undefined) ? m[1] : 'C';
+    return {
+      keyName: keyName,
+      offset: KEY_OFFSET_MAP[keyName] || 0,
+      sig: KEY_SIG_MAP[keyName] || {}
+    };
+  }
+
+  function pitchToJianpu(pitch, keyInfo) {
+    if (!keyInfo || keyInfo.offset === 0) {
+      return ABC_TO_JIANPU[pitch] || pitch;
+    }
+    if (pitch === 'z') return '0';
+    var pm = String(pitch).match(/^([\^_=]?)([A-Ga-g])([,']*)$/);
+    if (!pm) return ABC_TO_JIANPU[pitch] || pitch;
+    var acc = pm[1];
+    var letter = pm[2];
+    var octMark = pm[3] || '';
+    var upper = letter.toUpperCase();
+    var midi = BASE_MIDI[upper];
+    if (letter !== upper) midi += 12;
+    for (var i = 0; i < octMark.length; i++) {
+      if (octMark[i] === "'") midi += 12;
+      else if (octMark[i] === ',') midi -= 12;
+    }
+    if (acc === '^') midi += 1;
+    else if (acc === '_') midi -= 1;
+    else if (acc === '') midi += (keyInfo.sig[upper] || 0);
+    var tonicMidi = 60 + keyInfo.offset;
+    var diff = midi - tonicMidi;
+    var degIdx = ((diff % 12) + 12) % 12;
+    var oct = Math.floor((diff - degIdx) / 12);
+    var deg = DEG_NAMES[degIdx];
+    if (oct > 0) deg += '\u0307';
+    else if (oct < 0) deg += '\u0323';
+    return deg;
+  }
+
   var SHORT_KEY_MAP = {
     '-6': '1 = Gb', '-5': '1 = G', '-4': '1 = Ab', '-3': '1 = A',
     '-2': '1 = Bb', '-1': '1 = B', '0': '1 = C', '1': '1 = Db',
     '2': '1 = D', '3': '1 = Eb', '4': '1 = E', '5': '1 = F', '6': '1 = F#'
   };
 
-  var TRANSPOSE_OPTIONS = [
-    { val: -6, label: '-6 (Gb大調 / 1=Gb)' },
-    { val: -5, label: '-5 (G大調 / 1=G)' },
-    { val: -4, label: '-4 (Ab大調 / 1=Ab)' },
-    { val: -3, label: '-3 (A大調 / 1=A)' },
-    { val: -2, label: '-2 (Bb大調 / 1=Bb)' },
-    { val: -1, label: '-1 (B大調 / 1=B)' },
-    { val: 0, label: '0 (C大調原譜 / 1=C)' },
-    { val: 1, label: '+1 (Db大調 / 1=Db)' },
-    { val: 2, label: '+2 (D大調 / 1=D)' },
-    { val: 3, label: '+3 (Eb大調 / 1=Eb)' },
-    { val: 4, label: '+4 (E大調 / 1=E)' },
-    { val: 5, label: '+5 (F大調 / 1=F)' },
-    { val: 6, label: '+6 (F#大調 / 1=F#)' }
-  ];
+  var TRANSPOSE_OPTIONS = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
 
   var NOTE_TO_ABC = {
     C4: 'C', D4: 'D', E4: 'E', F4: 'F', 'F#4': '^F', G4: 'G', A4: 'A', B4: 'B',
@@ -32,6 +75,7 @@
   };
 
   var ABC_TO_JIANPU = {
+    'F,': '4̣', 'G,': '5̣', 'A,': '6̣', 'B,': '7̣',
     C: '1', D: '2', E: '3', F: '4', '^F': '#4', _G: 'b5', G: '5', '^G': '#5', _A: 'b6', A: '6', _B: 'b7', B: '7',
     c: '1̇', d: '2̇', e: '3̇', f: '4̇', '^f': '#4̇', _g: 'b5̇', g: '5̇', a: '6̇', b: '7̇',
     z: '0'
@@ -105,6 +149,7 @@
   }
 
   function parseAbcToPhraseRows(abcStr) {
+    var keyInfo = getAbcKeyInfo(abcStr);
     var rows = [];
     var barCounter = 1;
     var carryMeasure = false;
@@ -162,7 +207,7 @@
           if (!m) return;
           var pitch = m[1];
           var dur = m[2] || '';
-          var deg = ABC_TO_JIANPU[pitch] || pitch;
+          var deg = pitchToJianpu(pitch, keyInfo);
           var isEighth = dur.indexOf('/') !== -1;
           if (dur === '2') deg += '-';
           else if (dur === '2.' || dur === '3') deg += '--';
@@ -217,8 +262,13 @@
   }
 
   function renderUI() {
-    var optsHtml = TRANSPOSE_OPTIONS.map(function (o) {
-      return '<option value="' + o.val + '"' + (o.val === 0 ? ' selected' : '') + '>' + o.label + '</option>';
+    var keyInfo = getAbcKeyInfo(getActiveAbc());
+    var baseShort = SHORT_KEY_MAP[String(keyInfo.offset)] || '1 = C';
+    var optsHtml = TRANSPOSE_OPTIONS.map(function (val) {
+      var eff = wrapHalfSteps(keyInfo.offset + val);
+      var kLabel = SHORT_KEY_MAP[String(eff)] || '1 = C';
+      var prefix = val === 0 ? '0 (原調 / ' : (val > 0 ? '+' + val + ' (' : val + ' (');
+      return '<option value="' + val + '"' + (val === 0 ? ' selected' : '') + '>' + prefix + kLabel + ')</option>';
     }).join('');
 
     var programHtml = CFG.hideProgramSelect
@@ -232,20 +282,20 @@
         '</label>';
 
     var keyboardHtml = CFG.enableColorKeyboard
-      ? '<div id="hymnColorKeyboard" data-hymn-keyboard data-transpose="' + state.transpose + '"></div>'
+      ? '<div id="hymnColorKeyboard" data-hymn-keyboard data-transpose="' + wrapHalfSteps(keyInfo.offset + state.transpose) + '"></div>'
       : '';
 
     var jianpuBoxHtml = CFG.collapseJianpu
       ? '<details id="jianpuSyncBox" class="jianpu-sync-box jianpu-collapsible">' +
           '<summary class="jianpu-sync-head">' +
-            '<strong id="jianpuSyncTitle">看簡譜（1 = C）</strong>' +
+            '<strong id="jianpuSyncTitle">看簡譜（' + baseShort + '）</strong>' +
             '<span class="jianpu-sync-tip">展開檢視首調簡譜對照</span>' +
           '</summary>' +
           '<div id="jianpuSyncGrid" class="jianpu-sync-grid" style="margin-top:0.65rem;"></div>' +
         '</details>'
       : '<div id="jianpuSyncBox" class="jianpu-sync-box">' +
           '<div class="jianpu-sync-head">' +
-            '<strong id="jianpuSyncTitle">首調簡譜連續樂句對照（1 = C，' + (SCORE.timeSignature || '4/4') + '）</strong>' +
+            '<strong id="jianpuSyncTitle">首調簡譜連續樂句對照（' + baseShort + '，' + (SCORE.timeSignature || '4/4') + '）</strong>' +
             '<span class="jianpu-sync-tip">與五線譜共用單一譜源，播放時自動高亮當前樂句</span>' +
           '</div>' +
           '<div id="jianpuSyncGrid" class="jianpu-sync-grid"></div>' +
@@ -272,7 +322,7 @@
               '<span id="hymnBpmVal">' + state.bpm + '</span> BPM' +
             '</label>' +
             programHtml +
-            '<label class="sc-btn file-btn">載入 ABC / MusicXML' +
+            '<label class="sc-btn file-btn">載入樂譜檔' +
               '<input type="file" id="hymnFileInput" accept=".abc,.txt,.xml,.musicxml" hidden />' +
             '</label>' +
           '</div>' +
@@ -410,9 +460,12 @@
   }
 
   function renderScore() {
+    var abc = getActiveAbc();
+    var keyInfo = getAbcKeyInfo(abc);
+    var effectiveOffset = wrapHalfSteps(keyInfo.offset + state.transpose);
     var jpTitle = document.getElementById('jianpuSyncTitle');
     if (jpTitle) {
-      var shortKey = SHORT_KEY_MAP[String(state.transpose)] || '1 = C';
+      var shortKey = SHORT_KEY_MAP[String(effectiveOffset)] || '1 = C';
       if (CFG.collapseJianpu) {
         jpTitle.textContent = '看簡譜（' + shortKey + '）';
       } else {
@@ -420,12 +473,11 @@
       }
     }
 
-    var abc = getActiveAbc();
     renderPhraseRows(abc);
 
     var kbEl = document.getElementById('hymnColorKeyboard');
     if (kbEl && window.HymnKeyboard) {
-      window.HymnKeyboard.setKey(kbEl, state.transpose);
+      window.HymnKeyboard.setKey(kbEl, effectiveOffset);
     }
 
     if (typeof window.ABCJS === 'undefined') {
@@ -673,7 +725,7 @@
           stopPlayback();
           renderScore();
         } else {
-          alert('已載入檔案：' + file.name + '（MusicXML 外掛介面已就緒，請匯出為 ABC 格式即可直接渲染與轉調）。');
+          alert('已讀取檔案：' + file.name + '（若屬 MusicXML 請先轉為本頁支援的純文字樂譜格式即可直接顯示與轉調）。');
         }
       };
       reader.readAsText(file);

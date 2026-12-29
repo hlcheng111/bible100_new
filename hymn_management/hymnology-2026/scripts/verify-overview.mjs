@@ -42,8 +42,7 @@ const checks = {
     indexHtml.includes('12 課怎樣走'),
   hasHonestCompletionStatuses:
     indexHtml.includes('已依原譜轉錄旋律') &&
-    indexHtml.includes('課文已成稿／譜待終校') &&
-    indexHtml.includes('課文已成稿／僅參考音高') &&
+    !indexHtml.includes('課文已成稿／僅參考音高') &&
     !indexHtml.includes('● 已完成'),
   hasOffsiteNetworkNotice: indexHtml.includes('離站外連，需連網'),
   hasAll12LessonLinks: Array.from({ length: 12 }, (_, i) =>

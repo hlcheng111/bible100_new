@@ -80,7 +80,7 @@ function buildOverview() {
         .map((w) => {
           const slug = `lesson-${String(w.week).padStart(2, '0')}`;
           const href = w.href || `./lessons/${slug}.html`;
-          const isVerified = w.week === 1 || w.week === 4;
+          const isVerified = w.week === 1 || w.week === 2 || w.week === 4;
           return `
           <li class="week-prose-item" style="border-left-color:${dotColor};">
             <div class="week-prose-top">
