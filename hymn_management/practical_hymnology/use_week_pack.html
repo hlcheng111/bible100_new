@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>本週資源夾 · 樂以載道</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif; background:#f6f1e8; color:#1c1917; padding:20px 14px 48px; }
+    .wrap { max-width:960px; margin:0 auto; }
+    h1 { margin:0; font-size:1.5rem; }
+    .en { color:#78716c; font-size:13px; margin:4px 0 10px; }
+    .seal { display:inline-block; background:#fef3c7; color:#92400e; font-size:12px; font-weight:700; padding:4px 10px; border-radius:8px; }
+    .lead { font-size:14px; line-height:1.55; color:#44403c; margin:12px 0; }
+    .panel { background:#fff; border:1px solid #e7e5e4; border-radius:12px; padding:14px; margin-top:12px; }
+    .actions { margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button, a.btn {
+      display:inline-block; background:#d4af37; color:#1a1412; border:0; border-radius:8px;
+      padding:8px 12px; font-weight:700; cursor:pointer; font-size:13px; text-decoration:none;
+    }
+    button.secondary, a.ghost { background:#fff; border:1px solid #d6d3d1; }
+    .ok { color:#166534; font-size:12px; font-weight:700; }
+    .err { color:#9f1239; font-size:12px; font-weight:700; }
+    .nav a { color:#0b5fa5; font-weight:650; margin-right:12px; font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+    th, td { border-bottom:1px solid #e7e5e4; padding:8px 6px; text-align:left; vertical-align:top; }
+    th { color:#78716c; font-size:11px; font-weight:700; }
+    select { font:inherit; padding:4px 6px; border:1px solid #d6d3d1; border-radius:6px; }
+    .empty { color:#78716c; font-size:14px; line-height:1.5; padding:8px 0; }
+    .st-draft { color:#9a3412; font-weight:700; }
+    .st-reviewed { color:#a16207; font-weight:700; }
+    .st-approved { color:#166534; font-weight:700; }
+    .study { font-size:13px; margin-top:10px; }
+    .study a { color:#0b5fa5; font-weight:700; margin-right:10px; }
+    pre.export {
+      white-space:pre-wrap; background:#fafaf9; border:1px solid #e7e5e4; border-radius:8px;
+      padding:10px; font-size:12px; max-height:220px; overflow:auto; margin-top:8px;
+    }
+  </style>
+</head>
+<body>
+<script src="ph_module_bar.js" data-root="" data-here="use"></script>
+<script src="../js/ph_multipurpose_draft.js"></script>
+  <div class="wrap">
+    <p class="nav">
+      <a data-b100-nav="content" href="landing.html#use">使用聖詩</a>
+      <a data-b100-nav="content" href="../hymn_ai_tools.html">AI 工具</a>
+      <a data-b100-nav="content" href="use_setlist.html">崇拜歌單</a>
+      <a data-b100-nav="content" href="use_satb.html">SATB 分軌</a>
+      <a data-b100-nav="content" href="disciplines/F04-capstone-project-hymn-resource-book.html">F04 資源冊（骨架）</a>
+    </p>
+    <h1>本週資源夾</h1>
+    <p class="en">Weekly pack · list + status · not a fake one-click kit</p>
+    <span class="seal">只列清單與狀態 · 不是一鍵完稿</span>
+    <p class="lead">這裡列出你在各工具存進本機的草稿。狀態：待你看過 → 已看過 → 可用。匯出是文字／JSON 清單，請自己收齊檔案；本站不會假裝已經打包完成。</p>
+
+    <div class="panel">
+      <div class="actions">
+        <button type="button" id="btn-refresh">重新整理清單</button>
+        <button type="button" class="secondary" id="btn-copy-text">複製文字清單</button>
+        <button type="button" class="secondary" id="btn-copy-json">複製 JSON</button>
+        <a class="btn ghost" data-b100-nav="content" href="../hymn_ai_tools.html">尚無草稿？去 AI 工具</a>
+        <span id="msg" class="ok" hidden></span>
+      </div>
+      <p class="study">看不懂狀態？
+        <a data-b100-nav="content" href="disciplines/F04-capstone-project-hymn-resource-book.html">F04 聖詩資源冊（入門頁）</a>
+      </p>
+      <div id="table-host"></div>
+      <h2 style="margin:16px 0 0;font-size:1.05rem;color:#8b5a2b;">匯出預覽</h2>
+      <pre class="export" id="export-preview">（按重新整理後顯示）</pre>
+    </div>
+  </div>
+  <script src="../../js/shell_nav.js"></script>
+  <script>
+  (function () {
+    var D = window.PhMultipurposeDraft;
+    function $(id) { return document.getElementById(id); }
+    function show(m, ok) {
+      var el = $("msg");
+      el.hidden = !m;
+      el.textContent = m || "";
+      el.className = ok === false ? "err" : "ok";
+    }
+    function stClass(s) {
+      if (s === "approved") return "st-approved";
+      if (s === "reviewed") return "st-reviewed";
+      return "st-draft";
+    }
+    function copyText(text, okMsg) {
+      if (!text) { show("沒有可複製的內容", false); return; }
+      function ok() { show(okMsg || "已複製", true); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(function () { window.prompt("請手動複製：", text); });
+      } else window.prompt("請手動複製：", text);
+    }
+    function render() {
+      if (!D) {
+        $("table-host").innerHTML = "<p class='empty'>契約腳本未載入。</p>";
+        return;
+      }
+      var man = D.buildManifest();
+      $("export-preview").textContent = D.manifestToText(man);
+      var rows = man.rows || [];
+      if (!rows.length) {
+        $("table-host").innerHTML =
+          "<p class='empty'>尚無草稿。請先到「歌唱提示」「AI 工具」「會眾／詩班卡」等頁存一筆，再回來整理。</p>";
+        return;
+      }
+      var html = "<table><thead><tr>" +
+        "<th>歌</th><th>素材</th><th>狀態</th><th>改狀態</th>" +
+        "</tr></thead><tbody>";
+      rows.forEach(function (r) {
+        var status = r.status || "draft";
+        var sel =
+          "<select data-hymn='" + r.hymn_id + "' data-item='" + r.item + "' data-der='" + (r.der_id || "") + "'>" +
+          "<option value='draft'" + (status === "draft" ? " selected" : "") + ">待你看過</option>" +
+          "<option value='reviewed'" + (status === "reviewed" ? " selected" : "") + ">已看過</option>" +
+          "<option value='approved'" + (status === "approved" ? " selected" : "") + ">可用</option>" +
+          "</select>";
+        html += "<tr>" +
+          "<td><strong>" + (r.title || r.hymn_id) + "</strong><br><span style='color:#78716c;font-size:11px'>" + r.hymn_id + "</span></td>" +
+          "<td>" + (r.kind_label || r.kind) +
+            (r.title_item && r.item === "derivative" ? "<br><span style='color:#57534e'>" + r.title_item + "</span>" : "") +
+          "</td>" +
+          "<td class='" + stClass(status) + "'>" + (r.status_label || status) + "</td>" +
+          "<td>" + sel + "</td>" +
+          "</tr>";
+      });
+      html += "</tbody></table>";
+      $("table-host").innerHTML = html;
+    }
+    $("table-host").addEventListener("change", function (e) {
+      var sel = e.target.closest("select[data-hymn]");
+      if (!sel || !D) return;
+      var hymn = sel.getAttribute("data-hymn");
+      var item = sel.getAttribute("data-item");
+      var der = sel.getAttribute("data-der");
+      var status = sel.value;
+      try {
+        if (item === "hymn_draft") D.setStatus(hymn, status);
+        else D.setDerivativeStatus(hymn, der, status);
+        show("狀態已寫入本機（重新整理後仍在）", true);
+        render();
+      } catch (err) {
+        show("無法改狀態：" + (err && err.message ? err.message : "錯誤"), false);
+      }
+    });
+    $("btn-refresh").addEventListener("click", function () { render(); show("已重新整理", true); });
+    $("btn-copy-text").addEventListener("click", function () {
+      if (!D) return;
+      copyText(D.manifestToText(D.buildManifest()), "已複製文字清單");
+    });
+    $("btn-copy-json").addEventListener("click", function () {
+      if (!D) return;
+      copyText(JSON.stringify(D.buildManifest(), null, 2), "已複製 JSON");
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>

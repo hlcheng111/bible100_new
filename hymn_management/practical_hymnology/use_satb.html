@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SATB 分軌練唱 · 樂以載道</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif; background:#f6f1e8; color:#1c1917; padding:20px 14px 48px; }
+    .wrap { max-width:880px; margin:0 auto; }
+    h1 { margin:0; font-size:1.5rem; }
+    .en { color:#78716c; font-size:13px; margin:4px 0 10px; }
+    .seal { display:inline-block; background:#fef3c7; color:#92400e; font-size:12px; font-weight:700; padding:4px 10px; border-radius:8px; }
+    .warn-banner {
+      background:#fef2f2; border:1px solid #fecaca; color:#9f1239;
+      border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.5; margin:10px 0;
+      font-weight:700;
+    }
+    .lead { font-size:14px; line-height:1.55; color:#44403c; margin:12px 0; }
+    .panel { background:#fff; border:1px solid #e7e5e4; border-radius:12px; padding:14px; margin-top:12px; }
+    label { display:block; font-size:12px; color:#78716c; margin:6px 0 4px; }
+    input { width:100%; max-width:360px; box-sizing:border-box; font:inherit; padding:8px 10px; border:1px solid #d6d3d1; border-radius:8px; }
+    .actions { margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button, a.btn {
+      display:inline-block; background:#d4af37; color:#1a1412; border:0; border-radius:8px;
+      padding:8px 12px; font-weight:700; cursor:pointer; font-size:13px; text-decoration:none;
+    }
+    button.secondary, a.ghost { background:#fff; border:1px solid #d6d3d1; }
+    button:disabled { opacity:0.45; cursor:not-allowed; }
+    .parts { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin-top:12px; }
+    .parts button { width:100%; padding:14px 8px; font-size:15px; }
+    .status { font-size:13px; color:#57534e; margin-top:8px; }
+    .status.warn { color:#9f1239; }
+    .status.ok { color:#166534; }
+    .nav a { color:#0b5fa5; font-weight:650; margin-right:12px; font-size:13px; }
+    .study { font-size:13px; margin-top:10px; }
+    .study a { color:#0b5fa5; font-weight:700; margin-right:10px; }
+    .u08-ctx {
+      display:none; margin:0 0 12px; padding:10px 12px; border-radius:10px;
+      border:1px solid #f59e0b; background:#fffbeb; color:#92400e; font-size:13px; font-weight:700; line-height:1.45;
+    }
+    .u08-ctx a { color:#0b5fa5; }
+    .u08-ctx.show { display:block; }
+  </style>
+</head>
+<body>
+<script src="ph_module_bar.js" data-root="" data-here="use"></script>
+<script src="../js/ph_multipurpose_draft.js"></script>
+<script src="../js/ph_score_registry.js"></script>
+  <div class="wrap">
+    <p class="nav">
+      <a data-b100-nav="content" href="landing.html#use">使用聖詩</a>
+      <a data-b100-nav="content" href="../hymn_learner.html?id=hymn_most_0121">聽／看這首譜</a>
+      <a data-b100-nav="content" href="use_week_pack.html">本週資源夾</a>
+    </p>
+    <div id="u08Ctx" class="u08-ctx" aria-live="polite"></div>
+    <h1>SATB 分軌練唱</h1>
+    <p class="en">Virtual part practice · experimental · draft only</p>
+    <span class="seal">實驗項 · 草稿</span>
+    <p class="warn-banner">非正式範唱。不保證字正腔圓，不自動寫入崇拜流程，不是正式四部總譜。勿在崇拜主日直接當唯一範唱來源；正式帶領仍須對詩本／總譜與牧者把關。</p>
+    <p class="lead">同一首歌可分聲部聽：S／A／T／B／合。沒有本庫分軌時會明說「尚未提供」，不會用假音效假裝成功。</p>
+
+    <div class="panel">
+      <label for="satb-id">編號</label>
+      <input id="satb-id" type="text" value="hymn_most_0121" />
+      <div class="actions">
+        <button type="button" id="btn-load">載入這首歌</button>
+        <button type="button" class="secondary" id="btn-demo">示範：奇異恩典</button>
+        <button type="button" class="secondary" id="btn-stop" disabled>停止</button>
+        <button type="button" class="secondary" id="btn-save-note">把說明存進草稿</button>
+      </div>
+      <p class="status" id="status">請載入一首歌。</p>
+      <div id="meta"></div>
+      <div class="parts">
+        <button type="button" data-part="S" disabled>S 女高</button>
+        <button type="button" data-part="A" disabled>A 女低</button>
+        <button type="button" data-part="T" disabled>T 男高</button>
+        <button type="button" data-part="B" disabled>B 男低</button>
+        <button type="button" data-part="ALL" disabled>合（四部）</button>
+      </div>
+      <p class="study">看不懂？
+        <a data-b100-nav="content" href="disciplines/A02-2-choral-singing.html">A02.2 合唱（入門頁）</a>
+        <a data-b100-nav="content" href="disciplines/A01-5-harmony.html">A01.5 和聲</a>
+      </p>
+    </div>
+  </div>
+  <script src="../../js/shell_nav.js"></script>
+  <script>
+  (function () {
+    var D = window.PhMultipurposeDraft;
+    var Reg = window.PhScoreRegistry;
+    var toneReady = false;
+    var playing = false;
+    var playTimer = null;
+    var currentId = "";
+    var currentSatb = null;
+    var currentTitle = "";
+
+    function $(id) { return document.getElementById(id); }
+    function setStatus(text, kind) {
+      var el = $("status");
+      el.textContent = text;
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.onload = function () { resolve(); };
+        s.onerror = function () { reject(new Error("load fail")); };
+        document.head.appendChild(s);
+      });
+    }
+    function ensureTone() {
+      if (window.Tone) { toneReady = true; return Promise.resolve(); }
+      return loadScript("https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js").then(function () {
+        toneReady = !!window.Tone;
+      });
+    }
+    function setPartsEnabled(on) {
+      document.querySelectorAll(".parts button").forEach(function (b) { b.disabled = !on; });
+      $("btn-stop").disabled = !on;
+    }
+    function stopPlay() {
+      playing = false;
+      if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+      try {
+        if (window.Tone && Tone.Transport) {
+          Tone.Transport.stop();
+          Tone.Transport.cancel();
+        }
+      } catch (e) {}
+    }
+    function midisFor(part) {
+      if (!currentSatb || !currentSatb.parts) return [];
+      if (part === "ALL") {
+        var keys = ["S", "A", "T", "B"];
+        var lens = keys.map(function (k) { return (currentSatb.parts[k] || []).length; });
+        var n = Math.max.apply(null, lens.concat([0]));
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var chord = [];
+          keys.forEach(function (k) {
+            var arr = currentSatb.parts[k] || [];
+            if (arr[i] != null) chord.push(arr[i]);
+          });
+          out.push(chord);
+        }
+        return out;
+      }
+      return (currentSatb.parts[part] || []).map(function (m) { return [m]; });
+    }
+    function playPart(part) {
+      var seq = midisFor(part);
+      if (!seq.length) {
+        setStatus("本首尚未提供這一聲部的分軌。", "warn");
+        return;
+      }
+      ensureTone().then(function () {
+        if (!toneReady || !window.Tone) {
+          setStatus("播放引擎未就緒（需連網）。不會假裝有聲音。", "warn");
+          return;
+        }
+        stopPlay();
+        playing = true;
+        Tone.start().then(function () {
+          var synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          var bpm = currentSatb.tempoBpm || 84;
+          var beat = 60 / bpm;
+          var i = 0;
+          function step() {
+            if (!playing || i >= seq.length) {
+              stopPlay();
+              setStatus("播放結束（非正式範唱草稿）。", "ok");
+              try { synth.dispose(); } catch (e) {}
+              return;
+            }
+            var chord = seq[i] || [];
+            var notes = chord.map(function (m) { return Tone.Frequency(m, "midi").toNote(); });
+            if (notes.length) synth.triggerAttackRelease(notes, beat * 0.85);
+            i += 1;
+            playTimer = setTimeout(step, beat * 1000);
+          }
+          setStatus("正在播放 " + part + "（非正式範唱）。", "ok");
+          step();
+        });
+      }).catch(function () {
+        setStatus("無法載入播放引擎。", "warn");
+      });
+    }
+    function loadHymn(id) {
+      id = String(id || "").trim();
+      $("satb-id").value = id;
+      stopPlay();
+      currentId = id;
+      currentSatb = null;
+      currentTitle = id;
+      setPartsEnabled(false);
+      if (!id) { setStatus("請填編號。", "warn"); return; }
+      var row = Reg && Reg.get(id);
+      var satb = Reg && Reg.getSatb(id);
+      currentTitle = (row && row.title) || id;
+      if (!satb) {
+        $("meta").innerHTML = "<p><strong>" + currentTitle + "</strong></p><p>本首尚未提供分軌。不會用別首歌的音來充數。</p>";
+        setStatus("本首尚未提供分軌。", "warn");
+        if (D) { D.ensureDraft(id, { title: currentTitle }); D.setActive(id); }
+        return;
+      }
+      currentSatb = satb;
+      $("meta").innerHTML = "<p><strong>" + currentTitle + "</strong></p><p>" + (satb.note || "") + "</p>";
+      setPartsEnabled(true);
+      setStatus("已載入分軌草稿。請選聲部播放。", "ok");
+      if (D) {
+        D.saveDraft(id, { title: currentTitle, tune: (row && row.tune) || "" });
+        D.setActive(id);
+      }
+    }
+    document.querySelector(".parts").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-part]");
+      if (!btn || btn.disabled) return;
+      playPart(btn.getAttribute("data-part"));
+    });
+    $("btn-load").addEventListener("click", function () { loadHymn($("satb-id").value); });
+    $("btn-demo").addEventListener("click", function () { loadHymn("hymn_most_0121"); });
+    $("btn-stop").addEventListener("click", function () {
+      stopPlay();
+      setStatus("已停止。", "ok");
+    });
+    $("btn-save-note").addEventListener("click", function () {
+      if (!D) { setStatus("契約腳本未載入", "warn"); return; }
+      var id = ($("satb-id").value || "").trim();
+      if (!id) { setStatus("請填編號", "warn"); return; }
+      var has = !!(Reg && Reg.hasSatb(id));
+      var text = has
+        ? "已提供 S/A/T/B／合 練習入口（草稿、非正式範唱）。" + (currentSatb && currentSatb.note ? " " + currentSatb.note : "")
+        : "本首尚未提供分軌。";
+      D.appendDerivative(id, {
+        kind: "satb_practice_track",
+        title: "SATB 分軌練習說明",
+        text: text,
+        provenance: "satb_ui"
+      });
+      setStatus("已把說明存進本機草稿（可到本週資源夾看）。", "ok");
+    });
+    var bootId = "hymn_most_0121";
+    try {
+      var q = new URLSearchParams(location.search || "");
+      if (q.get("hymnId")) bootId = q.get("hymnId");
+      if (q.get("from") === "unit08" && q.get("hymnId")) {
+        var ret = q.get("return") || "labs/music/u08_a015_satb_bridge.html";
+        var ctx = $("u08Ctx");
+        ctx.className = "u08-ctx show";
+        ctx.innerHTML = "Unit08 脈絡 · 活例 <code>" + q.get("hymnId") +
+          "</code> · <a href=\"" + ret + "\">← 返回 Unit08 對接頁</a>" +
+          "<br><span style=\"font-weight:600\">實驗本體未改；不評曲風屬靈高低。無分軌時會誠實說明。</span>";
+      }
+    } catch (e) {}
+    loadHymn(bootId);
+  })();
+  </script>
+</body>
+</html>

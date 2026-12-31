@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>崇拜歌單 · 樂以載道</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif; background:#f6f1e8; color:#1c1917; padding:20px 14px 48px; }
+    .wrap { max-width:920px; margin:0 auto; }
+    h1 { margin:0; font-size:1.5rem; }
+    .en { color:#78716c; font-size:13px; margin:4px 0 10px; }
+    .seal { display:inline-block; background:#fef3c7; color:#92400e; font-size:12px; font-weight:700; padding:4px 10px; border-radius:8px; }
+    .lead { font-size:14px; line-height:1.55; color:#44403c; margin:12px 0; }
+    .panel { background:#fff; border:1px solid #e7e5e4; border-radius:12px; padding:14px; margin-top:12px; }
+    .panel h2 { margin:0 0 8px; font-size:1.05rem; color:#8b5a2b; }
+    label { display:block; font-size:12px; color:#78716c; margin:6px 0 4px; }
+    input, textarea, select {
+      width:100%; box-sizing:border-box; font:inherit; padding:8px 10px;
+      border:1px solid #d6d3d1; border-radius:8px; background:#fafaf9;
+    }
+    textarea { min-height:64px; resize:vertical; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:720px){ .row2 { grid-template-columns:1fr; } }
+    .actions { margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button, a.btn {
+      display:inline-block; background:#d4af37; color:#1a1412; border:0; border-radius:8px;
+      padding:8px 12px; font-weight:700; cursor:pointer; font-size:13px; text-decoration:none;
+    }
+    button.secondary, a.ghost { background:#fff; border:1px solid #d6d3d1; }
+    button.danger { background:#fff; border:1px solid #fecaca; color:#9f1239; }
+    .ok { color:#166534; font-size:12px; font-weight:700; }
+    .err { color:#9f1239; font-size:12px; font-weight:700; }
+    .nav a { color:#0b5fa5; font-weight:650; margin-right:12px; font-size:13px; }
+    .slot { border:1px solid #e7e5e4; border-radius:10px; padding:10px; margin-top:10px; background:#fafaf9; }
+    .slot h3 { margin:0 0 8px; font-size:0.95rem; color:#1c1917; }
+    .song { background:#fff; border:1px solid #e7e5e4; border-radius:8px; padding:8px; margin-top:8px; }
+    .song .mini { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    @media (max-width:640px){ .song .mini { grid-template-columns:1fr; } }
+    .song-actions { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
+    .song-actions button { padding:4px 8px; font-size:12px; }
+    .hint { font-size:12px; color:#78716c; margin-top:6px; }
+    .study { font-size:13px; margin-top:10px; }
+    .study a { color:#0b5fa5; font-weight:700; margin-right:10px; }
+    pre.export {
+      white-space:pre-wrap; background:#1c1917; color:#f3e5ab; border-radius:10px;
+      padding:10px 12px; font-size:12px; line-height:1.5; margin-top:8px; max-height:280px; overflow:auto;
+    }
+  </style>
+</head>
+<body>
+<script src="ph_module_bar.js" data-root="" data-here="use"></script>
+<script src="../js/ph_multipurpose_draft.js"></script>
+<script src="../js/ph_setlist_store.js"></script>
+  <div class="wrap">
+    <p class="nav">
+      <a data-b100-nav="content" href="landing.html#use">使用聖詩</a>
+      <a data-b100-nav="content" href="use_week_pack.html">本週資源夾</a>
+      <a data-b100-nav="content" href="../ppt_generator.html">投影歌詞</a>
+      <a data-b100-nav="content" href="use_lead_pianist.html">領詩／司琴</a>
+    </p>
+    <h1>崇拜歌單</h1>
+    <p class="en">Sunday setlist · liturgical slots · draft only</p>
+    <span class="seal">草稿、待人審 · 不是播放列表，也不是「聖詩組合」提問</span>
+    <p class="lead">按主日順序排歌：開始、讚美、認罪、恩典、回應、差遣。可手動填，也可從本機一譜多用草稿帶入歌名。匯出是文字清單，方便貼給同工；人看過才標「可用」。</p>
+
+    <div class="panel">
+      <h2>這一份歌單</h2>
+      <div class="row2">
+        <div>
+          <label for="sl-pick">已存歌單</label>
+          <select id="sl-pick"></select>
+        </div>
+        <div>
+          <label for="sl-status">狀態</label>
+          <select id="sl-status">
+            <option value="draft">待你看過</option>
+            <option value="reviewed">已看過</option>
+            <option value="approved">可用</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-new">新建空白</button>
+        <button type="button" class="secondary" id="btn-demo">載入示範（奇異恩典）</button>
+        <button type="button" class="secondary" id="btn-load">讀取所選</button>
+        <button type="button" class="danger" id="btn-delete">刪除所選</button>
+      </div>
+      <label for="sl-title">歌單標題</label>
+      <input id="sl-title" type="text" placeholder="例如：10/19 主日崇拜" />
+      <div class="row2">
+        <div>
+          <label for="sl-date">日期</label>
+          <input id="sl-date" type="text" placeholder="2026-10-19" />
+        </div>
+        <div>
+          <label for="sl-theme">主題</label>
+          <input id="sl-theme" type="text" placeholder="例如：恩典" />
+        </div>
+      </div>
+      <label for="sl-scripture">經文（可寫待核對）</label>
+      <input id="sl-scripture" type="text" placeholder="書卷章節" />
+      <label for="sl-notes">總備註</label>
+      <textarea id="sl-notes" placeholder="給領詩／司琴的一句話"></textarea>
+      <p class="hint" id="sl-id-line">編號：—</p>
+    </div>
+
+    <div class="panel">
+      <h2>從本機草稿帶入</h2>
+      <p class="hint">只帶歌名／編號進某一段，不會改正式曲庫。</p>
+      <div class="row2">
+        <div>
+          <label for="draft-pick">一譜多用草稿</label>
+          <select id="draft-pick"></select>
+        </div>
+        <div>
+          <label for="slot-pick">放到哪一段</label>
+          <select id="slot-pick"></select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-import-draft">帶入這首歌</button>
+        <button type="button" class="secondary" id="btn-refresh-drafts">重新整理草稿列表</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>主日順序</h2>
+      <div id="slots-host"></div>
+      <div class="actions">
+        <button type="button" id="btn-save">儲存歌單到本機</button>
+        <button type="button" class="secondary" id="btn-copy">複製文字歌單</button>
+        <a class="btn ghost" data-b100-nav="content" href="use_week_pack.html">去本週資源夾看衍生</a>
+        <span id="msg" class="ok" hidden></span>
+      </div>
+      <p class="study">看不懂怎麼選歌？
+        <a data-b100-nav="content" href="disciplines/D01-3-song-selection.html">D01.3 詩歌選擇（入門頁）</a>
+      </p>
+      <h2 style="margin-top:16px;font-size:1.05rem;color:#8b5a2b;">匯出預覽</h2>
+      <pre class="export" id="export-preview">（儲存或改動後顯示）</pre>
+    </div>
+  </div>
+  <script src="../../js/shell_nav.js"></script>
+  <script>
+  (function () {
+    var S = window.PhSetlistStore;
+    var D = window.PhMultipurposeDraft;
+    var current = null;
+
+    function $(id) { return document.getElementById(id); }
+    function show(m, ok) {
+      var el = $("msg");
+      el.hidden = !m;
+      el.textContent = m || "";
+      el.className = ok === false ? "err" : "ok";
+    }
+    function copyText(text) {
+      if (!text) { show("沒有可複製的內容", false); return; }
+      function ok() { show("已複製歌單文字", true); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(function () { window.prompt("請手動複製：", text); });
+      } else window.prompt("請手動複製：", text);
+    }
+
+    function refreshPickers() {
+      if (!S) return;
+      var pick = $("sl-pick");
+      var ids = S.listIds();
+      pick.innerHTML = ids.length
+        ? ids.map(function (id) {
+            var row = S.load(id);
+            var label = (row && row.title) ? (row.title + " (" + id + ")") : id;
+            return "<option value='" + id + "'>" + label + "</option>";
+          }).join("")
+        : "<option value=''>（尚無已存歌單）</option>";
+      if (current && current.id) pick.value = current.id;
+
+      var slotPick = $("slot-pick");
+      slotPick.innerHTML = (S.SLOT_DEFS || []).map(function (s) {
+        return "<option value='" + s.code + "'>" + s.label + "</option>";
+      }).join("");
+
+      var draftPick = $("draft-pick");
+      if (!D) {
+        draftPick.innerHTML = "<option value=''>（契約未載入）</option>";
+        return;
+      }
+      var dids = D.listDraftIds();
+      draftPick.innerHTML = dids.length
+        ? dids.map(function (id) {
+            var d = D.loadDraft(id);
+            var t = (d && d.title) ? d.title : id;
+            return "<option value='" + id + "'>" + t + " [" + id + "]</option>";
+          }).join("")
+        : "<option value=''>（尚無一譜多用草稿）</option>";
+    }
+
+    function readFormMeta() {
+      if (!current) current = S.blankSetlist(S.newId());
+      current.title = ($("sl-title").value || "").trim();
+      current.service_date = ($("sl-date").value || "").trim();
+      current.theme = ($("sl-theme").value || "").trim();
+      current.scripture = ($("sl-scripture").value || "").trim();
+      current.notes = ($("sl-notes").value || "").trim();
+      current.status = $("sl-status").value || "draft";
+      return current;
+    }
+
+    function fillMeta(row) {
+      current = row;
+      $("sl-title").value = row.title || "";
+      $("sl-date").value = row.service_date || "";
+      $("sl-theme").value = row.theme || "";
+      $("sl-scripture").value = row.scripture || "";
+      $("sl-notes").value = row.notes || "";
+      $("sl-status").value = row.status || "draft";
+      $("sl-id-line").textContent = "編號：" + (row.id || "—");
+      renderSlots();
+      $("export-preview").textContent = S.toText(row);
+      refreshPickers();
+    }
+
+    function renderSlots() {
+      var host = $("slots-host");
+      if (!current || !current.slots) {
+        host.innerHTML = "";
+        return;
+      }
+      host.innerHTML = current.slots.map(function (slot, si) {
+        var songsHtml = (slot.songs || []).map(function (song, i) {
+          return "<div class='song' data-slot='" + si + "' data-song='" + i + "'>" +
+            "<div class='mini'>" +
+            "<div><label>歌名</label><input data-f='title' value='" + esc(song.title) + "' /></div>" +
+            "<div><label>曲調</label><input data-f='tune' value='" + esc(song.tune) + "' /></div>" +
+            "<div><label>編號（可空）</label><input data-f='hymn_id' value='" + esc(song.hymn_id) + "' /></div>" +
+            "<div><label>這段備註</label><input data-f='note' value='" + esc(song.note) + "' /></div>" +
+            "</div>" +
+            "<div class='song-actions'>" +
+            "<button type='button' class='secondary' data-act='up'>上移</button>" +
+            "<button type='button' class='secondary' data-act='down'>下移</button>" +
+            "<button type='button' class='danger' data-act='rm'>移除</button>" +
+            "</div></div>";
+        }).join("") || "<p class='hint'>這一段還沒有歌。</p>";
+        return "<div class='slot' data-slot-index='" + si + "'>" +
+          "<h3>" + (slot.label || slot.code) + "</h3>" +
+          songsHtml +
+          "<div class='actions'><button type='button' class='secondary' data-act='add' data-slot='" + si + "'>在這段加一首</button></div>" +
+          "</div>";
+      }).join("");
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;");
+    }
+
+    function syncSongsFromDom() {
+      if (!current) return;
+      document.querySelectorAll(".song").forEach(function (box) {
+        var si = Number(box.getAttribute("data-slot"));
+        var i = Number(box.getAttribute("data-song"));
+        if (!current.slots[si] || !current.slots[si].songs[i]) return;
+        var song = current.slots[si].songs[i];
+        box.querySelectorAll("[data-f]").forEach(function (inp) {
+          song[inp.getAttribute("data-f")] = inp.value;
+        });
+      });
+    }
+
+    $("slots-host").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]");
+      if (!btn || !current) return;
+      syncSongsFromDom();
+      var act = btn.getAttribute("data-act");
+      if (act === "add") {
+        var si = Number(btn.getAttribute("data-slot"));
+        current.slots[si].songs = current.slots[si].songs || [];
+        current.slots[si].songs.push(S.blankSong());
+        renderSlots();
+        return;
+      }
+      var box = btn.closest(".song");
+      if (!box) return;
+      var sIndex = Number(box.getAttribute("data-slot"));
+      var i = Number(box.getAttribute("data-song"));
+      var arr = current.slots[sIndex].songs;
+      if (act === "rm") {
+        arr.splice(i, 1);
+      } else if (act === "up" && i > 0) {
+        var t = arr[i - 1]; arr[i - 1] = arr[i]; arr[i] = t;
+      } else if (act === "down" && i < arr.length - 1) {
+        var u = arr[i + 1]; arr[i + 1] = arr[i]; arr[i] = u;
+      }
+      renderSlots();
+      $("export-preview").textContent = S.toText(readFormMeta());
+    });
+
+    $("slots-host").addEventListener("input", function () {
+      syncSongsFromDom();
+      $("export-preview").textContent = S.toText(readFormMeta());
+    });
+
+    function saveAll() {
+      if (!S) { show("歌單腳本未載入", false); return; }
+      syncSongsFromDom();
+      var row = readFormMeta();
+      if (!row.id) row.id = S.newId();
+      current = S.save(row);
+      /* 資源夾索引：同一歌單只保留一筆 worship_setlist 衍生，不重複堆 */
+      if (D) {
+        var indexId = "setlist_" + current.id;
+        var shell = D.loadDraft(indexId) || D.ensureDraft(indexId, {
+          title: current.title || "崇拜歌單",
+          provenance: { source: "setlist", note: "本體在 bible100_ph_setlist_v1" }
+        });
+        var ders = (shell.derivatives || []).filter(function (x) {
+          return !(x && x.kind === "worship_setlist");
+        });
+        ders.push({
+          id: "der_setlist_" + current.id,
+          kind: "worship_setlist",
+          title: current.title || current.id,
+          text: S.toText(current),
+          status: current.status || "draft",
+          provenance: "setlist_ui",
+          created_at: new Date().toISOString()
+        });
+        D.saveDraft(indexId, {
+          title: current.title || "崇拜歌單",
+          status: current.status || "draft",
+          derivatives: ders,
+          provenance: { source: "setlist", note: "本體在 bible100_ph_setlist_v1" }
+        });
+      }
+      fillMeta(current);
+      show("已儲存到本機", true);
+    }
+
+    $("btn-new").addEventListener("click", function () {
+      fillMeta(S.blankSetlist(S.newId()));
+      show("已開空白歌單（記得按儲存）", true);
+    });
+    $("btn-demo").addEventListener("click", function () {
+      fillMeta(S.demoSetlist());
+      show("已載入示範歌單", true);
+    });
+    $("btn-load").addEventListener("click", function () {
+      var id = $("sl-pick").value;
+      if (!id) { show("沒有可讀取的歌單", false); return; }
+      var row = S.load(id);
+      if (!row) { show("找不到這份歌單", false); return; }
+      S.setActive(id);
+      fillMeta(row);
+      show("已讀取", true);
+    });
+    $("btn-delete").addEventListener("click", function () {
+      var id = $("sl-pick").value;
+      if (!id) { show("沒有可刪的歌單", false); return; }
+      if (!window.confirm("確定刪除本機這份歌單？")) return;
+      S.remove(id);
+      current = null;
+      fillMeta(S.blankSetlist(S.newId()));
+      refreshPickers();
+      show("已刪除", true);
+    });
+    $("btn-save").addEventListener("click", saveAll);
+    $("btn-copy").addEventListener("click", function () {
+      syncSongsFromDom();
+      copyText(S.toText(readFormMeta()));
+    });
+    $("btn-import-draft").addEventListener("click", function () {
+      if (!D || !current) return;
+      syncSongsFromDom();
+      var hid = $("draft-pick").value;
+      var code = $("slot-pick").value;
+      if (!hid) { show("沒有草稿可帶", false); return; }
+      var d = D.loadDraft(hid);
+      if (!d) { show("讀不到這份草稿", false); return; }
+      var slot = null;
+      current.slots.forEach(function (s) { if (s.code === code) slot = s; });
+      if (!slot) { show("找不到段落", false); return; }
+      slot.songs = slot.songs || [];
+      slot.songs.push({
+        hymn_id: d.hymn_id || hid,
+        title: d.title || hid,
+        tune: d.tune || "",
+        note: "",
+        status: d.status || "draft"
+      });
+      renderSlots();
+      $("export-preview").textContent = S.toText(readFormMeta());
+      show("已帶入「" + (d.title || hid) + "」", true);
+    });
+    $("btn-refresh-drafts").addEventListener("click", function () {
+      refreshPickers();
+      show("草稿列表已更新", true);
+    });
+    $("sl-status").addEventListener("change", function () {
+      if (!current || !current.id) return;
+      try {
+        syncSongsFromDom();
+        readFormMeta();
+        S.setStatus(current.id, $("sl-status").value);
+        current = S.load(current.id);
+        $("export-preview").textContent = S.toText(current);
+        show("狀態已寫入", true);
+      } catch (e) {
+        show("請先儲存歌單再改狀態", false);
+      }
+    });
+
+    ["sl-title", "sl-date", "sl-theme", "sl-scripture", "sl-notes"].forEach(function (id) {
+      $(id).addEventListener("input", function () {
+        $("export-preview").textContent = S.toText(readFormMeta());
+      });
+    });
+
+    if (!S) {
+      show("歌單腳本未載入", false);
+      return;
+    }
+    var active = S.getActive() || S.load("sl_demo_amazing_grace");
+    if (active) fillMeta(active);
+    else fillMeta(S.blankSetlist(S.newId()));
+    refreshPickers();
+  })();
+  </script>
+</body>
+</html>

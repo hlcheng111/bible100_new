@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>舊曲新詞 · 待唱對 · 樂以載道</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif; background:#f6f1e8; color:#1c1917; padding:20px 14px 48px; }
+    .wrap { max-width:880px; margin:0 auto; }
+    h1 { margin:0; font-size:1.5rem; }
+    .en { color:#78716c; font-size:13px; margin:4px 0 10px; }
+    .seal { display:inline-block; background:#fef3c7; color:#92400e; font-size:12px; font-weight:700; padding:4px 10px; border-radius:8px; }
+    .lead { font-size:14px; line-height:1.55; color:#44403c; margin:12px 0; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:720px){ .grid { grid-template-columns:1fr; } }
+    .panel { background:#fff; border:1px solid #e7e5e4; border-radius:12px; padding:14px; margin-top:12px; }
+    label { display:block; font-size:12px; color:#78716c; margin:6px 0 4px; }
+    input, textarea, select {
+      width:100%; box-sizing:border-box; font:inherit; padding:8px 10px;
+      border:1px solid #d6d3d1; border-radius:8px; background:#fafaf9;
+    }
+    textarea { min-height:140px; resize:vertical; line-height:1.5; }
+    .actions { margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button, a.btn {
+      display:inline-block; background:#d4af37; color:#1a1412; border:0; border-radius:8px;
+      padding:8px 12px; font-weight:700; cursor:pointer; font-size:13px; text-decoration:none;
+    }
+    button.secondary, a.ghost { background:#fff; border:1px solid #d6d3d1; }
+    .ok { color:#166534; font-size:12px; font-weight:700; }
+    .err { color:#9f1239; font-size:12px; font-weight:700; }
+    .nav a { color:#0b5fa5; font-weight:650; margin-right:12px; font-size:13px; }
+    .line-ok { background:#ecfdf5; }
+    .line-bad { background:#fef2f2; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+    th, td { border-bottom:1px solid #e7e5e4; padding:6px 4px; text-align:left; vertical-align:top; }
+    .flag { color:#9f1239; font-weight:700; }
+  </style>
+</head>
+<body>
+<script src="ph_module_bar.js" data-root="" data-here="use"></script>
+<script src="../js/ph_multipurpose_draft.js"></script>
+  <div class="wrap">
+    <p class="nav">
+      <a data-b100-nav="content" href="landing.html#use">使用聖詩</a>
+      <a data-b100-nav="content" href="../hymn_ai_tools.html#new-words">AI 工具 · 舊曲新詞</a>
+      <a data-b100-nav="content" href="use_cards.html">會眾／詩班卡</a>
+    </p>
+    <h1>舊曲新詞 · 待唱對</h1>
+    <p class="en">Syllable / line aligner · draft only</p>
+    <span class="seal">草稿、待人審</span>
+    <p class="lead">左邊是目標格律（例如 8.6.8.6＝四句，每句 8／6／8／6 個字）。右邊貼新詞。字數不合的句子標「待唱對」。中文以字數估算音節，人唱過才算定。</p>
+
+    <div class="panel">
+      <label for="la-id">編號</label>
+      <input id="la-id" type="text" value="hymn_most_0121" />
+      <label for="la-title">歌名／曲調</label>
+      <input id="la-title" type="text" value="奇異恩典 · NEW BRITAIN" />
+      <label for="la-meter">格律</label>
+      <select id="la-meter">
+        <option value="8.6.8.6" selected>8.6.8.6（Common Meter）</option>
+        <option value="8.7.8.7">8.7.8.7</option>
+        <option value="8.8.8.8">8.8.8.8</option>
+        <option value="6.6.8.6">6.6.8.6</option>
+      </select>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2 style="margin:0 0 8px;font-size:1.05rem;color:#8b5a2b;">參考原詞（可改）</h2>
+        <textarea id="la-old">奇異恩典何等甘甜
+我罪已得赦免
+前我迷失今被尋回
+盲目今得看見</textarea>
+      </div>
+      <div class="panel">
+        <h2 style="margin:0 0 8px;font-size:1.05rem;color:#8b5a2b;">新詞（一行一句）</h2>
+        <textarea id="la-new" placeholder="貼新詞，一行一句"></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin:0 0 8px;font-size:1.05rem;color:#8b5a2b;">對齊結果</h2>
+      <div id="la-result"></div>
+      <div class="actions">
+        <button type="button" id="btn-check">重新檢查</button>
+        <button type="button" class="secondary" id="btn-copy">複製結果（含待唱對）</button>
+        <button type="button" class="secondary" id="btn-save">存進本機草稿</button>
+        <span id="msg" class="ok" hidden></span>
+      </div>
+    </div>
+  </div>
+  <script src="../../js/shell_nav.js"></script>
+  <script>
+  (function () {
+    var D = window.PhMultipurposeDraft;
+    function $(id) { return document.getElementById(id); }
+    function show(m, ok) {
+      var el = $("msg");
+      el.hidden = !m;
+      el.textContent = m || "";
+      el.className = ok === false ? "err" : "ok";
+    }
+    function parseMeter(s) {
+      return String(s || "").split(".").map(function (n) { return parseInt(n, 10); }).filter(function (n) { return n > 0; });
+    }
+    function countSyllables(line) {
+      var t = String(line || "");
+      t = t.replace(/[\s\u3000]/g, "");
+      t = t.replace(/[，。！？、；：""''（）\(\)\[\]\{\}\.,!?;:'"\-—…·]/g, "");
+      return t.length;
+    }
+    function linesOf(el) {
+      return String(el.value || "").split(/\r?\n/).map(function (s) { return s.trimEnd(); });
+    }
+    function check() {
+      var targets = parseMeter($("la-meter").value);
+      var news = linesOf($("la-new")).filter(function (s, i, arr) {
+        if (s.trim()) return true;
+        return i < arr.length - 1;
+      });
+      while (news.length && !news[news.length - 1].trim()) news.pop();
+      var rows = [];
+      var max = Math.max(targets.length, news.length);
+      for (var i = 0; i < max; i++) {
+        var target = targets[i];
+        var line = (news[i] != null ? news[i] : "").trim();
+        var count = countSyllables(line);
+        var ok = target != null && line && count === target;
+        var flag = "";
+        if (target == null) flag = "多出一句";
+        else if (!line) flag = "缺句 · 待唱對";
+        else if (count !== target) flag = "待唱對（現 " + count + "，目標 " + target + "）";
+        rows.push({ i: i + 1, target: target || "—", line: line || "（空）", count: line ? count : 0, ok: ok, flag: flag });
+      }
+      var html = "<table><thead><tr><th>句</th><th>目標</th><th>字數</th><th>歌詞</th><th>標記</th></tr></thead><tbody>";
+      rows.forEach(function (r) {
+        html += "<tr class='" + (r.ok ? "line-ok" : "line-bad") + "'><td>" + r.i + "</td><td>" + r.target +
+          "</td><td>" + r.count + "</td><td>" + escapeHtml(r.line) + "</td><td class='flag'>" +
+          (r.ok ? "✓" : escapeHtml(r.flag)) + "</td></tr>";
+      });
+      html += "</tbody></table>";
+      var bad = rows.filter(function (r) { return !r.ok; }).length;
+      html += "<p style='margin-top:8px;font-size:13px;'>" + (bad ? ("有 " + bad + " 句待唱對。請對著譜唱過再改。") : "各句字數與格律一致。仍請人唱過再定稿。") + "</p>";
+      $("la-result").innerHTML = html;
+      return { rows: rows, bad: bad, text: rows.map(function (r) {
+        return r.line + (r.ok ? "" : " 【" + r.flag + "】");
+      }).join("\n") };
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    }
+    function copyResult() {
+      var r = check();
+      var text = "格律 " + $("la-meter").value + "\n" + r.text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          show("已複製（含待唱對標記）", true);
+        }).catch(function () { window.prompt("請手動複製：", text); });
+      } else window.prompt("請手動複製：", text);
+    }
+    function saveDraft() {
+      if (!D) { show("契約腳本未載入", false); return; }
+      var id = ($("la-id").value || "").trim();
+      if (!id) { show("請填編號", false); return; }
+      var r = check();
+      D.saveDraft(id, {
+        title: ($("la-title").value || "").trim() || undefined,
+        meter: $("la-meter").value
+      });
+      D.appendDerivative(id, {
+        kind: "lyric_new_on_old_tune",
+        title: "舊曲新詞對齊",
+        text: "格律 " + $("la-meter").value + "\n" + r.text,
+        provenance: "aligner"
+      });
+      D.setActive(id);
+      show(r.bad ? "已存草稿（仍有待唱對）" : "已存草稿", true);
+    }
+
+    $("btn-check").addEventListener("click", function () { check(); show("已檢查", true); });
+    $("btn-copy").addEventListener("click", copyResult);
+    $("btn-save").addEventListener("click", saveDraft);
+    $("la-new").addEventListener("input", function () { check(); });
+    $("la-meter").addEventListener("change", function () { check(); });
+
+    $("la-new").value = "主的恩典何等甘甜\n我罪已得赦免\n前我迷失今被尋回\n盲目今得看見";
+    check();
+  })();
+  </script>
+</body>
+</html>
