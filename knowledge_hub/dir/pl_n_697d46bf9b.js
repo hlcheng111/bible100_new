@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_697d46bf9b.html","crumb":"聖經 › 詩歌智慧書 › 00 bible › Bible › OT Images","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT%20Images/bible_psalms.gif","bible_psalms","gif",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

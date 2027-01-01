@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人圖書與聖樂知識庫 · 搜尋控制台</title>
+  <style>
+    :root {
+      --bg: #f4f6f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --accent: #1d4ed8; --accent-soft: #eff6ff; --border: #e2e8f0; --ok: #059669;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    header .sub { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a { color: #fff; text-decoration: none; background: rgba(255,255,255,0.16); padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; }
+    .tabs { display: flex; gap: 8px; padding: 12px 24px 0; background: #fff; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .tab { padding: 10px 16px; border: none; background: none; cursor: pointer; font-size: 0.92rem; color: var(--muted); border-bottom: 2px solid transparent; font-weight: 600; }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .wrap { max-width: 1360px; margin: 18px auto; padding: 0 18px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill { border: 1px solid var(--border); background: #f8fafc; color: var(--ink); padding: 6px 14px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; font-weight: 600; }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .search-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-bar input, .search-bar select, .btn {
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem;
+    }
+    .search-bar input { flex: 1; min-width: 240px; }
+    .btn { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; font-weight: 600; }
+    .btn.secondary { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn.sm { padding: 5px 9px; font-size: 0.8rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .badge.gray { background: #f1f5f9; color: #475569; }
+    .badge.warn { background: #fef3c7; color: #b45309; }
+    .badge.ok { background: #ecfdf5; color: #047857; }
+    .item-title { font-weight: 700; font-size: 1rem; word-break: break-word; }
+    .item-path { font-family: Consolas, monospace; font-size: 0.78rem; color: var(--muted); word-break: break-all; }
+    .item-summary { font-size: 0.85rem; color: #334155; line-height: 1.45; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 99; align-items: center; justify-content: center; padding: 20px; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 12px; max-width: 960px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 16px; overflow: auto; flex: 1; text-align: center; }
+    .modal-body img { max-width: 100%; max-height: 72vh; }
+    .modal-body iframe { width: 100%; height: 70vh; border: none; }
+    .modal-body video, .modal-body audio { width: 100%; max-height: 70vh; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    pre.export-box { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow: auto; font-size: 0.82rem; max-height: 400px; text-align: left; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>個人圖書與聖樂知識庫</h1>
+      <div class="sub" id="totalStats">載入館藏統計中…</div>
+    </div>
+    <div class="nav-links">
+      <a href="/catalog_master.html" target="_blank">全倉分類編目總表</a>
+      <a href="/coverage_report.html" target="_blank">內容覆蓋率報告</a>
+      <a href="/canonical_candidates.html" target="_blank">同曲歸併候選報告</a>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="search">找資料與預覽</button>
+    <button class="tab" data-tab="canonical">同曲歸併審核</button>
+    <button class="tab" data-tab="sync">增量掃描與 YouTube 追蹤</button>
+    <button class="tab" data-tab="radar">AI 資源雷達收件匣</button>
+    <button class="tab" data-tab="cart">備課籃匯出 (<span id="cartCount">0</span>)</button>
+  </div>
+
+  <div class="wrap">
+    <!-- Tab 1: Search -->
+    <section class="panel active" id="tab-search">
+      <div class="card">
+        <div class="quick-pills" id="quickPills">
+          <button class="pill active" data-lcc="" data-storage="">搜全庫</button>
+          <button class="pill" data-lcc="BV" data-storage="">搜詩歌 / 聖樂</button>
+          <button class="pill" data-lcc="BS" data-storage="">搜聖經 / 無愧工人</button>
+          <button class="pill" data-lcc="" data-storage="F_XHS">搜小紅書圖文</button>
+          <button class="pill" data-lcc="M" data-storage="">搜樂理 / 音樂</button>
+        </div>
+        <div class="search-bar">
+          <input id="q" type="search" placeholder="輸入詩名、經卷、關鍵字（繁簡自動互通，如：聖哉 / 圣哉）…">
+          <select id="fStorage"><option value="">全部館藏區</option></select>
+          <select id="fLcc"><option value="">全部 LCC 分類</option></select>
+          <select id="fMedia">
+            <option value="">全部媒體</option>
+            <option value="image">圖片 / 歌譜</option>
+            <option value="pdf">PDF 文件</option>
+            <option value="doc">Word 文件</option>
+            <option value="ppt">PPT 簡報</option>
+            <option value="video">影片 / YouTube</option>
+            <option value="audio">音訊</option>
+            <option value="web">網頁 / HTML</option>
+          </select>
+          <button class="btn" id="searchBtn">搜尋</button>
+        </div>
+      </div>
+      <div id="resultInfo" style="margin-bottom:10px;color:var(--muted);font-size:0.88rem;"></div>
+      <div class="grid" id="results"></div>
+    </section>
+
+    <!-- Tab 2: Canonical Hymn Group Review -->
+    <section class="panel" id="tab-canonical">
+      <div class="card">
+        <h3>聖詩同曲歸併與鄭氏碼候選審核（前 50 組待確認）</h3>
+        <p style="font-size:0.86rem;color:var(--muted);">系統比對 1,845 首史話目錄與詩歌本/影音檔後產生的候選群組，需人工確認後才會寫入正式 <code>canonical_group</code> 與 <code>zheng_code</code>。</p>
+        <div id="canonicalList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Incremental Scan & YouTube Watchlist -->
+    <section class="panel" id="tab-sync">
+      <div class="card">
+        <h3>增量掃描（只更新新增與異動檔案；消失的檔案標記為 missing）</h3>
+        <div class="row" id="scanButtons"></div>
+        <div id="scanLog" style="font-size:0.85rem;color:var(--ok);"></div>
+      </div>
+      <div class="card">
+        <h3>YouTube 頻道追蹤清單（不下載 MP4，僅存輕量知識卡）</h3>
+        <div class="row">
+          <input id="ytCid" placeholder="YouTube Channel ID (如 UC...)">
+          <input id="ytName" placeholder="頻道名稱">
+          <select id="ytLcc">
+            <option value="M">M 音樂/樂理</option>
+            <option value="BV">BV 聖詩/崇拜</option>
+            <option value="BS">BS 聖經研究</option>
+            <option value="BR">BR 教會歷史</option>
+          </select>
+          <button class="btn" id="ytAddBtn">新增並同步 RSS</button>
+          <button class="btn secondary" id="ytSyncBtn">立即同步全部頻道</button>
+        </div>
+        <div id="ytList" style="font-size:0.88rem;"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: AI Radar Staging -->
+    <section class="panel" id="tab-radar">
+      <div class="card">
+        <h3>AI 資源雷達收件匣（待人工審核後才收錄進主庫）</h3>
+        <div class="row">
+          <input id="rTitle" placeholder="資源標題" style="min-width:200px;">
+          <input id="rUrl" placeholder="https://..." style="min-width:240px;">
+          <input id="rSummary" placeholder="一句話摘要" style="min-width:240px;">
+          <button class="btn" id="rAddBtn">加入待審區</button>
+        </div>
+        <div id="radarList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Course Cart -->
+    <section class="panel" id="tab-cart">
+      <div class="card">
+        <h3>備課籃（勾選館藏後一鍵匯出為課程 HTML 片段）</h3>
+        <div class="row">
+          <button class="btn" id="exportCartBtn">產生 HTML 課程片段</button>
+          <button class="btn secondary" id="clearCartBtn">清空備課籃</button>
+        </div>
+        <div id="cartItems" style="margin-bottom:12px;"></div>
+        <pre class="export-box" id="exportOut"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal" id="previewModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modalTitle">預覽</strong>
+        <button class="btn secondary sm" onclick="closeModal()">關閉</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let STATS = null;
+    let LAST_ITEMS = [];
+    const CART = [];
+    const RIGHTS_LABEL = {
+      local_only: "僅本機",
+      church_internal: "教會內部",
+      public_ok: "可公開",
+      needs_review: "待核權限"
+    };
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        document.getElementById("tab-" + t.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#quickPills .pill").forEach(p => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#quickPills .pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        document.getElementById("fLcc").value = p.dataset.lcc;
+        document.getElementById("fStorage").value = p.dataset.storage;
+        doSearch();
+      });
+    });
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    }
+
+    async function loadStats() {
+      const res = await fetch("/api/stats");
+      STATS = await res.json();
+      document.getElementById("totalStats").textContent =
+        `有效館藏：${STATS.total.toLocaleString()} 筆` +
+        (STATS.missing_total ? ` ｜ 遺失/離線：${STATS.missing_total.toLocaleString()} 筆` : "") +
+        ` ｜ 檔案留於原路徑，繁簡自動互通檢索`;
+
+      const fStorage = document.getElementById("fStorage");
+      fStorage.innerHTML = `<option value="">全部館藏區 (${STATS.total.toLocaleString()})</option>` +
+        STATS.by_storage.map(s => `<option value="${esc(s.storage_id)}">${esc(s.storage_id)} (${s.cnt.toLocaleString()})</option>`).join("");
+
+      const fLcc = document.getElementById("fLcc");
+      fLcc.innerHTML = `<option value="">全部 LCC 分類</option>` +
+        STATS.by_lcc.map(l => `<option value="${esc(l.lcc_class)}">${esc(l.lcc_class)} · ${esc(STATS.lcc_labels[l.lcc_class] || "")} (${l.cnt.toLocaleString()})</option>`).join("");
+
+      const scanDiv = document.getElementById("scanButtons");
+      scanDiv.innerHTML = Object.entries(STATS.roots).map(([k, v]) =>
+        `<button class="btn secondary sm" onclick="runScan('${esc(k)}')">掃描 ${esc(v.label)}</button>`
+      ).join("");
+
+      document.getElementById("ytList").innerHTML = STATS.watchlist.length
+        ? STATS.watchlist.map(w => `<div>• <strong>${esc(w.channel_name)}</strong> (${esc(w.channel_id)}) [${esc(w.lcc_class)}] 上次同步：${esc(w.last_checked_at || "尚未")}</div>`).join("")
+        : "<div>尚未新增追蹤頻道。</div>";
+
+      document.getElementById("radarList").innerHTML = STATS.radar.length
+        ? STATS.radar.map(r => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+              <strong>${esc(r.title)}</strong> [${esc(r.suggested_dewey)}] — 狀態：${esc(r.status)}
+              <div style="font-size:0.82rem;color:var(--muted);">${esc(r.url)} | ${esc(r.summary)}</div>
+              ${r.status === "pending" ? `<button class="btn sm" onclick="approveRadar(${r.id})">核准收錄進主庫</button>` : ""}
+            </div>
+          `).join("")
+        : "<div>目前沒有待審閱資源。</div>";
+
+      document.getElementById("canonicalList").innerHTML = (STATS.canonical && STATS.canonical.length)
+        ? STATS.canonical.map(c => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong>${esc(c.canonical_title)}</strong>
+                ${c.zheng_code ? `<span class="badge">${esc(c.zheng_code)}</span>` : ""}
+                <span class="badge gray">${c.item_count} 筆關聯檔</span>
+                <div style="font-size:0.8rem;color:var(--muted);">${esc(c.match_rule)} (${esc(c.confidence)})</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${c.confidence === "high" ? `<button class="btn sm" onclick="decideCanonical(${c.id}, 'approved')">確認歸併</button>` : `<span class="badge warn">缺曲調禁自動貼碼</span>`}
+                <button class="btn secondary sm" onclick="decideCanonical(${c.id}, 'rejected')">略過</button>
+              </div>
+            </div>
+          `).join("")
+        : "<div>目前沒有待審核的同曲候選組。</div>";
+    }
+
+    async function doSearch() {
+      const params = new URLSearchParams({
+        q: document.getElementById("q").value.trim(),
+        storage_id: document.getElementById("fStorage").value,
+        lcc: document.getElementById("fLcc").value,
+        media: document.getElementById("fMedia").value,
+        limit: "60",
+      });
+      const res = await fetch("/api/search?" + params.toString());
+      const data = await res.json();
+      LAST_ITEMS = data.items || [];
+      document.getElementById("resultInfo").textContent = `找到 ${data.count} 筆（最多顯示前 60 筆）`;
+      document.getElementById("results").innerHTML = LAST_ITEMS.map((item, idx) => `
+        <div class="item-card">
+          <div class="badges">
+            <span class="badge">${esc(item.call_number)}</span>
+            <span class="badge gray">${esc(item.storage_id)}</span>
+            <span class="badge ${item.rights_status === 'public_ok' ? 'ok' : 'warn'}">${esc(RIGHTS_LABEL[item.rights_status] || item.rights_status)}</span>
+            ${item.hymnal_book ? `<span class="badge">${esc(item.hymnal_book)}</span>` : ""}
+          </div>
+          <div class="item-title">${esc(item.title)}</div>
+          <div style="font-size:0.82rem;color:var(--accent);">${esc(item.subject_path)}</div>
+          ${item.extract_status === 'ok' && item.transcript_or_text ? `<div class="item-summary"><strong>全文證據（${item.text_chars || item.transcript_or_text.length}字）：</strong>${esc(item.transcript_or_text.slice(0, 140))}…</div>` : (item.summary ? `<div class="item-summary">${esc(item.summary)}</div>` : "")}
+          <div class="item-path">${esc(item.full_path)}</div>
+          <div class="actions">
+            <button class="btn sm" onclick="previewItem(${idx})">預覽 / 開啟</button>
+            <button class="btn secondary sm" onclick="copyText(${idx})">複製路徑 (Everything)</button>
+            <button class="btn secondary sm" onclick="addToCart(${idx})">＋備課籃</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function previewItem(idx) {
+      const item = LAST_ITEMS[idx];
+      if (!item) return;
+      if (item.source_kind === "youtube_video" || item.source_kind === "web_article") {
+        window.open(item.external_url, "_blank");
+        return;
+      }
+      const url = `/api/file?storage_id=${encodeURIComponent(item.storage_id)}&rel_path=${encodeURIComponent(item.rel_path)}`;
+      const body = document.getElementById("modalBody");
+      document.getElementById("modalTitle").textContent = item.title;
+      if (item.media_type === "image") {
+        body.innerHTML = `<img src="${url}" alt="${esc(item.title)}">`;
+      } else if (item.media_type === "pdf" || item.media_type === "web" || item.media_type === "text") {
+        body.innerHTML = `<iframe src="${url}"></iframe>`;
+      } else if (item.media_type === "audio") {
+        body.innerHTML = `<audio controls autoplay src="${url}"></audio>`;
+      } else if (item.media_type === "video") {
+        body.innerHTML = `<video controls autoplay src="${url}"></video>`;
+      } else {
+        body.innerHTML = `<p>此格式（${esc(item.ext)}）請用本機程式開啟：<br><code>${esc(item.full_path)}</code></p><p><a href="${url}" download>下載檔案</a></p>`;
+      }
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("previewModal").classList.remove("open");
+      document.getElementById("modalBody").innerHTML = "";
+    }
+
+    function copyText(idx) {
+      const item = LAST_ITEMS[idx];
+      if (item) navigator.clipboard?.writeText(item.full_path);
+    }
+
+    function addToCart(idx) {
+      const item = LAST_ITEMS[idx];
+      if (!item || CART.some(x => x.id === item.id)) return;
+      CART.push(item);
+      document.getElementById("cartCount").textContent = CART.length;
+      renderCart();
+    }
+
+    function renderCart() {
+      document.getElementById("cartItems").innerHTML = CART.map((c, i) =>
+        `<div>${i + 1}. <strong>${esc(c.title)}</strong> [${esc(c.call_number)}] — <code>${esc(c.rel_path)}</code></div>`
+      ).join("");
+    }
+
+    document.getElementById("exportCartBtn").addEventListener("click", () => {
+      const htmlSnippet = `<section class="lesson-resources">\n  <h3>參考資源與延伸閱讀</h3>\n  <ul>\n` +
+        CART.map(c => `    <li><strong>${esc(c.title)}</strong>（索書號：${esc(c.call_number)}）<br><small>${esc(c.summary || c.full_path)}</small></li>`).join("\n") +
+        `\n  </ul>\n</section>`;
+      document.getElementById("exportOut").textContent = htmlSnippet;
+    });
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      CART.length = 0;
+      document.getElementById("cartCount").textContent = "0";
+      renderCart();
+      document.getElementById("exportOut").textContent = "";
+    });
+
+    async function runScan(sid) {
+      document.getElementById("scanLog").textContent = `正在增量掃描 ${sid}…`;
+      const res = await fetch("/api/scan", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({storage_id: sid}),
+      });
+      const data = await res.json();
+      document.getElementById("scanLog").textContent = JSON.stringify(data);
+      await loadStats();
+      await doSearch();
+    }
+
+    document.getElementById("ytAddBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/youtube/add", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          channel_id: document.getElementById("ytCid").value,
+          channel_name: document.getElementById("ytName").value,
+          lcc_class: document.getElementById("ytLcc").value,
+        }),
+      });
+      alert(JSON.stringify(await res.json()));
+      loadStats();
+    });
+
+    document.getElementById("ytSyncBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/youtube/sync", {method: "POST", body: "{}"});
+      alert(JSON.stringify(await res.json()));
+      loadStats();
+    });
+
+    document.getElementById("rAddBtn").addEventListener("click", async () => {
+      await fetch("/api/radar/add", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          title: document.getElementById("rTitle").value,
+          url: document.getElementById("rUrl").value,
+          summary: document.getElementById("rSummary").value,
+        }),
+      });
+      loadStats();
+    });
+
+    async function approveRadar(id) {
+      await fetch("/api/radar/approve", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({id}),
+      });
+      loadStats();
+      doSearch();
+    }
+
+    async function decideCanonical(id, decision) {
+      const res = await fetch("/api/canonical/decide", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({id, decision}),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(`操作被拒絕 (${res.status}): ${data.message || data.error || "請先人工核對"}`);
+      }
+      loadStats();
+    }
+
+    document.getElementById("searchBtn").addEventListener("click", doSearch);
+    document.getElementById("q").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+    document.getElementById("fStorage").addEventListener("change", doSearch);
+    document.getElementById("fLcc").addEventListener("change", doSearch);
+    document.getElementById("fMedia").addEventListener("change", doSearch);
+
+    loadStats().then(doSearch);
+  </script>
+</body>
+</html>

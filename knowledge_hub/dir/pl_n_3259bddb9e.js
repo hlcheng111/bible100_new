@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_3259bddb9e.html","crumb":"聖經 › 聖經歷史背景 › 00 Bible Mp4 › 00 bible › graphs","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Bible%20%28MP4%29/00%20Bible%20Mp4/00%20bible/graphs/Free%20Bible%20Maps%20of%20Bible%20Times%20and%20Lands.htm","Free Bible Maps of Bible Times and Lands","htm",[],"",null]],"audio":[],"video":[],"doc":[]}};

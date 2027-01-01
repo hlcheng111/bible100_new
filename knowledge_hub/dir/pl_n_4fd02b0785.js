@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_4fd02b0785.html","crumb":"歷史與地理 › 旅遊與地圖 › 00 旅遊_中國 › 00  中國專題旅行","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[["file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/00%20%E6%97%85%E9%81%8A_%E4%B8%AD%E5%9C%8B/00%20%20%E4%B8%AD%E5%9C%8B%E5%B0%88%E9%A1%8C%E6%97%85%E8%A1%8C/W79feGKi.mp4","W79feGKi","mp4",[],"",null]],"doc":[]}};

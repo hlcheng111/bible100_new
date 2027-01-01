@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_826e6f451b.html","crumb":"音樂與樂理 › 和弦與和聲 › 12 Chromatic Harmony › 12.04 Modulation","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/12%20Chromatic%20Harmony/12.04%20Modulation/Modulation%20%E2%80%93%20Open%20Music%20Theory.html","Modulation – Open Music Theory","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

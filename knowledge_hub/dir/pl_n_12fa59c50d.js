@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_12fa59c50d.html","crumb":"音樂與樂理 › 音程音階調式 › 04.03 Mode & Modern Scale › Scale Degree - leading tone","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/04.03%20Mode%20%26%20Modern%20Scale/Scale%20Degree%20-%20leading%20tone/leading%20tone.html","leading tone","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

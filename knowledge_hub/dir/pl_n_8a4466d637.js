@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_8a4466d637.html","crumb":"聖經 › 普通書信與啟示錄 › 00 bible › Bible › Bible source › 聖經史","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Bible%20source/%E8%81%96%E7%B6%93%E5%8F%B2/sc-%E9%9B%85%E5%90%84%E4%B8%80%E7%94%9F.JPG","sc-雅各一生","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

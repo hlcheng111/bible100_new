@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_897e10ad3b.html","crumb":"神學與信仰 › 基督論 › 00 bible › Bible › OT_Zech","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT_Zech/Rev.1%2C5JesusChrist%2CFaithfulWitness.jpeg","Rev.1,5JesusChrist,FaithfulWitness","jpeg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_7579638ec2.html","crumb":"聖經 › 圖表與年表 › 00 bible › Bible › OT_利未記","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT_%E5%88%A9%E6%9C%AA%E8%A8%98/pret_timeline.jpg","pret_timeline","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

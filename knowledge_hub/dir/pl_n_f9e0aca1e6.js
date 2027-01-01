@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_f9e0aca1e6.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 生命灵歌（二） › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E7%94%9F%E5%91%BD%E7%81%B5%E6%AD%8C%EF%BC%88%E4%BA%8C%EF%BC%89/%E6%AD%8C%E8%B0%B1/1%20%E8%8D%A3%E8%80%80%E5%86%A0%E5%86%95%E5%BD%92%E4%B8%BB.jpg","1 荣耀冠冕归主","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

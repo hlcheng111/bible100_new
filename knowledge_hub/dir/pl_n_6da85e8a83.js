@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_6da85e8a83.html","crumb":"教會與崇拜 › 崇拜神學 › 00 Worship Ref","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[],"doc":[["file:///F:/00%20PW%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E5%B4%87%E6%8B%9C%E5%AD%B8%20%E3%80%8B/00%20Worship%20Ref/%E6%95%AC%E6%8B%9C%E7%A5%9E%E5%AD%B8.doc","敬拜神學","doc",[],"",null]]}};

@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_450712c4e9.html","crumb":"音樂與樂理 › 聲樂與合唱（普通） › 00 音樂_聲樂 › 名家歌唱表現  mp4","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[["file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/00%20%E9%9F%B3%E6%A8%82_%E8%81%B2%E6%A8%82/%E5%90%8D%E5%AE%B6%E6%AD%8C%E5%94%B1%E8%A1%A8%E7%8F%BE%20%20mp4/YBUmBoHW.mp4","YBUmBoHW","mp4",[],"",null]],"doc":[]}};

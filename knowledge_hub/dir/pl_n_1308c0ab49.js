@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_1308c0ab49.html","crumb":"教會與崇拜 › 敬拜聖樂 › worship_flv","groups":{"img_pdf":[],"ppt":[["file:///F:/00%20PW%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E5%B4%87%E6%8B%9C%E5%AD%B8%20%E3%80%8B/worship_flv/%E6%95%99%E4%BC%9A%E5%B4%87%E6%8B%9C%E4%B8%8E%E7%A4%BC%E4%BB%AA.ppt","教会崇拜与礼仪","ppt",[],"",null]],"web":[],"audio":[],"video":[],"doc":[]}};

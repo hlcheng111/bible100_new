@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_0a849cd776.html","crumb":"人文通識 › 待整理暫存 › 小紅書 temp （2024）v2 › @棋藝","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[["file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/%E5%B0%8F%E7%B4%85%E6%9B%B8%20temp%20%EF%BC%882024%EF%BC%89v2/%40%E6%A3%8B%E8%97%9D/JkBLVpeb.mp4","JkBLVpeb","mp4",[],"",null]],"doc":[]}};

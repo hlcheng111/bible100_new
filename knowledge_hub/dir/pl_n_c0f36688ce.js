@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_c0f36688ce.html","crumb":"聖詩與詩歌本 › 領詩與伴奏實務 › 00 聖經 Theology  mp4","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[],"doc":[["file:///F:/00%20Bible%20%28MP4%29/00%20%E8%81%96%E7%B6%93%20Theology%20%20mp4/120%20Bible%20Hymns%20while%20you%20Sleep.doc","120 Bible Hymns while you Sleep","doc",[],"",null]]}};

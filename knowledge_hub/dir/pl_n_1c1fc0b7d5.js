@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_1c1fc0b7d5.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 唱响天歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E5%94%B1%E5%93%8D%E5%A4%A9%E6%AD%8C/%E6%AD%8C%E8%B0%B1/3%20%E5%94%B1%E5%93%88%E5%88%A9%E8%B7%AF%E4%BA%9A.jpg","3 唱哈利路亚","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

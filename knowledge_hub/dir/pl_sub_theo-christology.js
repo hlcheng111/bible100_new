@@ -1,0 +1,1 @@
+window.KH_PL={"back":"sub_theo-christology.html","crumb":"神學與信仰 › 基督論","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[["file:///F:/00%20Bible%20%28MP4%29/%E8%80%B6%E7%A8%A3%E5%9F%BA%E7%9D%A3%E6%98%AF%E8%B0%81%EF%BC%9F%28Chinese%20Mandarin%29.mp4","耶稣基督是谁？(Chinese Mandarin)","mp4",[],"",null]],"doc":[]}};

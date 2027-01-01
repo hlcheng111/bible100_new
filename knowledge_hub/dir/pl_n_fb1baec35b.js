@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_fb1baec35b.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 生命的绽放(合订本) › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E7%94%9F%E5%91%BD%E7%9A%84%E7%BB%BD%E6%94%BE%28%E5%90%88%E8%AE%A2%E6%9C%AC%29/%E6%AD%8C%E8%B0%B1/1%20%E5%85%B4%E8%B5%B7%E5%8F%91%E5%85%89.jpg","1 兴起发光","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

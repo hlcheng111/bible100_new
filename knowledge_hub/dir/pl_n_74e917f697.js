@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_74e917f697.html","crumb":"聖經 › 小先知 › 00 bible › Bible › OT Images","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT%20Images/bible_jonah.gif","bible_jonah","gif",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

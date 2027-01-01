@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_96795ec2d4.html","crumb":"聖經 › 聖經總論 › 00 聖經 Theology  mp4","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Bible%20%28MP4%29/00%20%E8%81%96%E7%B6%93%20Theology%20%20mp4/%E9%87%8A%E7%BB%8F%E5%AD%A6%20-%20%E4%BA%9A%E6%B4%B2%E5%AE%A3%E6%95%99%E7%A5%9E%E5%AD%A6%E9%99%A2.html","释经学 - 亚洲宣教神学院","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

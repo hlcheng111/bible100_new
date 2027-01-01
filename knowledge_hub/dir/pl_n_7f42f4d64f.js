@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_7f42f4d64f.html","crumb":"聖經 › 聖經總論 › 00 bible","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/who-wrote-bible.infographic.png","who-wrote-bible.infographic","png",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

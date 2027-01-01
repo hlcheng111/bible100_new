@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_397a4a7635.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 恩泉佳音续三 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E6%81%A9%E6%B3%89%E4%BD%B3%E9%9F%B3%E7%BB%AD%E4%B8%89/%E6%AD%8C%E8%B0%B1/1%20%E7%A5%A2%E6%98%AF%E9%85%8D%E5%BE%97.jpg","1 祢是配得","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

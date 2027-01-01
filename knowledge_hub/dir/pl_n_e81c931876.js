@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_e81c931876.html","crumb":"聖經 › 聖經地理與聖地 › 00 bible › Bible › OT_Zech","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT_Zech/ZechNewVis8PeopleToTemple.jpg","ZechNewVis8PeopleToTemple","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

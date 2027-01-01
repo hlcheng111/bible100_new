@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_5e409f18b8.html","crumb":"音樂與樂理 › 管弦與流行樂器 › 00 音樂_樂器","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[["file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/00%20%E9%9F%B3%E6%A8%82_%E6%A8%82%E5%99%A8/FolH6LLI.mp4","FolH6LLI","mp4",[],"",null]],"doc":[]}};

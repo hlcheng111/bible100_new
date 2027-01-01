@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_b5ad2abcee.html","crumb":"聖經 › 聖經地理與聖地 › 00 bible › Bible › NT_Revelation","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/NT_Revelation/ezek_temple.jpg","ezek_temple","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

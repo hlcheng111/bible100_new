@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_73a82738aa.html","crumb":"音樂與樂理 › 音程音階調式 › 04 Scale & Mode 音階 › Scale Degree - mediant","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/04%20Scale%20%26%20Mode%20%E9%9F%B3%E9%9A%8E/Scale%20Degree%20-%20mediant/mediant.html","mediant","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

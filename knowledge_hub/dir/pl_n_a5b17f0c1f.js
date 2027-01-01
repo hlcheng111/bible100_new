@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_a5b17f0c1f.html","crumb":"教會與崇拜 › 教會歷史 › 00 聖經 Theology  mp4 › Theology In 90 Seconds","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Bible%20%28MP4%29/00%20%E8%81%96%E7%B6%93%20Theology%20%20mp4/Theology%20In%2090%20Seconds/Ryan%20Reeves%20-%20YouTube.html","Ryan Reeves - YouTube","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

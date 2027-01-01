@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_0445af29ec.html","crumb":"神學與信仰 › 啟示與聖經論 › 00 bible › Bible › Bible source › 聖經史","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Bible%20source/%E8%81%96%E7%B6%93%E5%8F%B2/%E6%AD%A3%E5%85%B8%E5%8F%B2%E5%9C%96.jpg","正典史圖","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

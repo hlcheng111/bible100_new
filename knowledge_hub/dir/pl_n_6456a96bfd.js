@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_6456a96bfd.html","crumb":"聖經 › 大先知 › 00 bible","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/daniel_structure_traditional.png","daniel_structure_traditional","png",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

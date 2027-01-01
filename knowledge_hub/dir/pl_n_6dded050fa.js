@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_6dded050fa.html","crumb":"音樂與樂理 › 記譜與認譜 › 00 G Major Music Theory ## › 06 Index","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20G%20Major%20Music%20Theory%20%23%23/06%20Index/Music%20Theory%20Index%20of%20Terms.html","Music Theory Index of Terms","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

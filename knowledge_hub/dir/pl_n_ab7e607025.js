@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_ab7e607025.html","crumb":"音樂與樂理 › 記譜與認譜 › 21 Musical App & Web Site","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[],"doc":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/21%20Musical%20App%20%26%20Web%20Site/Musical%20iPad%20book.doc","Musical iPad book","doc",[],"",null]]}};

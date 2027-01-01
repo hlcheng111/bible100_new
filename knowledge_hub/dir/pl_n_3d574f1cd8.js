@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_3d574f1cd8.html","crumb":"聖經 › 大先知 › 00 bible › Bible","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Isaiah%2040%2027-31%3B%20Hebrews%2012%207-13.jpg","Isaiah 40 27-31; Hebrews 12 7-13","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

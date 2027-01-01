@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_ebc926f6af.html","crumb":"聖經 › 五經／摩西五經 › 00 bible › Bible › OT_Ezekiel","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT_Ezekiel/noahs%20ark%202.jpg","noahs ark 2","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

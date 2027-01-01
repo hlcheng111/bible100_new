@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_99b4270d87.html","crumb":"人文通識 › 人格測驗 › 00 MBTI › 00 MBTI Web › 教會_神學","groups":{"img_pdf":[["file:///C:/100%20%E7%84%A1%E6%84%A7%E5%B7%A5%E4%BA%BA/00%20MBTI/00%20MBTI%20Web/%E6%95%99%E6%9C%83_%E7%A5%9E%E5%AD%B8/%E7%AC%A6%E9%A1%9E%E7%A6%8F%E9%9F%B3%E7%B8%BD%E8%AB%96.webp","符類福音總論","webp",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

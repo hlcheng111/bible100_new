@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_5801a043be.html","crumb":"聖經 › 聖經歷史背景 › 00 bible › Bible › OT_Dinel","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT_Dinel/ArmorOfGod_Poster.pdf","ArmorOfGod_Poster","pdf",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

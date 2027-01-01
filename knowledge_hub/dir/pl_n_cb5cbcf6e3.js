@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_cb5cbcf6e3.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 锡安圣韵 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E9%94%A1%E5%AE%89%E5%9C%A3%E9%9F%B5/%E6%AD%8C%E8%B0%B1/0b%20%E9%81%93%E6%88%90%E8%82%89%E8%BA%AB.jpg","0b 道成肉身","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

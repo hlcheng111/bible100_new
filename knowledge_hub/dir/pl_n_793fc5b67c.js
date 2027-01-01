@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_793fc5b67c.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 恩雅灵歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E6%81%A9%E9%9B%85%E7%81%B5%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E5%85%AB%E7%A6%8F.jpg","1 八福","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

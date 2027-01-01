@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_714b635a51.html","crumb":"聖經 › 聖經總論 › Bible Books Dir › _pgbackup","groups":{"img_pdf":[],"ppt":[],"web":[["file:///C:/100%20%E7%84%A1%E6%84%A7%E5%B7%A5%E4%BA%BA/Bible%20Books%20Dir/_pgbackup/index_1752485794.html","index_1752485794","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

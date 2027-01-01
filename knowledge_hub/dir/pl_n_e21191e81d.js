@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_e21191e81d.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 大家歌唱 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E5%A4%A7%E5%AE%B6%E6%AD%8C%E5%94%B1/%E6%AD%8C%E8%B0%B1/1%20%E8%8B%A5%E4%B8%8D%E6%98%AF%E8%80%B6%E5%92%8C%E5%8D%8E%E5%BB%BA%E9%80%A0.jpg","1 若不是耶和华建造","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

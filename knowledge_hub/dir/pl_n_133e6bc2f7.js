@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_133e6bc2f7.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 贵州灵歌选集 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E8%B4%B5%E5%B7%9E%E7%81%B5%E6%AD%8C%E9%80%89%E9%9B%86/%E6%AD%8C%E8%B0%B1/1%20%E8%B5%9E%E7%BE%8E%E8%80%B6%E5%92%8C%E5%8D%8E.jpg","1 赞美耶和华","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

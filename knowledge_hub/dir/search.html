@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>離線目錄搜尋</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","PingFang TC",sans-serif; font-size:14px; background:#fff; color:#1e293b; }
+    .cwrap { max-width:960px; margin:14px auto; padding:0 16px 36px; }
+    h1 { margin:0 0 8px; font-size:18px; font-weight:700; border-bottom:1px solid #cbd5e1; padding-bottom:5px; }
+    .sform { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 14px; }
+    .sform input { flex:1; min-width:200px; padding:7px 10px; font-size:14px; border:1px solid #cbd5e1; border-radius:6px; }
+    .sform select { padding:7px 10px; font-size:13.5px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; }
+    .sform button { padding:7px 14px; font-size:13.5px; font-weight:600; background:#1d4ed8; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+    .meta { font-size:12.5px; color:#64748b; margin-bottom:10px; }
+    .res-list { display:flex; flex-direction:column; gap:7px; }
+    .rrow { padding:8px 10px; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc; }
+    .rrow:hover { border-color:#94a3b8; background:#f1f5f9; }
+    .rtitle { font-size:14px; font-weight:600; }
+    .rtitle a { color:#0645ad; text-decoration:none; }
+    .rtitle a:hover { text-decoration:underline; }
+    .rsub { font-size:12px; color:#64748b; margin-top:2px; }
+  </style>
+</head>
+<body>
+  <div class="cwrap">
+    <h1>離線目錄搜尋</h1>
+    <div style="font-size:12.5px;color:#64748b;margin-bottom:8px;"><a href="home.html" style="color:#0645ad;text-decoration:none;">← 返回知識庫首頁</a></div>
+    <form class="sform" method="get" action="search.html">
+      <input id="qInput" type="text" name="q" placeholder="輸入關鍵字（詩名、書名、主題、檔名）...">
+      <select id="catSel" name="cat"><option value="all">全部主題（先搜資料夾）</option><option value="bible">聖經（含檔名）</option><option value="theology">神學與信仰（含檔名）</option><option value="hymns">聖詩與詩歌本（含檔名）</option><option value="worship">教會與崇拜（含檔名）</option><option value="music">音樂與樂理（含檔名）</option><option value="art">藝術與建築（含檔名）</option><option value="history">歷史與地理（含檔名）</option><option value="humanities">人文通識（含檔名）</option></select>
+      <select id="kindSel" name="kind">
+        <option value="all">全部種類</option>
+        <option value="video">影片 (MP4/MKV/WEBM)</option>
+        <option value="image">圖片 (JPG/PNG/WEBP/GIF)</option>
+        <option value="pdf">PDF</option>
+        <option value="audio">音訊 (MP3/WAV/M4A)</option>
+        <option value="other">簡報 / 網頁 / 文件</option>
+      </select>
+      <button type="submit">搜尋</button>
+    </form>
+    <div id="status" class="meta">輸入關鍵字即可搜尋（支援 file:// 免伺服器使用；選單一主題可依種類篩選單檔）。</div>
+    <div id="results" class="res-list"></div>
+  </div>
+  <script src="search_folders.js"></script>
+  <script>
+    (function(){
+      var p = new URLSearchParams(location.search);
+      var q = (p.get('q') || '').trim();
+      var cat = p.get('cat') || 'all';
+      var kind = p.get('kind') || 'all';
+      document.getElementById('qInput').value = q;
+      document.getElementById('catSel').value = cat;
+      document.getElementById('kindSel').value = kind;
+      if (!q && (cat === 'all' || kind === 'all')) return;
+
+      var ql = q.toLowerCase();
+      var out = [];
+      var folders = window.KH_FOLDERS || [];
+      if (q) {
+        for (var i = 0; i < folders.length; i++) {
+          var f = folders[i];
+          if (cat !== 'all' && f[0] !== cat) continue;
+          if ((f[4] + ' ' + f[5] + ' ' + f[3]).toLowerCase().indexOf(ql) >= 0) {
+            out.push({ catTitle:f[1], subTitle:f[3], title:f[4], path:f[5], cnt:f[6], href:f[7] });
+            if (out.length >= 120) break;
+          }
+        }
+      }
+      function extKind(extUpper) {
+        var e = (extUpper || '').toLowerCase();
+        if (e === 'mp4' || e === 'mkv' || e === 'avi' || e === 'webm') return 'video';
+        if (e === 'jpg' || e === 'jpeg' || e === 'png' || e === 'webp' || e === 'gif') return 'image';
+        if (e === 'pdf') return 'pdf';
+        if (e === 'mp3' || e === 'wav' || e === 'm4a') return 'audio';
+        return 'other';
+      }
+      var kindLabelMap = {all:'全部種類', video:'影片', image:'圖片', pdf:'PDF', audio:'音訊', other:'簡報/網頁/文件'};
+      function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function render(fileHits) {
+        var st = document.getElementById('status');
+        var box = document.getElementById('results');
+        var qTxt = q ? ('關鍵字「' + q + '」') : '無關鍵字';
+        var kTxt = kind !== 'all' ? (' · 種類「' + (kindLabelMap[kind] || kind) + '」') : '';
+        var tail = (cat === 'all')
+          ? (kind !== 'all' ? '（目前「全部主題」僅搜資料夾；要依種類篩單檔請先選主題門類）' : '（切換主題下拉可進一步搜該主題內所有檔名）')
+          : ('、' + fileHits.length + ' 個檔案（最多各顯示 120 筆）');
+        st.textContent = qTxt + kTxt + '：找到 ' + out.length + ' 個資料夾' + tail;
+        if (!out.length && !fileHits.length) { box.innerHTML = '<div class="meta">沒有符合的項目。</div>'; return; }
+        var htmlParts = [];
+        out.forEach(function(d){
+          htmlParts.push('<div class="rrow"><div class="rtitle">📁 <a href="' + d.href + '">' + esc(d.title) + '</a></div><div class="rsub">' + esc(d.catTitle) + ' › ' + esc(d.subTitle) + ' ｜ ' + esc(d.path) + '（' + d.cnt + ' 筆）</div></div>');
+        });
+        fileHits.forEach(function(x){
+          var vurl = 'view.html?src=' + encodeURIComponent(x[5]) + '&title=' + encodeURIComponent(x[1]) + '&ext=' + encodeURIComponent(x[2].toLowerCase()) + '&back=' + encodeURIComponent(x[4]) + '&crumb=' + encodeURIComponent(x[3]);
+          htmlParts.push('<div class="rrow"><div class="rtitle">📄 <a href="' + vurl + '">' + esc(x[1]) + '</a></div><div class="rsub">' + esc(x[2]) + ' ｜ 資料夾：<a href="' + x[4] + '">' + esc(x[3]) + '</a></div></div>');
+        });
+        box.innerHTML = htmlParts.join('');
+      }
+      if (cat === 'all') { render([]); }
+      else {
+        var sc = document.createElement('script');
+        sc.src = 'idx_' + cat + '.js';
+        sc.onload = function(){
+          var files = window.KH_FILES || [];
+          var hits = [];
+          for (var j = 0; j < files.length; j++) {
+            var it = files[j];
+            if (kind !== 'all' && extKind(it[2]) !== kind) continue;
+            if (ql && (it[1] + ' ' + it[3]).toLowerCase().indexOf(ql) < 0) continue;
+            hits.push(it);
+            if (hits.length >= 120) break;
+          }
+          render(hits);
+        };
+        sc.onerror = function(){ render([]); };
+        document.body.appendChild(sc);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_c3c6ae2292.html","crumb":"聖經 › 圖表與年表 › 00 bible › Bible › NT_使徒行傳","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/NT_%E4%BD%BF%E5%BE%92%E8%A1%8C%E5%82%B3/ActsTimeline.gif","ActsTimeline","gif",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

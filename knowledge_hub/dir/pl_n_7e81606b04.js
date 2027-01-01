@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_7e81606b04.html","crumb":"音樂與樂理 › 音程音階調式 › 05.1 Circle_of_fifths › music Circles  swf","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[],"doc":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/05.1%20Circle_of_fifths/music%20Circles%20%20swf/Music%20Circles.txt","Music Circles","txt",[],"",null]]}};

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聖詩分析</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","PingFang TC",sans-serif; font-size:14px; line-height:1.5; background:#fff; color:#1e293b; }
+    .cwrap { max-width:980px; margin:14px auto; padding:0 16px 36px; }
+    h1 { margin:0 0 4px; font-size:18px; font-weight:700; border-bottom:1px solid #cbd5e1; padding-bottom:5px; }
+    .meta { font-size:12px; color:#64748b; margin-bottom:10px; }
+    .crumb { font-size:12.5px; color:#64748b; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .crumb a { color:#0645ad; text-decoration:none; }
+    .crumb a:hover { text-decoration:underline; }
+    .guide3 { background:#f8fafc; border-left:4px solid #1d4ed8; padding:10px 14px; border-radius:4px; margin:10px 0 14px; font-size:13px; color:#334155; }
+    .guide3 .gtag { font-size:11.5px; color:#1d4ed8; font-weight:700; margin-bottom:4px; }
+    .guide3 div { margin:2px 0; }
+    .todo-box { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:12px 14px; border-radius:6px; margin:12px 0; font-size:13.5px; }
+    .play-cta { display:inline-block; margin:4px 0 12px; padding:6px 14px; background:#b45309; color:#fff; text-decoration:none; border-radius:5px; font-size:13px; font-weight:600; }
+    .play-cta:hover { background:#92400e; }
+    .grp-head { font-size:14px; font-weight:700; color:#0f172a; margin:14px 0 8px; padding-bottom:3px; border-bottom:1px dashed #cbd5e1; }
+    .wall { display:flex; flex-direction:column; gap:8px; }
+    .wrow { display:flex; align-items:center; gap:12px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc; }
+    .wrow:hover { border-color:#94a3b8; background:#f1f5f9; }
+    .wthumb { width:88px; height:64px; flex:0 0 88px; background:#e2e8f0; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .wthumb img, .wthumb video { width:100%; height:100%; object-fit:cover; display:block; }
+    .tbadge { font-size:11px; font-weight:700; color:#475569; font-family:Consolas,monospace; }
+    .winfo { min-width:0; flex:1; }
+    .wtitle { font-size:14px; font-weight:600; word-break:break-word; }
+    .wtitle a { color:#0645ad; text-decoration:none; }
+    .wtitle a:hover { text-decoration:underline; }
+    .wsub { font-size:12px; color:#64748b; margin-top:2px; }
+    .pager { margin:14px 0; display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:13px; }
+    .pager a, .pager span { padding:3px 9px; border:1px solid #cbd5e1; border-radius:4px; text-decoration:none; color:#0645ad; }
+    .pager span.cur { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+    .igrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin:8px 0 14px; }
+    .icard { border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; transition:border-color 0.15s; }
+    .icard:hover { border-color:#1d4ed8; background:#fff; }
+    .ithumb { width:100%; height:128px; background:#e2e8f0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .ithumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .ititle { padding:6px 8px; font-size:12px; font-weight:600; color:#1e293b; word-break:break-word; line-height:1.35; }
+    .kfilter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 12px; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; }
+    .kf-lbl { font-size:12.5px; font-weight:700; color:#475569; margin-right:2px; }
+    .kf-btn { padding:4px 10px; font-size:12.5px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#334155; cursor:pointer; }
+    .kf-btn:hover { background:#f1f5f9; border-color:#94a3b8; }
+    .kf-btn.active { background:#1d4ed8; color:#fff; border-color:#1d4ed8; font-weight:600; }
+    .kf-btn.zero { color:#94a3b8; }
+    .kf-cnt { font-size:12px; color:#64748b; margin-left:auto; }
+    .khidden { display:none !important; }
+    #khLb { display:none; position:fixed; inset:0; z-index:999; background:rgba(15,23,42,0.9); flex-direction:column; align-items:center; justify-content:center; padding:14px; }
+    #khLb.open { display:flex; }
+    .lb-bar { display:flex; align-items:center; gap:10px; margin-bottom:10px; color:#fff; font-size:13px; flex-wrap:wrap; justify-content:center; }
+    .lb-btn { background:#1e293b; color:#fff; border:1px solid #475569; border-radius:5px; padding:5px 12px; font-size:13px; cursor:pointer; text-decoration:none; }
+    .lb-btn:hover { background:#334155; }
+    .lb-img { max-width:94vw; max-height:78vh; object-fit:contain; border-radius:4px; background:#000; }
+    .lb-cap { color:#e2e8f0; font-size:13px; margin-top:8px; max-width:90vw; text-align:center; word-break:break-word; }
+  </style>
+</head>
+<body>
+  <div class="cwrap">
+    <h1>聖詩分析</h1>
+    <div class="meta">更新：2027-01-01 21:14 ｜ 原檔保留於 C:\ / F:\（未搬動或修改；自動歸類，待人工確認）</div>
+    <nav class="crumb"><a href="home.html">知識庫首頁</a><span>›</span><a href="cat_hymns.html">聖詩與詩歌本</a><span>›</span><a href="sub_hymn-analysis.html">聖詩分析與選用</a><span>›</span><a href="n_c5b04c0808.html">00 Hymn_Study &amp; Analysis 聖詩分析</a><span>›</span><a href="n_cb076f2f57.html">00 聖詩分析 (中文詩歌)</a><span>›</span>聖詩分析</nav>
+    <div class="guide3" style="border-left-color:#b45309;"><div class="gtag" style="color:#b45309;">自動整理，待人工確認</div><div><strong>1. 這夾是什麼：</strong>聖詩分析（隸屬「聖詩分析與選用」，共 82 筆）。</div><div><strong>2. 含哪幾種檔：</strong>圖片／PDF 78 筆、簡報 2 筆、網頁 2 筆。</div><div><strong>3. 建議起點：</strong>點下方縮圖，同一頁放大瀏覽（支援 ‹ › 與鍵盤 ← →）。</div></div><div id="kFilterBar" class="kfilter-bar"><span class="kf-lbl">篩選種類：</span><button type="button" class="kf-btn active" data-kind="all" onclick="applyKindFilter('all')">全部 (82)</button><button type="button" class="kf-btn zero" data-kind="video" onclick="applyKindFilter('video')">影片 (0)</button><button type="button" class="kf-btn" data-kind="image" onclick="applyKindFilter('image')">圖片 (3)</button><button type="button" class="kf-btn" data-kind="pdf" onclick="applyKindFilter('pdf')">PDF (75)</button><button type="button" class="kf-btn zero" data-kind="audio" onclick="applyKindFilter('audio')">音訊 (0)</button><button type="button" class="kf-btn" data-kind="other" onclick="applyKindFilter('other')">簡報網頁文件 (4)</button><span id="kfStatus" class="kf-cnt" data-default="本夾直屬檔案共 82 筆">本夾直屬檔案共 82 筆</span></div><div id="kfEmptyMsg" class="meta khidden" style="padding:10px 0;">此頁沒有符合該種類的檔案。</div><script>window.KH_LB_CFG={"offset": 0, "total": 3, "prevPage": "", "nextPage": ""};</script><div class="kh-sec"><div class="grp-head">圖片縮圖牆（共 3 張，點圖同頁放大）</div><div class="igrid"><div class="icard kh-item" data-kind="image" data-src="file:///F:/00%20PH%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E8%81%96%E8%A9%A9%E5%AD%B8%20%E3%80%8B/00%20Hymn_Study%20%26%20Analysis%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/00%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90%20%28%E4%B8%AD%E6%96%87%E8%A9%A9%E6%AD%8C%29/%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/The%20Hope%20of%20the%20Ages%20%E8%80%B6%E7%A9%8C%E5%9C%A8%E6%A6%AE%E8%80%80%E4%B8%AD%E5%86%8D%E4%BE%86%20%20%28%E6%96%B0%E9%A0%8C149%29%20score.jpg" data-title="The Hope of the Ages 耶穌在榮耀中再來  (新頌149) score" onclick="openLb(0)"><div class="ithumb"><img src="file:///F:/00%20PH%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E8%81%96%E8%A9%A9%E5%AD%B8%20%E3%80%8B/00%20Hymn_Study%20%26%20Analysis%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/00%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90%20%28%E4%B8%AD%E6%96%87%E8%A9%A9%E6%AD%8C%29/%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/The%20Hope%20of%20the%20Ages%20%E8%80%B6%E7%A9%8C%E5%9C%A8%E6%A6%AE%E8%80%80%E4%B8%AD%E5%86%8D%E4%BE%86%20%20%28%E6%96%B0%E9%A0%8C149%29%20score.jpg" loading="lazy" alt=""></div><div class="ititle">The Hope of the Ages 耶穌在榮耀中再來  (新頌149) score</div></div><div class="icard kh-item" data-kind="image" data-src="file:///F:/00%20PH%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E8%81%96%E8%A9%A9%E5%AD%B8%20%E3%80%8B/00%20Hymn_Study%20%26%20Analysis%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/00%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90%20%28%E4%B8%AD%E6%96%87%E8%A9%A9%E6%AD%8C%29/%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/When%20the%20Poor%20Ones%20%28Jose%20A.%20Oliver%29%20%E7%9F%A5%E4%B8%BB%E5%90%8C%E8%A1%8C.jpg" data-title="When the Poor Ones (Jose A. Oliver) 知主同行" onclick="openLb(1)"><div class="ithumb"><img src="file:///F:/00%20PH%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E8%81%96%E8%A9%A9%E5%AD%B8%20%E3%80%8B/00%20Hymn_Study%20%26%20Analysis%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/00%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90%20%28%E4%B8%AD%E6%96%87%E8%A9%A9%E6%AD%8C%29/%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/When%20the%20Poor%20Ones%20%28Jose%20A.%20Oliver%29%20%E7%9F%A5%E4%B8%BB%E5%90%8C%E8%A1%8C.jpg" loading="lazy" alt=""></div><div class="ititle">When the Poor Ones (Jose A. Oliver) 知主同行</div></div><div class="icard kh-item" data-kind="image" data-src="file:///F:/00%20PH%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E8%81%96%E8%A9%A9%E5%AD%B8%20%E3%80%8B/00%20Hymn_Study%20%26%20Analysis%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/00%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90%20%28%E4%B8%AD%E6%96%87%E8%A9%A9%E6%AD%8C%29/%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/%E8%89%B2%E9%9F%B3%E7%AC%A6%E9%9F%B3%E9%9A%8E%E8%A1%A8%EF%BC%88%E5%A4%A7%E8%AD%9C%E8%A1%A8%EF%BC%89.jpg" data-title="色音符音階表（大譜表）" onclick="openLb(2)"><div class="ithumb"><img src="file:///F:/00%20PH%20%E3%80%8A%20%E5%AF%A6%E7%94%A8%E8%81%96%E8%A9%A9%E5%AD%B8%20%E3%80%8B/00%20Hymn_Study%20%26%20Analysis%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/00%20%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90%20%28%E4%B8%AD%E6%96%87%E8%A9%A9%E6%AD%8C%29/%E8%81%96%E8%A9%A9%E5%88%86%E6%9E%90/%E8%89%B2%E9%9F%B3%E7%AC%A6%E9%9F%B3%E9%9A%8E%E8%A1%A8%EF%BC%88%E5%A4%A7%E8%AD%9C%E8%A1%A8%EF%BC%89.jpg" loading="lazy" alt=""></div><div class="ititle">色音符音階表（大譜表）</div></div></div></div><div class="kh-sec"><div class="grp-head">PDF 文件（75）</div><div class="wall"><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=0" class="wthumb"><img src="../thumbs/eda22feb9fa0da.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=0">At the Lamb&#x27;s High Feast We Sing 羔羊筳上 score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=1" class="wthumb"><img src="../thumbs/f2639bfdcc5163.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=1">Children of God How Blessed You Are (score) 世紀367</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=2" class="wthumb"><img src="../thumbs/ba69b89c96b48d.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=2">Come, let us sing to the Lord (Donald H. Postema) 新歌歡頌 (詩篇96b) score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=3" class="wthumb"><img src="../thumbs/e0e66391d1f90a.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=3">Community of Christ (Shirley E. Murrary) 基督群體   新普頌 570</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=4" class="wthumb"><img src="../thumbs/004022de231768.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=4">Community of Christ 基督群體</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=5" class="wthumb"><img src="../thumbs/000ee47059047c.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=5">I Have Set before You Life and Death (James V. Marchionda) 選擇上主祝福  新普頌 724 (score)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=6" class="wthumb"><img src="../thumbs/00c2e356ae095b.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=6">In the Tomb so Cold (Graham Kendrick) 基督復生永掌權  新普頌 281</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=7" class="wthumb"><img src="../thumbs/959fe6faeec5cf.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=7">Jesus Only (Albert B. Simpson) 惟獨耶穌  羅炳良曲 (生命87) score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=8" class="wthumb"><img src="../thumbs/19002a4099e844.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=8">Lord of Our Growing Years (David Mowbray) 掌管人生之主  新頌 761  score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=9" class="wthumb"><img src="../thumbs/470100689d746a.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=9">O Sing to the Lord (Brazilian (Portuguese) folk Ps 98 來稱頌真神  (新普頌 詩98a) score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=10" class="wthumb"><img src="../thumbs/b51e36712f493f.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=10">That Love that Clothes Itself in Light 無窮大愛, 忍   (新普頌257) score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=11" class="wthumb"><img src="../thumbs/f703b9d2d9e7a7.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=11">《感恩祭》(曲：李偉達 詞：李國健)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=12" class="wthumb"><img src="../thumbs/c23170d677e4bc.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=12">《薪火永傳》團契遊樂園-樂園指南 2</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=13" class="wthumb"><img src="../thumbs/74e6706ea90a3f.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=13">上帝的兒女何等有福》(世紀頌讚 367)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=14" class="wthumb"><img src="../thumbs/f5aa41120c7040.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=14">主慈愛長存》(新普頌 詩 136b)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=15" class="wthumb"><img src="../thumbs/e4a1198e0a89d4.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=15">來稱頌真神_新普天頌讚 詩 98a (調名：CANTAD AL SENOR) </a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=16" class="wthumb"><img src="../thumbs/6f2a7db5db2704.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=16">信仰頌》 恩頌 256 (曲詞： Graham Kendrick)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=17" class="wthumb"><img src="../thumbs/841d661839b112.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=17">信仰頌》 恩頌 256 (曲詞： Graham Kendrick) score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=18" class="wthumb"><img src="../thumbs/719e9a4b045947.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=18">信徒合一》恩頌聖歌 253 (調名：WESTMINSTER)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=19" class="wthumb"><img src="../thumbs/02e3bcfc84a518.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=19">信徒應當禱告》新普頌 303(調名 LAUDES DOMINI)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=20" class="wthumb"><img src="../thumbs/16ad327ecb0be8.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=20">偉大永生神》新普頌 542</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=21" class="wthumb"><img src="../thumbs/a09ff999e97fe6.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=21">偉大永生神》新普頌 542  score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=22" class="wthumb"><img src="../thumbs/5b75fb4d75624c.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=22">傳揚福音》恩頌 280</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=23" class="wthumb"><img src="../thumbs/2f06774713ff83.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=23">充滿主馨香》恩頌 262 (調名：MAY THE FRAGRANCE)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=24" class="wthumb"><img src="../thumbs/adc5a61cd0aa98.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=24">先聖之神》(生命聖詩 37) (調名︰National Hymn)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=25" class="wthumb"><img src="../thumbs/5626373ea96a80.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=25">全能之神》(生命聖詩 36)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=26" class="wthumb"><img src="../thumbs/64e87baf3775fa.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=26">全能真神】 恩頌 10</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=27" class="wthumb"><img src="../thumbs/425ead28635afa.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=27">回應偉大真神》新普頌 22</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=28" class="wthumb"><img src="../thumbs/22fdd1229eb535.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=28">回應偉大真神》新普頌 22  score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=29" class="wthumb"><img src="../thumbs/86b08743367445.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=29">因著信》曲,詞：盧永亨</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=30" class="wthumb"><img src="../thumbs/22d45929987edd.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=30">基督復生永掌權》 新普頌 281</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=31" class="wthumb"><img src="../thumbs/3014bceeeef69e.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=31">基督我主，我心盼望》 生命聖詩 61</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=32" class="wthumb"><img src="../thumbs/a5fddd575c4522.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=32">基督無所不在》新普頌 57 (調名：ADDINGTON)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=33" class="wthumb"><img src="../thumbs/d54a28306c074d.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=33">小伯利恆》(生 94) 調名 ST LOUIS</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=34" class="wthumb"><img src="../thumbs/9f02ce9b7987e9.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=34">屬主家庭》生命聖詩 510 (調名：LAND OF REST)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=35" class="wthumb"><img src="../thumbs/29a397d9a74561.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=35">從罪灰走向活水》新普頌 201 (調名：THIRSTING HEARTS)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=36" class="wthumb"><img src="../thumbs/22c7d724222c6c.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=36">惟獨耶穌》 (生命聖詩 87)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=37" class="wthumb"><img src="../thumbs/785ad27770f34f.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=37">感 恩 祭</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=38" class="wthumb"><img src="../thumbs/1aa2ae2f09ee36.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=38">我主無比珍貴》(新普頌 643)(調名︰OASIS)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=39" class="wthumb"><img src="../thumbs/44dfa851119fa2.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=39">我主無比珍貴》(新普頌 643)(調名︰OASIS) score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=40" class="wthumb"><img src="../thumbs/8ef3453f5dab33.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=40">我信主耶穌》新普頌 636</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=41" class="wthumb"><img src="../thumbs/eedbf9e19c5e8a.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=41">我們成為一家人》</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=42" class="wthumb"><img src="../thumbs/18956e90f4c7c5.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=42">我們渴望的耶穌》 生命聖詩 104</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=43" class="wthumb"><img src="../thumbs/9cf8db349eb7bf.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=43">救主乘驢進行》新普頌 231</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=44" class="wthumb"><img src="../thumbs/95f535325010d3.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=44">新歌歡頌讚主名》新普頌 詩 96b (第 1-4 節)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=45" class="wthumb"><img src="../thumbs/ad7cdccfd1420f.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=45">新郎近了！歡欣！》(新普頌 138)  Score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=46" class="wthumb"><img src="../thumbs/8e7c8ddecc5929.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=46">新郎近了！歡欣！》新普頌 138 (調名 LLANGLOFFAN )</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=47" class="wthumb"><img src="../thumbs/8ae2961b991b17.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=47">求主作我光》新普頌 561</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=48" class="wthumb"><img src="../thumbs/6e2045808f07b2.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=48">求主居我心》Thous did 新普頌 172 (調名︰MARGARET)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=49" class="wthumb"><img src="../thumbs/bf3a1c06659877.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=49">求聖靈光照》恩頌聖歌 219 (調名 SCOTT_OPEN MY EYES)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=50" class="wthumb"><img src="../thumbs/656e82198a4690.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=50">求聖靈光照》恩頌聖歌 219 (調名：SCOTT_OPEN MY EYES)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=51" class="wthumb"><img src="../thumbs/973be9e9d3b345.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=51">求賜福教會》恩頌聖歌 303</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=52" class="wthumb"><img src="../thumbs/6082941aebf49b.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=52">當聖徒進入天家 《當聖徒進入天家》(又名「聖徒進行曲」)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=53" class="wthumb"><img src="../thumbs/d23d92abba3bc2.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=53">知主同行》新普頌 566</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=54" class="wthumb"><img src="../thumbs/b96a5d3f06d4da.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=54">祂是耶和華》(Betty Jean Robinson)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=55" class="wthumb"><img src="../thumbs/d4c858787e6e78.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=55">神是喜樂泉源 Retell What Christ&#x27;s Great Love Has Done 新普頌 69</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=56" class="wthumb"><img src="../thumbs/0139ef2a83c59b.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=56">穹蒼述說真神榮耀》恩頌 225 (調名：WINCHESTER NEW)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=57" class="wthumb"><img src="../thumbs/fd4b65cb22a100.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=57">羔羊筵上》(新普頌 284)(調名︰SALZBURG)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=58" class="wthumb"><img src="../thumbs/5780818343b16d.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=58">耶穌, 罪人朋友  (Daniel K. L. Chua) 新普頌 721 score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=59" class="wthumb"><img src="../thumbs/082b3af5c7862f.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=59">耶穌在榮耀中再來_生命聖詩 149 (調名：THE HOPE OF THE AGES)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=60" class="wthumb"><img src="../thumbs/2b4ecd71381774.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=60">聖靈，求降臨》新普頌 308</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=61" class="wthumb"><img src="../thumbs/c6ffd5ed7d286d.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=61">聖靈，求降臨》新普頌 308 score</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=62" class="wthumb"><img src="../thumbs/d4706a311e4349.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=62">至高真神》生命聖詩 14 首 (調名： STROVER)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=63" class="wthumb"><img src="../thumbs/98f3ca8b58159d.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=63">與主同死同活》新普頌 213 (調名：OLD 124th)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=64" class="wthumb"><img src="../thumbs/889dc742557bf1.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=64">與主同死同活》新普頌 213 (調名：OLD 124th) B</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=65" class="wthumb"><img src="../thumbs/0b349ead38fa15.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=65">興起發光》 (讚美之泉︰甦醒, 4)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=66" class="wthumb"><img src="../thumbs/d9d796b98df135.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=66">認識主基督》新普頌 729</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=67" class="wthumb"><img src="../thumbs/c432be1e10a8e6.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=67">讚美聖靈》(恩頌 221)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=68" class="wthumb"><img src="../thumbs/a6e8f2a0c9b7ec.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=68">趕快傳道》(恩頌聖歌 284)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=69" class="wthumb"><img src="../thumbs/7af16c9ce5a313.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=69">遍地細說主奇妙》華人聖頌 109 (調名：拔萃 7.7.9.7)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=70" class="wthumb"><img src="../thumbs/2d39b12bcd4d43.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=70">選擇上主祝福》新普頌 724</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=71" class="wthumb"><img src="../thumbs/bd54a657af2cff.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=71">阿利路亞, 全地獻歌  Alleluia, Alleluia (All The Earth) 新普頌 詩100b</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=72" class="wthumb"><img src="../thumbs/58fa80d1469da0.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=72">非獨因為國力強大 Not Alone For Mighty Empire》(調名：GENEVA)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=73" class="wthumb"><img src="../thumbs/8f81c204c3b302.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=73">靠主有福》生 272</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=74" class="wthumb"><img src="../thumbs/b6dd09c088edf3.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=img_pdf&amp;i=74">黃金之邦》新普頌 621 (調名：EWING)</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div></div></div><div class="kh-sec"><div class="grp-head">簡報投影片（右欄翻頁預覽）（2）</div><div class="wall"><div class="wrow kh-item" data-kind="other"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=ppt&amp;i=0" class="wthumb"><span class="tbadge">PPT</span></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=ppt&amp;i=0">twelve_tone ]作曲技巧-『十二音列』 </a></div><div class="wsub">PPT ｜ 簡報預覽／若未轉圖可開原檔</div></div></div><div class="wrow kh-item" data-kind="other"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=ppt&amp;i=1" class="wthumb"><span class="tbadge">PPT</span></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=ppt&amp;i=1">人教版三年级上册教材介绍</a></div><div class="wsub">PPT ｜ 簡報預覽／若未轉圖可開原檔</div></div></div></div></div><div class="kh-sec"><div class="grp-head">網頁與圖文筆記（整頁閱讀）（2）</div><div class="wall"><div class="wrow kh-item" data-kind="other"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=web&amp;i=0" class="wthumb"><span class="tbadge">HTML</span></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=web&amp;i=0">圣诗目录   学圣诗   第5页</a></div><div class="wsub">HTML ｜ 右欄整頁預覽網頁（含原夾附圖）</div></div></div><div class="wrow kh-item" data-kind="other"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=web&amp;i=1" class="wthumb"><span class="tbadge">HTML</span></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_n_0479d3c37c&amp;g=web&amp;i=1">緊扣時代脈動的新聖詩 - 陳琇玟 - 新使者雜誌 The New Messenger 141期 普世精神</a></div><div class="wsub">HTML ｜ 右欄整頁預覽網頁（含原夾附圖）</div></div></div></div></div>
+  </div>
+  <div id="khLb" onclick="if(event.target===this)closeLb()">
+    <div class="lb-bar">
+      <button class="lb-btn" onclick="stepLb(-1)">‹ 上一張</button>
+      <span id="lbCnt">1 / 1</span>
+      <button class="lb-btn" onclick="stepLb(1)">下一張 ›</button>
+      <a id="lbRaw" href="#" target="_blank" class="lb-btn">↗ 開原圖</a>
+      <button class="lb-btn" onclick="closeLb()" style="background:#b91c1c;border-color:#dc2626;">✕ 關閉</button>
+    </div>
+    <img id="lbImg" class="lb-img" src="" alt="">
+    <div id="lbCap" class="lb-cap"></div>
+  </div>
+  <script>
+    (function(){
+      var cfg = window.KH_LB_CFG || {offset:0, total:0, prevPage:'', nextPage:''};
+      var cur = 0;
+      function visibleCards() {
+        var cross = document.getElementById('kfCrossBox');
+        var scope = (cross && cross.style.display !== 'none') ? cross : document;
+        return Array.prototype.slice.call(scope.querySelectorAll('.icard:not(.khidden)'));
+      }
+      window.openLb = function(i) {
+        var cards = visibleCards();
+        if (!cards.length) return;
+        cur = Math.max(0, Math.min(cards.length - 1, i));
+        var c = cards[cur];
+        var total = (window._khFilterActive || (document.getElementById('kfCrossBox') && document.getElementById('kfCrossBox').style.display !== 'none')) ? cards.length : (cfg.total || cards.length);
+        var offset = (window._khFilterActive || (document.getElementById('kfCrossBox') && document.getElementById('kfCrossBox').style.display !== 'none')) ? 0 : (cfg.offset || 0);
+        document.getElementById('lbImg').src = c.getAttribute('data-src');
+        document.getElementById('lbCap').textContent = c.getAttribute('data-title');
+        document.getElementById('lbRaw').href = c.getAttribute('data-src');
+        document.getElementById('lbCnt').textContent = (offset + cur + 1) + ' / ' + total;
+        document.getElementById('khLb').classList.add('open');
+      };
+      window.openLbEl = function(el) {
+        var cards = visibleCards();
+        var idx = cards.indexOf(el);
+        openLb(idx >= 0 ? idx : 0);
+      };
+      window.closeLb = function() {
+        document.getElementById('khLb').classList.remove('open');
+        document.getElementById('lbImg').src = '';
+        if (location.hash && location.hash.indexOf('#lb=') === 0) {
+          try { history.replaceState(null, '', location.pathname + location.search); } catch(e) { location.hash = ''; }
+        }
+      };
+      window.stepLb = function(d) {
+        var cards = visibleCards();
+        if (!cards.length) return;
+        var n = cur + d;
+        if (n >= 0 && n < cards.length) {
+          openLb(n);
+        } else if (!window._khFilterActive && n >= cards.length && cfg.nextPage) {
+          location.href = cfg.nextPage + '#lb=0';
+        } else if (!window._khFilterActive && n < 0 && cfg.prevPage) {
+          location.href = cfg.prevPage + '#lb=last';
+        }
+      };
+      document.addEventListener('keydown', function(ev) {
+        var lb = document.getElementById('khLb');
+        if (!lb.classList.contains('open')) return;
+        if (ev.key === 'Escape') closeLb();
+        if (ev.key === 'ArrowLeft') stepLb(-1);
+        if (ev.key === 'ArrowRight') stepLb(1);
+      });
+      var initCards = visibleCards();
+      if (location.hash === '#lb=0' && initCards.length) openLb(0);
+      if (location.hash === '#lb=last' && initCards.length) openLb(initCards.length - 1);
+    })();
+
+    (function(){
+      var bar = document.getElementById('kFilterBar');
+      if (!bar) return;
+      var btns = Array.prototype.slice.call(bar.querySelectorAll('.kf-btn'));
+      var statusEl = document.getElementById('kfStatus');
+      var staticWrap = document.getElementById('kfStaticWrap');
+      var crossBox = document.getElementById('kfCrossBox');
+      var allUrl = window.KH_ALL_URL || '';
+      var crossPage = 0;
+      var crossSize = 80;
+      var curKind = 'all';
+
+      function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+      function setActiveBtn(kind) {
+        btns.forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-kind') === kind);
+        });
+      }
+
+      function renderCross(kind, page) {
+        var items = (window.KH_ALL_ITEMS || []).filter(function(it) { return it[0] === kind; });
+        crossPage = Math.max(0, page);
+        var totalPages = Math.max(1, Math.ceil(items.length / crossSize));
+        if (crossPage >= totalPages) crossPage = totalPages - 1;
+        var chunk = items.slice(crossPage * crossSize, (crossPage + 1) * crossSize);
+        if (statusEl) statusEl.textContent = '跨分頁篩選：共 ' + items.length + ' 筆（第 ' + (crossPage + 1) + ' / ' + totalPages + ' 頁）';
+        if (!items.length) {
+          crossBox.innerHTML = '<div class="meta" style="padding:12px 0;">此資料夾沒有符合該種類的檔案。</div>';
+          return;
+        }
+        var pagerHtml = '';
+        if (totalPages > 1) {
+          var pBtns = [];
+          if (crossPage > 0) pBtns.push('<a href="javascript:void(0)" onclick="khCrossGo(' + (crossPage - 1) + ')">‹ 上一頁</a>');
+          var startP = Math.max(0, crossPage - 4), endP = Math.min(totalPages, startP + 10);
+          for (var i = startP; i < endP; i++) {
+            pBtns.push(i === crossPage ? '<span class="cur">' + (i + 1) + '</span>' : '<a href="javascript:void(0)" onclick="khCrossGo(' + i + ')">' + (i + 1) + '</a>');
+          }
+          if (crossPage + 1 < totalPages) pBtns.push('<a href="javascript:void(0)" onclick="khCrossGo(' + (crossPage + 1) + ')">下一頁 ›</a>');
+          pagerHtml = '<div class="pager">篩選頁次：' + pBtns.join('') + '<span>共 ' + totalPages + ' 頁</span></div>';
+        }
+        var out = [pagerHtml];
+        if (kind === 'image') {
+          out.push('<div class="igrid">');
+          chunk.forEach(function(it) {
+            out.push('<div class="icard" data-kind="image" data-src="' + esc(it[3]) + '" data-title="' + esc(it[2]) + '" onclick="openLbEl(this)"><div class="ithumb"><img src="' + esc(it[3]) + '" loading="lazy" alt=""></div><div class="ititle">' + esc(it[2]) + '</div></div>');
+          });
+          out.push('</div>');
+        } else {
+          out.push('<div class="wall">');
+          var back = location.pathname.split('/').pop() || 'home.html';
+          chunk.forEach(function(it) {
+            var extLow = (it[1] || 'file').toLowerCase();
+            var vurl = 'view.html?src=' + encodeURIComponent(it[3]) + '&title=' + encodeURIComponent(it[2]) + '&ext=' + encodeURIComponent(extLow) + '&back=' + encodeURIComponent(back);
+            var th = (kind === 'video')
+              ? '<video src="' + esc(it[3]) + '" preload="metadata" muted playsinline></video>'
+              : '<span class="tbadge">' + esc(it[1] || 'FILE') + '</span>';
+            out.push('<div class="wrow" data-kind="' + esc(it[0]) + '"><a href="' + esc(vurl) + '" class="wthumb">' + th + '</a><div class="winfo"><div class="wtitle"><a href="' + esc(vurl) + '">' + esc(it[2]) + '</a></div><div class="wsub">' + esc(it[1]) + ' ｜ 跨分頁篩選結果</div></div></div>');
+          });
+          out.push('</div>');
+        }
+        out.push(pagerHtml);
+        crossBox.innerHTML = out.join('');
+      }
+
+      window.khCrossGo = function(p) { renderCross(curKind, p); window.scrollTo(0, 0); };
+
+      window.applyKindFilter = function(kind) {
+        curKind = kind || 'all';
+        setActiveBtn(curKind);
+        window._khFilterActive = (curKind !== 'all');
+        if (allUrl && staticWrap && crossBox) {
+          if (curKind === 'all') {
+            crossBox.style.display = 'none';
+            staticWrap.classList.remove('khidden');
+            if (statusEl) statusEl.textContent = statusEl.getAttribute('data-default') || '';
+            return;
+          }
+          staticWrap.classList.add('khidden');
+          crossBox.style.display = 'block';
+          if (window.KH_ALL_ITEMS) {
+            renderCross(curKind, 0);
+          } else {
+            crossBox.innerHTML = '<div class="meta">載入全夾索引中...</div>';
+            var sc = document.createElement('script');
+            sc.src = allUrl;
+            sc.onload = function() { renderCross(curKind, 0); };
+            sc.onerror = function() { crossBox.innerHTML = '<div class="todo-box">無法載入全夾索引（' + esc(allUrl) + '）。</div>'; };
+            document.body.appendChild(sc);
+          }
+          return;
+        }
+        var items = Array.prototype.slice.call(document.querySelectorAll('.kh-item'));
+        var shown = 0;
+        items.forEach(function(el) {
+          var ok = (curKind === 'all') || (el.getAttribute('data-kind') === curKind);
+          el.classList.toggle('khidden', !ok);
+          if (ok) shown++;
+        });
+        var secs = Array.prototype.slice.call(document.querySelectorAll('.kh-sec'));
+        secs.forEach(function(sec) {
+          var hasVis = sec.querySelector('.kh-item:not(.khidden)') !== null;
+          sec.classList.toggle('khidden', !hasVis);
+        });
+        var emptyEl = document.getElementById('kfEmptyMsg');
+        if (emptyEl) emptyEl.classList.toggle('khidden', shown > 0);
+        if (statusEl) {
+          statusEl.textContent = (curKind === 'all') ? (statusEl.getAttribute('data-default') || '') : ('顯示 ' + shown + ' 筆');
+        }
+      };
+
+      var qp = new URLSearchParams(location.search);
+      var initK = qp.get('kind');
+      if (initK) applyKindFilter(initK);
+    })();
+  </script>
+</body>
+</html>

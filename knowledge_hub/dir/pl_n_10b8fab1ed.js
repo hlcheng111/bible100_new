@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_10b8fab1ed.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › music › 17","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/music/17/17523.mp3","17523","mp3",[],"",null],["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/music/17/17708.mp3","17708","mp3",[],"",null]],"video":[],"doc":[]}};

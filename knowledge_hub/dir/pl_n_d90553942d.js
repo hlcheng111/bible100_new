@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_d90553942d.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 王子音乐 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E7%8E%8B%E5%AD%90%E9%9F%B3%E4%B9%90/%E6%AD%8C%E8%B0%B1/101%20%E4%B8%BA%E4%B8%BB%E8%B5%A2%E5%BE%97%E5%9F%8E%E5%B8%82.jpg","101 为主赢得城市","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

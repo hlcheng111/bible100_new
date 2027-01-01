@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_80487ad210.html","crumb":"音樂與樂理 › 記譜與認譜 › 00 Music Theory  ppt  swf › Music Theory SWF","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[],"doc":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20Music%20Theory%20%20ppt%20%20swf/Music%20Theory%20SWF/temp.doc","temp","doc",[],"",null]]}};

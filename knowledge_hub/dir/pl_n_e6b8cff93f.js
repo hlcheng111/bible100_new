@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_e6b8cff93f.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › music › 73","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/music/73/73435.mp3","73435","mp3",[],"",null]],"video":[],"doc":[]}};

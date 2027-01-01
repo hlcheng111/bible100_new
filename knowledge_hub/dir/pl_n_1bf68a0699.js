@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_1bf68a0699.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › music › 50","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/music/50/50098.mp3","50098","mp3",[],"",null],["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/music/50/50104.mp3","50104","mp3",[],"",null]],"video":[],"doc":[]}};

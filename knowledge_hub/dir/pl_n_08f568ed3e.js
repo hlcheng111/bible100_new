@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_08f568ed3e.html","crumb":"音樂與樂理 › 和弦與和聲 › 10 Harmony & Part Writing 和聲 › Harmony Basic Course web","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/10%20Harmony%20%26%20Part%20Writing%20%E5%92%8C%E8%81%B2/Harmony%20Basic%20Course%20web/index.html","index","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

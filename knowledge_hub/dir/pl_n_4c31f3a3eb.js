@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_4c31f3a3eb.html","crumb":"聖詩與詩歌本 › 粵語／方言詩本 › 颂主圣歌〔苗文〕 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E9%A2%82%E4%B8%BB%E5%9C%A3%E6%AD%8C%E3%80%94%E8%8B%97%E6%96%87%E3%80%95/%E6%AD%8C%E8%B0%B1/1%20%E9%BD%90%E6%9D%A5%E6%95%AC%E6%8B%9C%E4%B8%BB.jpg","1 齐来敬拜主","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

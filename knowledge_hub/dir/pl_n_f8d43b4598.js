@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_f8d43b4598.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 小草诗歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E5%B0%8F%E8%8D%89%E8%AF%97%E6%AD%8C/%E6%AD%8C%E8%B0%B1/101%20%E4%B8%BB%E4%BD%A0%E5%AE%9D%E8%B4%9D%E6%88%91.jpg","101 主你宝贝我","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

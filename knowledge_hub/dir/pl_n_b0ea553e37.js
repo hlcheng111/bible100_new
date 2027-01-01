@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_b0ea553e37.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 戴爱萍原创诗歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E6%88%B4%E7%88%B1%E8%90%8D%E5%8E%9F%E5%88%9B%E8%AF%97%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E7%A6%8F%E9%9F%B3%E7%9A%84%E7%9C%9F%E5%85%89.jpg","1 福音的真光","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

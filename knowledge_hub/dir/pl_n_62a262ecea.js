@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_62a262ecea.html","crumb":"聖經 › 普通書信與啟示錄 › 00 bible › Bible › OT Images","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/OT%20Images/%E9%9B%85%E5%90%84%E4%BA%95.jpg","雅各井","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

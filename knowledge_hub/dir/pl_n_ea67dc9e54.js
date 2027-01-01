@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_ea67dc9e54.html","crumb":"神學與信仰 › 基督論 › 00 bible › 聖經 › 以色列聖地團","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/%E8%81%96%E7%B6%93/%E4%BB%A5%E8%89%B2%E5%88%97%E8%81%96%E5%9C%B0%E5%9C%98/lineage-of-christ.jpg","lineage-of-christ","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

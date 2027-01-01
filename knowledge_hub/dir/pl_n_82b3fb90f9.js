@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_82b3fb90f9.html","crumb":"聖經 › 歷史書 › 00 bible › 聖經","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/%E8%81%96%E7%B6%93/OT-Kings.jpg","OT-Kings","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

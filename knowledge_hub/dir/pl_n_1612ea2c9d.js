@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_1612ea2c9d.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 生命的绽放 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E7%94%9F%E5%91%BD%E7%9A%84%E7%BB%BD%E6%94%BE/%E6%AD%8C%E8%B0%B1/1%20%E5%90%91%E8%80%B6%E5%92%8C%E5%8D%8E%E5%94%B1%E6%96%B0%E6%AD%8C.jpg","1 向耶和华唱新歌","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

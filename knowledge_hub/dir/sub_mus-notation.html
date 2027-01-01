@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>記譜與認譜</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","PingFang TC",sans-serif; font-size:14px; line-height:1.5; background:#fff; color:#1e293b; }
+    .cwrap { max-width:980px; margin:14px auto; padding:0 16px 36px; }
+    h1 { margin:0 0 4px; font-size:18px; font-weight:700; border-bottom:1px solid #cbd5e1; padding-bottom:5px; }
+    .meta { font-size:12px; color:#64748b; margin-bottom:10px; }
+    .crumb { font-size:12.5px; color:#64748b; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .crumb a { color:#0645ad; text-decoration:none; }
+    .crumb a:hover { text-decoration:underline; }
+    .guide3 { background:#f8fafc; border-left:4px solid #1d4ed8; padding:10px 14px; border-radius:4px; margin:10px 0 14px; font-size:13px; color:#334155; }
+    .guide3 .gtag { font-size:11.5px; color:#1d4ed8; font-weight:700; margin-bottom:4px; }
+    .guide3 div { margin:2px 0; }
+    .todo-box { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:12px 14px; border-radius:6px; margin:12px 0; font-size:13.5px; }
+    .play-cta { display:inline-block; margin:4px 0 12px; padding:6px 14px; background:#b45309; color:#fff; text-decoration:none; border-radius:5px; font-size:13px; font-weight:600; }
+    .play-cta:hover { background:#92400e; }
+    .grp-head { font-size:14px; font-weight:700; color:#0f172a; margin:14px 0 8px; padding-bottom:3px; border-bottom:1px dashed #cbd5e1; }
+    .wall { display:flex; flex-direction:column; gap:8px; }
+    .wrow { display:flex; align-items:center; gap:12px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc; }
+    .wrow:hover { border-color:#94a3b8; background:#f1f5f9; }
+    .wthumb { width:88px; height:64px; flex:0 0 88px; background:#e2e8f0; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .wthumb img, .wthumb video { width:100%; height:100%; object-fit:cover; display:block; }
+    .tbadge { font-size:11px; font-weight:700; color:#475569; font-family:Consolas,monospace; }
+    .winfo { min-width:0; flex:1; }
+    .wtitle { font-size:14px; font-weight:600; word-break:break-word; }
+    .wtitle a { color:#0645ad; text-decoration:none; }
+    .wtitle a:hover { text-decoration:underline; }
+    .wsub { font-size:12px; color:#64748b; margin-top:2px; }
+    .pager { margin:14px 0; display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:13px; }
+    .pager a, .pager span { padding:3px 9px; border:1px solid #cbd5e1; border-radius:4px; text-decoration:none; color:#0645ad; }
+    .pager span.cur { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+    .igrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin:8px 0 14px; }
+    .icard { border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; transition:border-color 0.15s; }
+    .icard:hover { border-color:#1d4ed8; background:#fff; }
+    .ithumb { width:100%; height:128px; background:#e2e8f0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .ithumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .ititle { padding:6px 8px; font-size:12px; font-weight:600; color:#1e293b; word-break:break-word; line-height:1.35; }
+    .kfilter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 12px; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; }
+    .kf-lbl { font-size:12.5px; font-weight:700; color:#475569; margin-right:2px; }
+    .kf-btn { padding:4px 10px; font-size:12.5px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#334155; cursor:pointer; }
+    .kf-btn:hover { background:#f1f5f9; border-color:#94a3b8; }
+    .kf-btn.active { background:#1d4ed8; color:#fff; border-color:#1d4ed8; font-weight:600; }
+    .kf-btn.zero { color:#94a3b8; }
+    .kf-cnt { font-size:12px; color:#64748b; margin-left:auto; }
+    .khidden { display:none !important; }
+    #khLb { display:none; position:fixed; inset:0; z-index:999; background:rgba(15,23,42,0.9); flex-direction:column; align-items:center; justify-content:center; padding:14px; }
+    #khLb.open { display:flex; }
+    .lb-bar { display:flex; align-items:center; gap:10px; margin-bottom:10px; color:#fff; font-size:13px; flex-wrap:wrap; justify-content:center; }
+    .lb-btn { background:#1e293b; color:#fff; border:1px solid #475569; border-radius:5px; padding:5px 12px; font-size:13px; cursor:pointer; text-decoration:none; }
+    .lb-btn:hover { background:#334155; }
+    .lb-img { max-width:94vw; max-height:78vh; object-fit:contain; border-radius:4px; background:#000; }
+    .lb-cap { color:#e2e8f0; font-size:13px; margin-top:8px; max-width:90vw; text-align:center; word-break:break-word; }
+  </style>
+</head>
+<body>
+  <div class="cwrap">
+    <h1>記譜與認譜</h1>
+    <div class="meta">更新：2027-01-01 21:14 ｜ 原檔保留於 C:\ / F:\（未搬動或修改；自動歸類，待人工確認）</div>
+    <nav class="crumb"><a href="home.html">知識庫首頁</a><span>›</span><a href="cat_music.html">音樂與樂理</a><span>›</span><a href="sub_mus-notation.html">記譜與認譜</a></nav>
+    <div class="guide3" style="border-left-color:#be123c;"><div class="gtag" style="color:#be123c;">自動歸類，待人工確認 ｜ 庫況：<span style="color:#059669;">有</span>（17,092 筆）</div><div><strong>細目：</strong>音符記錄、強弱表情記號與基礎樂理</div><div><strong>建議起點：</strong>點下方第一個資料夾或左側地圖開始瀏覽。</div></div><div class="wall" style="margin-bottom:16px;"><div class="wrow"><a href="n_5bb415ae1d.html" class="wthumb"><span class="tbadge">PPT</span></a><div class="winfo"><div class="wtitle"><a href="n_5bb415ae1d.html">0 樂理教程選</a></div><div class="wsub">資料夾 ｜ 共 950 筆（影片 3 · 圖 756 · 音訊 120 · 文件 71）</div></div></div><div class="wrow"><a href="n_35fdc46913.html" class="wthumb"><img src="../thumbs/083aefae90ca87.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_35fdc46913.html">00 G Major Music Theory ##</a></div><div class="wsub">資料夾 ｜ 共 2,186 筆（影片 131 · 圖 527 · PDF 128 · 音訊 863 · 文件 537）</div></div></div><div class="wrow"><a href="n_5b774c8e66.html" class="wthumb"><img src="../thumbs/53480569a273a9.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_5b774c8e66.html">00 Graphic Music Theory  pdf</a></div><div class="wsub">資料夾 ｜ 共 163 筆（影片 0 · 圖 83 · PDF 72 · 文件 8）</div></div></div><div class="wrow"><a href="n_ec17423ac2.html" class="wthumb"><img src="../thumbs/7af3feb3609af5.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_ec17423ac2.html">00 Graphic Music Theory General</a></div><div class="wsub">資料夾 ｜ 共 8,413 筆（影片 488 · 圖 565 · PDF 2,733 · 音訊 2,183 · 文件 2,444）</div></div></div><div class="wrow"><a href="n_9dcc53b7e6.html" class="wthumb"><span class="tbadge">PPT</span></a><div class="winfo"><div class="wtitle"><a href="n_9dcc53b7e6.html">00 Lydia Ayers Music Theory  ppt, swf</a></div><div class="wsub">資料夾 ｜ 共 39 筆（影片 0 · 文件 39）</div></div></div><div class="wrow"><a href="n_426058e2d2.html" class="wthumb"><span class="tbadge">DOC</span></a><div class="winfo"><div class="wtitle"><a href="n_426058e2d2.html">00 Music Defined</a></div><div class="wsub">資料夾 ｜ 共 14 筆（影片 0 · 音訊 8 · 文件 6）</div></div></div><div class="wrow"><a href="n_af73a88496.html" class="wthumb"><video src="file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20Music%20Theory%20%20MP4/How%20to%20learn%20the%20Overtone%20Scale%20-%20Exercises%20for%20Advanced_%28360p%29.mp4" preload="metadata" muted playsinline></video></a><div class="winfo"><div class="wtitle"><a href="n_af73a88496.html">00 Music Theory  MP4</a></div><div class="wsub">資料夾 ｜ 共 41 筆（影片 8 · 文件 33）</div></div></div><div class="wrow"><a href="n_c776dec8b8.html" class="wthumb"><video src="file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20Music%20Theory%20%20MP4%20%20%28Temp%29/0%20Music%20with%20Score%20%20%20MP4/Argerich%20plays%20Bart%C3%B3k%20-%20Piano%20Sonata%2C%20Sz.%2080%20Audio%20%2B%20Sheet%20music.mp4" preload="metadata" muted playsinline></video></a><div class="winfo"><div class="wtitle"><a href="n_c776dec8b8.html">00 Music Theory  MP4  (Temp)</a></div><div class="wsub">資料夾 ｜ 共 30 筆（影片 30）</div></div></div><div class="wrow"><a href="n_5414298212.html" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="n_5414298212.html">00 Music Theory  ppt  swf</a></div><div class="wsub">資料夾 ｜ 共 1,985 筆（影片 0 · 圖 706 · PDF 84 · 文件 1,195）</div></div></div><div class="wrow"><a href="n_30672990c2.html" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="n_30672990c2.html">00 Music Theory Fundamentas</a></div><div class="wsub">資料夾 ｜ 共 32 筆（影片 0 · PDF 29 · 文件 3）</div></div></div><div class="wrow"><a href="n_f7947ae8a9.html" class="wthumb"><video src="file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20Music%20Theory%20THE%20BEATLES%20MINUTE-%20MP4/THE%20BEATLES%20MINUTE-%2002%20Polite%20Rockers.mp4" preload="metadata" muted playsinline></video></a><div class="winfo"><div class="wtitle"><a href="n_f7947ae8a9.html">00 Music Theory THE BEATLES MINUTE- MP4</a></div><div class="wsub">資料夾 ｜ 共 30 筆（影片 30）</div></div></div><div class="wrow"><a href="n_233970482d.html" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="n_233970482d.html">00 Music theory - Temp</a></div><div class="wsub">資料夾 ｜ 共 54 筆（影片 1 · 圖 31 · PDF 6 · 音訊 3 · 文件 13）</div></div></div><div class="wrow"><a href="n_0814de252b.html" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="n_0814de252b.html">00 TSM_The Singing Musician Materials  pdf</a></div><div class="wsub">資料夾 ｜ 共 30 筆（影片 0 · 圖 1 · PDF 25 · 文件 4）</div></div></div><div class="wrow"><a href="n_7751e6bdc5.html" class="wthumb"><img src="file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20music%20grad%20examp%20Charts%20%23/10415NT.png" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_7751e6bdc5.html">00 music grad examp Charts #</a></div><div class="wsub">資料夾 ｜ 共 32 筆（影片 2 · 圖 15 · PDF 2 · 文件 13）</div></div></div><div class="wrow"><a href="n_902827a22b.html" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="n_902827a22b.html">00 樂理  pdf  ppt</a></div><div class="wsub">資料夾 ｜ 共 423 筆（影片 0 · 圖 33 · PDF 52 · 音訊 1 · 文件 337）</div></div></div><div class="wrow"><a href="n_80fd03a1f2.html" class="wthumb"><span class="tbadge">PPT</span></a><div class="winfo"><div class="wtitle"><a href="n_80fd03a1f2.html">00 爵士樂 Jazz</a></div><div class="wsub">資料夾 ｜ 共 33 筆（影片 7 · 文件 26）</div></div></div><div class="wrow"><a href="n_0208000c08.html" class="wthumb"><img src="file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20%E7%B0%A1%E5%96%AE%E6%98%93%E6%87%82%E7%9A%84%E6%A8%82%E7%90%86%E6%95%99%E7%A8%8B/0%20Theory%204%20parts/12-bar-blues-chord-progression-on-color-music-notation-with-repeat-arrow.png" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_0208000c08.html">00 簡單易懂的樂理教程</a></div><div class="wsub">資料夾 ｜ 共 149 筆（影片 0 · 圖 30 · 文件 119）</div></div></div><div class="wrow"><a href="n_0df03c9745.html" class="wthumb"><video src="file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/00%20%E9%9F%B3%E6%A8%82_%E6%A8%82%E7%90%86/00%20%E6%A8%82%E7%90%86%E6%95%99%E7%A8%8B/02%20%E7%AF%80%E6%8B%8D%E8%88%87%E6%8B%8D%E5%AD%90%20Meter%20and%20Time%20Signatures/00%20%E6%8B%8D%E5%AD%90%E7%AF%80%E5%A5%8F%E5%8F%8A%E7%AF%80%E5%A5%8F%E5%9E%8B/00%20%E6%8B%8D%E5%AD%90%E7%AF%80%E5%A5%8F%E5%8F%8A%E7%AF%80%E5%A5%8F%E5%9E%8B_001.mp4" preload="metadata" muted playsinline></video></a><div class="winfo"><div class="wtitle"><a href="n_0df03c9745.html">00 音樂_樂理</a></div><div class="wsub">資料夾 ｜ 共 1,775 筆（影片 429 · 圖 1,339 · 音訊 1 · 文件 6）</div></div></div><div class="wrow"><a href="n_b6fd00370e.html" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="n_b6fd00370e.html">01 Alphanotes Song #</a></div><div class="wsub">資料夾 ｜ 共 58 筆（影片 0 · 圖 6 · PDF 49 · 文件 3）</div></div></div><div class="wrow"><a href="n_f064bdedd7.html" class="wthumb"><img src="file:///F:/00%20Music%20Theory%20%20%2835G%29/01%20Notation%20%26%20Pitch%E9%9F%B3%E7%AC%A6%E8%A8%98%E9%8C%84/440px-Bar-line_shift_on_metric_accent.png" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_f064bdedd7.html">01 Notation &amp; Pitch音符記錄</a></div><div class="wsub">資料夾 ｜ 共 83 筆（影片 0 · 圖 35 · PDF 1 · 文件 47）</div></div></div><div class="wrow"><a href="n_5d75e91d77.html" class="wthumb"><img src="file:///F:/00%20Music%20Theory%20%20%2835G%29/08%20Dynamics%20%26%20Articulations%20%E5%BC%B7%E5%BC%B1/0%20%E9%9F%B3%E7%AC%A6%20%26%20%E8%A1%93%E8%AA%9E/-Metric_modulation_swing.png" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_5d75e91d77.html">08 Dynamics &amp; Articulations 強弱</a></div><div class="wsub">資料夾 ｜ 共 381 筆（影片 1 · 圖 102 · PDF 1 · 音訊 90 · 文件 187）</div></div></div><div class="wrow"><a href="n_ab7e607025.html" class="wthumb"><span class="tbadge">DOC</span></a><div class="winfo"><div class="wtitle"><a href="n_ab7e607025.html">21 Musical App &amp; Web Site</a></div><div class="wsub">資料夾 ｜ 共 1 筆（影片 0 · 文件 1）</div></div></div><div class="wrow"><a href="n_95b986c610.html" class="wthumb"><span class="tbadge">HTML</span></a><div class="winfo"><div class="wtitle"><a href="n_95b986c610.html">Descants of hymns and songs</a></div><div class="wsub">資料夾 ｜ 共 2 筆（影片 0 · 文件 2）</div></div></div><div class="wrow"><a href="n_4477a651bf.html" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="n_4477a651bf.html">Music Educational MP3</a></div><div class="wsub">資料夾 ｜ 共 59 筆（影片 10 · PDF 5 · 音訊 42 · 文件 2）</div></div></div><div class="wrow"><a href="n_db9654ed3b.html" class="wthumb"><span class="tbadge">HTM</span></a><div class="winfo"><div class="wtitle"><a href="n_db9654ed3b.html">ars-nova.com</a></div><div class="wsub">資料夾 ｜ 共 2 筆（影片 0 · 文件 2）</div></div></div><div class="wrow"><a href="n_aee34beb23.html" class="wthumb"><img src="../thumbs/ffb758b4a67860.jpg" loading="lazy" alt=""></a><div class="winfo"><div class="wtitle"><a href="n_aee34beb23.html">樂理</a></div><div class="wsub">資料夾 ｜ 共 125 筆（影片 0 · 圖 111 · PDF 7 · 文件 7）</div></div></div></div><div id="kFilterBar" class="kfilter-bar"><span class="kf-lbl">篩選種類：</span><button type="button" class="kf-btn active" data-kind="all" onclick="applyKindFilter('all')">全部 (2)</button><button type="button" class="kf-btn zero" data-kind="video" onclick="applyKindFilter('video')">影片 (0)</button><button type="button" class="kf-btn zero" data-kind="image" onclick="applyKindFilter('image')">圖片 (0)</button><button type="button" class="kf-btn" data-kind="pdf" onclick="applyKindFilter('pdf')">PDF (1)</button><button type="button" class="kf-btn zero" data-kind="audio" onclick="applyKindFilter('audio')">音訊 (0)</button><button type="button" class="kf-btn" data-kind="other" onclick="applyKindFilter('other')">簡報網頁文件 (1)</button><span id="kfStatus" class="kf-cnt" data-default="本夾直屬檔案共 2 筆">本夾直屬檔案共 2 筆</span></div><div id="kfEmptyMsg" class="meta khidden" style="padding:10px 0;">此頁沒有符合該種類的檔案。</div><div class="kh-sec"><div class="grp-head">PDF 文件（1）</div><div class="wall"><div class="wrow kh-item" data-kind="pdf"><a href="view.html?pl=pl_sub_mus-notation&amp;g=img_pdf&amp;i=0" class="wthumb"><span class="tbadge">PDF</span></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_sub_mus-notation&amp;g=img_pdf&amp;i=0">KEYBOARD course 33620_eng</a></div><div class="wsub">PDF ｜ 右欄閱讀 PDF（或新分頁開原檔）</div></div></div></div></div><div class="kh-sec"><div class="grp-head">網頁與圖文筆記（整頁閱讀）（1）</div><div class="wall"><div class="wrow kh-item" data-kind="other"><a href="view.html?pl=pl_sub_mus-notation&amp;g=web&amp;i=0" class="wthumb"><span class="tbadge">HTML</span></a><div class="winfo"><div class="wtitle"><a href="view.html?pl=pl_sub_mus-notation&amp;g=web&amp;i=0">index--00 Music Theory  (35G)</a></div><div class="wsub">HTML ｜ 右欄整頁預覽網頁（含原夾附圖）</div></div></div></div></div>
+  </div>
+  <div id="khLb" onclick="if(event.target===this)closeLb()">
+    <div class="lb-bar">
+      <button class="lb-btn" onclick="stepLb(-1)">‹ 上一張</button>
+      <span id="lbCnt">1 / 1</span>
+      <button class="lb-btn" onclick="stepLb(1)">下一張 ›</button>
+      <a id="lbRaw" href="#" target="_blank" class="lb-btn">↗ 開原圖</a>
+      <button class="lb-btn" onclick="closeLb()" style="background:#b91c1c;border-color:#dc2626;">✕ 關閉</button>
+    </div>
+    <img id="lbImg" class="lb-img" src="" alt="">
+    <div id="lbCap" class="lb-cap"></div>
+  </div>
+  <script>
+    (function(){
+      var cfg = window.KH_LB_CFG || {offset:0, total:0, prevPage:'', nextPage:''};
+      var cur = 0;
+      function visibleCards() {
+        var cross = document.getElementById('kfCrossBox');
+        var scope = (cross && cross.style.display !== 'none') ? cross : document;
+        return Array.prototype.slice.call(scope.querySelectorAll('.icard:not(.khidden)'));
+      }
+      window.openLb = function(i) {
+        var cards = visibleCards();
+        if (!cards.length) return;
+        cur = Math.max(0, Math.min(cards.length - 1, i));
+        var c = cards[cur];
+        var total = (window._khFilterActive || (document.getElementById('kfCrossBox') && document.getElementById('kfCrossBox').style.display !== 'none')) ? cards.length : (cfg.total || cards.length);
+        var offset = (window._khFilterActive || (document.getElementById('kfCrossBox') && document.getElementById('kfCrossBox').style.display !== 'none')) ? 0 : (cfg.offset || 0);
+        document.getElementById('lbImg').src = c.getAttribute('data-src');
+        document.getElementById('lbCap').textContent = c.getAttribute('data-title');
+        document.getElementById('lbRaw').href = c.getAttribute('data-src');
+        document.getElementById('lbCnt').textContent = (offset + cur + 1) + ' / ' + total;
+        document.getElementById('khLb').classList.add('open');
+      };
+      window.openLbEl = function(el) {
+        var cards = visibleCards();
+        var idx = cards.indexOf(el);
+        openLb(idx >= 0 ? idx : 0);
+      };
+      window.closeLb = function() {
+        document.getElementById('khLb').classList.remove('open');
+        document.getElementById('lbImg').src = '';
+        if (location.hash && location.hash.indexOf('#lb=') === 0) {
+          try { history.replaceState(null, '', location.pathname + location.search); } catch(e) { location.hash = ''; }
+        }
+      };
+      window.stepLb = function(d) {
+        var cards = visibleCards();
+        if (!cards.length) return;
+        var n = cur + d;
+        if (n >= 0 && n < cards.length) {
+          openLb(n);
+        } else if (!window._khFilterActive && n >= cards.length && cfg.nextPage) {
+          location.href = cfg.nextPage + '#lb=0';
+        } else if (!window._khFilterActive && n < 0 && cfg.prevPage) {
+          location.href = cfg.prevPage + '#lb=last';
+        }
+      };
+      document.addEventListener('keydown', function(ev) {
+        var lb = document.getElementById('khLb');
+        if (!lb.classList.contains('open')) return;
+        if (ev.key === 'Escape') closeLb();
+        if (ev.key === 'ArrowLeft') stepLb(-1);
+        if (ev.key === 'ArrowRight') stepLb(1);
+      });
+      var initCards = visibleCards();
+      if (location.hash === '#lb=0' && initCards.length) openLb(0);
+      if (location.hash === '#lb=last' && initCards.length) openLb(initCards.length - 1);
+    })();
+
+    (function(){
+      var bar = document.getElementById('kFilterBar');
+      if (!bar) return;
+      var btns = Array.prototype.slice.call(bar.querySelectorAll('.kf-btn'));
+      var statusEl = document.getElementById('kfStatus');
+      var staticWrap = document.getElementById('kfStaticWrap');
+      var crossBox = document.getElementById('kfCrossBox');
+      var allUrl = window.KH_ALL_URL || '';
+      var crossPage = 0;
+      var crossSize = 80;
+      var curKind = 'all';
+
+      function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+      function setActiveBtn(kind) {
+        btns.forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-kind') === kind);
+        });
+      }
+
+      function renderCross(kind, page) {
+        var items = (window.KH_ALL_ITEMS || []).filter(function(it) { return it[0] === kind; });
+        crossPage = Math.max(0, page);
+        var totalPages = Math.max(1, Math.ceil(items.length / crossSize));
+        if (crossPage >= totalPages) crossPage = totalPages - 1;
+        var chunk = items.slice(crossPage * crossSize, (crossPage + 1) * crossSize);
+        if (statusEl) statusEl.textContent = '跨分頁篩選：共 ' + items.length + ' 筆（第 ' + (crossPage + 1) + ' / ' + totalPages + ' 頁）';
+        if (!items.length) {
+          crossBox.innerHTML = '<div class="meta" style="padding:12px 0;">此資料夾沒有符合該種類的檔案。</div>';
+          return;
+        }
+        var pagerHtml = '';
+        if (totalPages > 1) {
+          var pBtns = [];
+          if (crossPage > 0) pBtns.push('<a href="javascript:void(0)" onclick="khCrossGo(' + (crossPage - 1) + ')">‹ 上一頁</a>');
+          var startP = Math.max(0, crossPage - 4), endP = Math.min(totalPages, startP + 10);
+          for (var i = startP; i < endP; i++) {
+            pBtns.push(i === crossPage ? '<span class="cur">' + (i + 1) + '</span>' : '<a href="javascript:void(0)" onclick="khCrossGo(' + i + ')">' + (i + 1) + '</a>');
+          }
+          if (crossPage + 1 < totalPages) pBtns.push('<a href="javascript:void(0)" onclick="khCrossGo(' + (crossPage + 1) + ')">下一頁 ›</a>');
+          pagerHtml = '<div class="pager">篩選頁次：' + pBtns.join('') + '<span>共 ' + totalPages + ' 頁</span></div>';
+        }
+        var out = [pagerHtml];
+        if (kind === 'image') {
+          out.push('<div class="igrid">');
+          chunk.forEach(function(it) {
+            out.push('<div class="icard" data-kind="image" data-src="' + esc(it[3]) + '" data-title="' + esc(it[2]) + '" onclick="openLbEl(this)"><div class="ithumb"><img src="' + esc(it[3]) + '" loading="lazy" alt=""></div><div class="ititle">' + esc(it[2]) + '</div></div>');
+          });
+          out.push('</div>');
+        } else {
+          out.push('<div class="wall">');
+          var back = location.pathname.split('/').pop() || 'home.html';
+          chunk.forEach(function(it) {
+            var extLow = (it[1] || 'file').toLowerCase();
+            var vurl = 'view.html?src=' + encodeURIComponent(it[3]) + '&title=' + encodeURIComponent(it[2]) + '&ext=' + encodeURIComponent(extLow) + '&back=' + encodeURIComponent(back);
+            var th = (kind === 'video')
+              ? '<video src="' + esc(it[3]) + '" preload="metadata" muted playsinline></video>'
+              : '<span class="tbadge">' + esc(it[1] || 'FILE') + '</span>';
+            out.push('<div class="wrow" data-kind="' + esc(it[0]) + '"><a href="' + esc(vurl) + '" class="wthumb">' + th + '</a><div class="winfo"><div class="wtitle"><a href="' + esc(vurl) + '">' + esc(it[2]) + '</a></div><div class="wsub">' + esc(it[1]) + ' ｜ 跨分頁篩選結果</div></div></div>');
+          });
+          out.push('</div>');
+        }
+        out.push(pagerHtml);
+        crossBox.innerHTML = out.join('');
+      }
+
+      window.khCrossGo = function(p) { renderCross(curKind, p); window.scrollTo(0, 0); };
+
+      window.applyKindFilter = function(kind) {
+        curKind = kind || 'all';
+        setActiveBtn(curKind);
+        window._khFilterActive = (curKind !== 'all');
+        if (allUrl && staticWrap && crossBox) {
+          if (curKind === 'all') {
+            crossBox.style.display = 'none';
+            staticWrap.classList.remove('khidden');
+            if (statusEl) statusEl.textContent = statusEl.getAttribute('data-default') || '';
+            return;
+          }
+          staticWrap.classList.add('khidden');
+          crossBox.style.display = 'block';
+          if (window.KH_ALL_ITEMS) {
+            renderCross(curKind, 0);
+          } else {
+            crossBox.innerHTML = '<div class="meta">載入全夾索引中...</div>';
+            var sc = document.createElement('script');
+            sc.src = allUrl;
+            sc.onload = function() { renderCross(curKind, 0); };
+            sc.onerror = function() { crossBox.innerHTML = '<div class="todo-box">無法載入全夾索引（' + esc(allUrl) + '）。</div>'; };
+            document.body.appendChild(sc);
+          }
+          return;
+        }
+        var items = Array.prototype.slice.call(document.querySelectorAll('.kh-item'));
+        var shown = 0;
+        items.forEach(function(el) {
+          var ok = (curKind === 'all') || (el.getAttribute('data-kind') === curKind);
+          el.classList.toggle('khidden', !ok);
+          if (ok) shown++;
+        });
+        var secs = Array.prototype.slice.call(document.querySelectorAll('.kh-sec'));
+        secs.forEach(function(sec) {
+          var hasVis = sec.querySelector('.kh-item:not(.khidden)') !== null;
+          sec.classList.toggle('khidden', !hasVis);
+        });
+        var emptyEl = document.getElementById('kfEmptyMsg');
+        if (emptyEl) emptyEl.classList.toggle('khidden', shown > 0);
+        if (statusEl) {
+          statusEl.textContent = (curKind === 'all') ? (statusEl.getAttribute('data-default') || '') : ('顯示 ' + shown + ' 筆');
+        }
+      };
+
+      var qp = new URLSearchParams(location.search);
+      var initK = qp.get('kind');
+      if (initK) applyKindFilter(initK);
+    })();
+  </script>
+</body>
+</html>

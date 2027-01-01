@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_be491ae360.html","crumb":"聖經 › 詩歌智慧書 › 00 聖經 BIBLE › 00  歷史_舊約 › 詩篇","groups":{"img_pdf":[["file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/00%20%E8%81%96%E7%B6%93%20BIBLE/00%20%20%E6%AD%B7%E5%8F%B2_%E8%88%8A%E7%B4%84/%E8%A9%A9%E7%AF%87/%E8%A9%A9%E7%AF%87_001.pdf","詩篇_001","pdf",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

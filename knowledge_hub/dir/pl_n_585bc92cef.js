@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_585bc92cef.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 玉锦诗歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E7%8E%89%E9%94%A6%E8%AF%97%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E6%AF%8D%E4%BA%B2.jpg","1 母亲","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

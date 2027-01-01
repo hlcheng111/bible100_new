@@ -1,0 +1,1 @@
+window.KH_PL={"back":"sub_theo-apologetics.html","crumb":"神學與信仰 › 護教","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[["file:///F:/00%20Bible%20%28MP4%29/10%20Questions%20Science%20Still%20Can%E2%80%99t%20Answer.mp4","10 Questions Science Still Can’t Answer","mp4",[],"",null]],"doc":[]}};

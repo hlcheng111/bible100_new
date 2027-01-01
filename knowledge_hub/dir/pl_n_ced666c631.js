@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_ced666c631.html","crumb":"神學與信仰 › 基督論 › 00 bible › Bible › NT","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/NT/christ.jpg","christ","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_7007c1f5b8.html","crumb":"聖經 › 聖經歷史背景 › 00 bible › Bible","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Ministry_and_Harmony_of_the_Gospels.pdf","Ministry_and_Harmony_of_the_Gospels","pdf",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

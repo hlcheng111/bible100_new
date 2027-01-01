@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教材閱讀與播放台</title>
+  <style>
+    body { margin:0; font-family:"Microsoft JhengHei","PingFang TC",sans-serif; font-size:14px; background:#fff; color:#1e293b; }
+    .vbar { background:#f8fafc; border-bottom:1px solid #cbd5e1; padding:9px 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .vbtn { display:inline-block; padding:5px 11px; border-radius:5px; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#0f172a; }
+    .vbtn:hover { background:#e2e8f0; }
+    .vback { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+    .vback:hover { background:#1e40af; }
+    .vnav { display:inline-flex; align-items:center; gap:6px; margin-left:6px; }
+    .vcnt { font-size:13px; font-weight:700; color:#b45309; min-width:54px; text-align:center; }
+    .vbtn.disabled { opacity:0.4; pointer-events:none; }
+    .vwrap { max-width:1020px; margin:12px auto; padding:0 16px 32px; }
+    .vcrumb { font-size:12px; color:#64748b; margin-bottom:4px; }
+    .vgrp { display:inline-block; font-size:11.5px; color:#b45309; background:#fef3c7; padding:1px 7px; border-radius:4px; margin-bottom:6px; font-weight:600; }
+    h1 { margin:0 0 10px; font-size:17.5px; font-weight:700; word-break:break-word; }
+    .stage { border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; padding:12px; text-align:center; }
+    .stage img { max-width:100%; max-height:76vh; height:auto; border-radius:4px; }
+    .stage video { max-width:100%; max-height:74vh; background:#000; border-radius:4px; }
+    .stage audio { width:100%; max-width:620px; margin:20px auto; }
+    .stage iframe { width:100%; height:76vh; border:1px solid #cbd5e1; background:#fff; border-radius:4px; }
+    .vnote { font-size:13px; color:#475569; margin:14px auto; max-width:580px; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <div class="vbar">
+    <a id="backBtn" href="home.html" class="vbtn vback">← 返回目錄</a>
+    <span id="navBox" class="vnav" style="display:none;">
+      <a id="prevBtn" href="#" class="vbtn">‹ 上一張</a>
+      <span id="cntLbl" class="vcnt">1 / 1</span>
+      <a id="nextBtn" href="#" class="vbtn">下一張 ›</a>
+    </span>
+    <a id="openBtn" href="#" target="_blank" class="vbtn">↗ 在新分頁開啟原檔</a>
+    <a href="home.html" class="vbtn" style="margin-left:auto;">知識庫首頁</a>
+  </div>
+  <div class="vwrap">
+    <div id="crumb" class="vcrumb"></div>
+    <div id="grpBadge" class="vgrp" style="display:none;"></div>
+    <h1 id="title">載入中...</h1>
+    <div id="stage" class="stage"></div>
+  </div>
+  <script>
+    (function(){
+      var p = new URLSearchParams(location.search);
+      var pl = p.get('pl') || '';
+      var g = p.get('g') || '';
+      var idx = parseInt(p.get('i') || '0', 10) || 0;
+
+      function renderItem(src, title, ext, back, crumb, list, grpName, extra) {
+        document.title = title + '｜知識庫';
+        document.getElementById('title').textContent = title;
+        document.getElementById('crumb').textContent = crumb;
+        document.getElementById('backBtn').href = back || 'home.html';
+        document.getElementById('openBtn').href = src || '#';
+
+        if (list && list.length > 0) {
+          var nav = document.getElementById('navBox');
+          nav.style.display = 'inline-flex';
+          var isAudioVid = (grpName === 'audio' || grpName === 'video');
+          var pb = document.getElementById('prevBtn');
+          var nb = document.getElementById('nextBtn');
+          pb.textContent = isAudioVid ? '‹ 上一則' : '‹ 上一張';
+          nb.textContent = isAudioVid ? '下一則 ›' : '下一張 ›';
+          document.getElementById('cntLbl').textContent = (idx + 1) + ' / ' + list.length;
+
+          if (idx > 0) {
+            pb.href = 'view.html?pl=' + encodeURIComponent(pl) + '&g=' + encodeURIComponent(g) + '&i=' + (idx - 1);
+            pb.classList.remove('disabled');
+          } else {
+            pb.href = '#'; pb.classList.add('disabled');
+          }
+          if (idx < list.length - 1) {
+            nb.href = 'view.html?pl=' + encodeURIComponent(pl) + '&g=' + encodeURIComponent(g) + '&i=' + (idx + 1);
+            nb.classList.remove('disabled');
+          } else {
+            nb.href = '#'; nb.classList.add('disabled');
+          }
+          document.addEventListener('keydown', function(ev) {
+            if (ev.key === 'ArrowLeft' && idx > 0) location.href = pb.href;
+            if (ev.key === 'ArrowRight' && idx < list.length - 1) location.href = nb.href;
+          });
+          var badge = document.getElementById('grpBadge');
+          var grpLabels = { img_pdf:'圖片／PDF 序列（不混音訊與簡報）', ppt:'簡報序列（右欄投影片翻頁）', web:'網頁整頁閱讀（含原夾附圖）', audio:'音訊連續播放序列', video:'影片播放序列', doc:'文件／文字與 MIDI 序列' };
+          badge.textContent = grpLabels[grpName] || grpName;
+          badge.style.display = 'inline-block';
+        }
+
+        var st = document.getElementById('stage');
+        st.innerHTML = '';
+        if (!src) { st.innerHTML = '<div class="vnote">找不到檔案路徑，請返回目錄重新選擇。</div>'; return; }
+
+        var slides = extra && extra.slides ? extra.slides : [];
+        var textPrev = extra && extra.text ? extra.text : '';
+        var linkInfo = extra && extra.link ? extra.link : null;
+
+        if (linkInfo) {
+          var lbox = document.createElement('div');
+          lbox.style.cssText = 'text-align:left;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:13px;';
+          var lhead = linkInfo.kind === 'youtube' ? '本機文件含 YouTube 連結（未連網下載）' : '本機文件含小紅書連結／摘錄（僅本地摘錄，未連網抓取）';
+          var lmsg = linkInfo.mode === 'local_video' ? '同夾已有本機影片檔，可直接在目錄播放。' : (linkInfo.mode === 'local_img_or_html' ? '同夾已有本機圖片／網頁，可直接在目錄預覽。' : (linkInfo.kind === 'youtube' ? '本機無影片檔，需連網才看得到。' : '僅本地摘錄，未連網抓取。'));
+          var urlsHtml = (linkInfo.urls || []).map(function(u){ return '<div><a href="' + u + '" target="_blank" style="color:#1d4ed8;word-break:break-all;">' + u + '</a></div>'; }).join('');
+          lbox.innerHTML = '<strong style="color:#b45309;">' + lhead + '</strong><div style="margin:4px 0;color:#475569;">' + lmsg + '</div>' + urlsHtml;
+          st.appendChild(lbox);
+        }
+
+        if ((ext === 'ppt' || ext === 'pptx') && slides.length > 0) {
+          var sIdx = 0;
+          var sBar = document.createElement('div');
+          sBar.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;';
+          var sPrev = document.createElement('button'); sPrev.className = 'vbtn'; sPrev.textContent = '‹ 上一頁投影片';
+          var sLbl = document.createElement('span'); sLbl.className = 'vcnt';
+          var sNext = document.createElement('button'); sNext.className = 'vbtn'; sNext.textContent = '下一頁投影片 ›';
+          var sImg = document.createElement('img');
+          function showSlide(n) {
+            if (n < 0) n = 0;
+            if (n >= slides.length) n = slides.length - 1;
+            sIdx = n;
+            sImg.src = slides[sIdx];
+            sLbl.textContent = (sIdx + 1) + ' / ' + slides.length + ' 頁';
+            sPrev.disabled = (sIdx === 0);
+            sNext.disabled = (sIdx === slides.length - 1);
+          }
+          sPrev.onclick = function(){ showSlide(sIdx - 1); };
+          sNext.onclick = function(){ showSlide(sIdx + 1); };
+          document.addEventListener('keydown', function(ev){
+            if (ev.key === 'ArrowLeft') showSlide(sIdx - 1);
+            if (ev.key === 'ArrowRight') showSlide(sIdx + 1);
+          });
+          sBar.appendChild(sPrev); sBar.appendChild(sLbl); sBar.appendChild(sNext);
+          st.appendChild(sBar);
+          st.appendChild(sImg);
+          showSlide(0);
+        } else if (['jpg','jpeg','png','webp','gif'].indexOf(ext) >= 0) {
+          var img = document.createElement('img'); img.src = src; img.alt = title; st.appendChild(img);
+        } else if (ext === 'pdf' || ext === 'htm' || ext === 'html') {
+          var ifr = document.createElement('iframe'); ifr.src = src; st.appendChild(ifr);
+          var tip = document.createElement('div'); tip.className = 'vnote';
+          tip.textContent = (ext === 'pdf')
+            ? '若本機 PDF 被翻譯擴充攔截而未顯示，請點上方「↗ 在新分頁開啟原檔」，或在擴充設定開啟「允許存取檔案網址」。'
+            : '此頁附圖在原資料夾（_files），未拆檔；若預覽空白可點上方「↗ 在新分頁開啟原檔」。';
+          st.appendChild(tip);
+        } else if (ext === 'mp4' || ext === 'webm') {
+          var vid = document.createElement('video'); vid.src = src; vid.controls = true; st.appendChild(vid);
+        } else if (ext === 'mp3' || ext === 'wav' || ext === 'm4a') {
+          var aud = document.createElement('audio'); aud.src = src; aud.controls = true; st.appendChild(aud);
+        } else if (ext === 'mid') {
+          st.innerHTML = '<div class="vnote"><strong>MIDI 樂譜檔 (.mid)</strong><br>瀏覽器無法原生播放 .mid，需用本機程式開啟／下載，請點上方「↗ 在新分頁開啟原檔」。</div>';
+        } else if (textPrev) {
+          var pre = document.createElement('pre');
+          pre.style.cssText = 'text-align:left;white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #cbd5e1;padding:14px;border-radius:6px;max-height:70vh;overflow:auto;font-family:inherit;font-size:13.5px;line-height:1.6;';
+          pre.textContent = textPrev;
+          st.appendChild(pre);
+        } else {
+          var noteDiv = document.createElement('div');
+          noteDiv.className = 'vnote';
+          noteDiv.innerHTML = '<strong>' + ext.toUpperCase() + ' 檔案</strong><br>此檔尚未有右欄文字／投影片快取，請點上方「↗ 在新分頁開啟原檔」以本機程式開啟。';
+          st.appendChild(noteDiv);
+        }
+      }
+
+      if (pl) {
+        var sc = document.createElement('script'); sc.src = pl + '.js';
+        sc.onload = function() {
+          var data = window.KH_PL || {};
+          var list = (data.groups || {})[g] || [];
+          if (idx < 0) idx = 0;
+          if (idx >= list.length) idx = Math.max(0, list.length - 1);
+          var it = list[idx] || [];
+          renderItem(it[0] || '', it[1] || '未命名教材', (it[2] || '').toLowerCase(), data.back || 'home.html', data.crumb || '', list, g, {slides: it[3] || [], text: it[4] || '', link: it[5] || null});
+        };
+        sc.onerror = function() { renderItem('', '載入播放清單失敗', '', 'home.html', '', null, '', null); };
+        document.body.appendChild(sc);
+      } else {
+        renderItem(p.get('src') || '', p.get('title') || '未命名教材', (p.get('ext') || '').toLowerCase(), p.get('back') || 'home.html', p.get('crumb') || '', null, '', null);
+      }
+    })();
+  </script>
+</body>
+</html>

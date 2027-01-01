@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_e84715c2ba.html","crumb":"聖經 › 福音書 › Bible - Gospel of Mark - Bruce Gore","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Bible%20%28MP4%29/Bible%20-%20Gospel%20of%20Mark%20-%20Bruce%20Gore/Gospel%20of%20Mark%20-%20YouTube.html","Gospel of Mark - YouTube","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

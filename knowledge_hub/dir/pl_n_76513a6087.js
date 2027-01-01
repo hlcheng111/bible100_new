@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_76513a6087.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 赞美诗歌1300 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E8%B5%9E%E7%BE%8E%E8%AF%97%E6%AD%8C1300/%E6%AD%8C%E8%B0%B1/1%20%E5%9C%A3%E5%93%89%E4%B8%89%E4%B8%80.jpg","1 圣哉三一","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

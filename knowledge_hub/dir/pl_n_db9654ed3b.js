@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_db9654ed3b.html","crumb":"音樂與樂理 › 記譜與認譜 › ars-nova.com","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/ars-nova.com/Chapter%201.htm","Chapter 1","htm",[],"",null],["file:///F:/00%20Music%20Theory%20%20%2835G%29/ars-nova.com/Chapter%202.htm","Chapter 2","htm",[],"",null]],"audio":[],"video":[],"doc":[]}};

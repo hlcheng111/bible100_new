@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_d3b7c81227.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 恩泉佳音 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E6%81%A9%E6%B3%89%E4%BD%B3%E9%9F%B3/%E6%AD%8C%E8%B0%B1/1%20%E5%85%A8%E7%84%B6%E5%90%91%E4%BD%A0.jpg","1 全然向你","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

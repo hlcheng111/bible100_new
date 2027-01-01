@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_202033478c.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 经文诗歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E7%BB%8F%E6%96%87%E8%AF%97%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E7%A7%B0%E9%A2%82%E8%80%B6%E5%92%8C%E5%8D%8E.jpg","1 称颂耶和华","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

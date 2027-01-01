@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_6d1fd917f8.html","crumb":"聖經 › 五經／摩西五經 › 00 bible › Bible › Bible Timeline","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Bible%20Timeline/genealogy-adam_to_noah.jpeg","genealogy-adam_to_noah","jpeg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

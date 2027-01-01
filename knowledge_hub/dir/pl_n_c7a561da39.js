@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_c7a561da39.html","crumb":"音樂與樂理 › 音程音階調式 › 04 Scale & Mode 音階 › Scale  web","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/04%20Scale%20%26%20Mode%20%E9%9F%B3%E9%9A%8E/Scale%20%20web/Harmonized%20Major%20Scale.htm","Harmonized Major Scale","htm",[],"",null]],"audio":[],"video":[],"doc":[]}};

@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_9d2ed654ef.html","crumb":"音樂與樂理 › 曲式與作品分析 › 00 Analysis Resources","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20Analysis%20Resources/composer%27s%20tools.html","composer's tools","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

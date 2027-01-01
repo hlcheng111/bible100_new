@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_81a1430d05.html","crumb":"聖經 › 大先知 › 00 bible › Bible › Bible Chart","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Bible%20Chart/pre-daniel-2.gif","pre-daniel-2","gif",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

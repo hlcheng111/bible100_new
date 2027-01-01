@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_6a69066d14.html","crumb":"音樂與樂理 › 記譜與認譜 › 00 G Major Music Theory ## › 0 METERS","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20G%20Major%20Music%20Theory%20%23%23/0%20METERS/Meters.htm","Meters","htm",[],"",null]],"audio":[],"video":[],"doc":[]}};

@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_fe412b4cf6.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 启初原创 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E5%90%AF%E5%88%9D%E5%8E%9F%E5%88%9B/%E6%AD%8C%E8%B0%B1/1%20%E4%BB%8E%E5%AE%9D%E5%BA%A7%E5%88%B0%E9%A9%AC%E6%A7%BD.jpg","1 从宝座到马槽","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

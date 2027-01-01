@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_cd63c94dfd.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 颂主圣诗 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E9%A2%82%E4%B8%BB%E5%9C%A3%E8%AF%97/%E6%AD%8C%E8%B0%B1/1%20%E5%9C%A3%E5%93%89%E4%B8%89%E4%B8%80.jpg","1 圣哉三一","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

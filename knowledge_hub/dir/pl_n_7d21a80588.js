@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_7d21a80588.html","crumb":"聖經 › 五經／摩西五經 › 00 bible › Bible › NT","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/NT/John%203%2016%3B%20Hebrews%2012%202%3B%20Deuteronomy%2032%2010%2C11.jpg","John 3 16; Hebrews 12 2; Deuteronomy 32 10,11","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

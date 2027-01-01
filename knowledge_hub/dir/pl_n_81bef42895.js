@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_81bef42895.html","crumb":"聖經 › 聖經地理與聖地 › 00 bible › Bible › Bible source › 聖經史","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Bible%20source/%E8%81%96%E7%B6%93%E5%8F%B2/sc-%E6%9C%83%E5%B9%95.JPG","sc-會幕","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

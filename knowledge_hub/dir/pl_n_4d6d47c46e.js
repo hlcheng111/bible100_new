@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_4d6d47c46e.html","crumb":"聖經 › 聖經歷史背景 › 00 聖經 BIBLE › 00  歷史_新約 › nt","groups":{"img_pdf":[["file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/00%20%E8%81%96%E7%B6%93%20BIBLE/00%20%20%E6%AD%B7%E5%8F%B2_%E6%96%B0%E7%B4%84/nt/nt_001.jpg","nt_001","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

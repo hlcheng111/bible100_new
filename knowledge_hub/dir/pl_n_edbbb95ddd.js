@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_edbbb95ddd.html","crumb":"神學與信仰 › 信經與基要 › 00 聖經 Theology  mp4","groups":{"img_pdf":[],"ppt":[["file:///F:/00%20Bible%20%28MP4%29/00%20%E8%81%96%E7%B6%93%20Theology%20%20mp4/Chapter_5.ppt","Chapter_5","ppt",[],"",null]],"web":[],"audio":[],"video":[],"doc":[]}};

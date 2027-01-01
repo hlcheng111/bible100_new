@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_347111f167.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 恩曲诗选 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E6%81%A9%E6%9B%B2%E8%AF%97%E9%80%89/%E6%AD%8C%E8%B0%B1/1%20%E7%88%B1%E6%98%AF%E4%B8%8D%E4%BF%9D%E7%95%99.jpg","1 爱是不保留","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

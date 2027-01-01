@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_f6e82638a4.html","crumb":"聖經 › 詩歌智慧書 › 00 bible › Bible - image","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible%20-%20image/%E8%A9%A9%E7%AF%87%E4%B9%8B%E3%80%8C%E6%9C%80%E3%80%8D.jpg","詩篇之「最」","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

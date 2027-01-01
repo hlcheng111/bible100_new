@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_ad97789050.html","crumb":"神學與信仰 › 護教 › 00 Bible Mp4 › 00 bible","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20Bible%20Mp4/00%20bible/bible%20%20Science%20Confirm.jpg","bible  Science Confirm","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

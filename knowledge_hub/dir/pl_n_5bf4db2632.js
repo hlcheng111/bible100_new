@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_5bf4db2632.html","crumb":"人文通識 › 中文語文 › 00 語文-中文 › 廣東話","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[],"video":[["file:///F:/00%20%E5%B0%8F%E7%B4%85%E6%9B%B8%20%282024%29/00%20%E8%AA%9E%E6%96%87-%E4%B8%AD%E6%96%87/%E5%BB%A3%E6%9D%B1%E8%A9%B1/2g1CmAiQ.mp4","2g1CmAiQ","mp4",[],"",null]],"doc":[]}};

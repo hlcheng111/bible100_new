@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_f9864c9ca4.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 天韵诗歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E5%A4%A9%E9%9F%B5%E8%AF%97%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E7%BB%99%E6%80%80%E7%96%91%E7%9A%84%E4%BD%A0.jpg","1 给怀疑的你","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

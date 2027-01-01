@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_5d8fa22518.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 谨守诗歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E8%B0%A8%E5%AE%88%E8%AF%97%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E6%88%91%E8%A6%81%E6%B0%B8%E8%BF%9C%E6%AD%8C%E9%A2%82%E8%B5%9E%E7%BE%8E%E4%BD%A0.jpg","1 我要永远歌颂赞美你","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

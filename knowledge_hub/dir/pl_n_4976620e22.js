@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_4976620e22.html","crumb":"聖經 › 聖經歷史背景 › 00 bible › Bible - image","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible%20-%20image/Thinking-Surgically-When-Leading-Liturgically-Jamie-Brown-FINAL.pdf","Thinking-Surgically-When-Leading-Liturgically-Jamie-Brown-FINAL","pdf",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

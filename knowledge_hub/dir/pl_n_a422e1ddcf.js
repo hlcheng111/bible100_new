@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_a422e1ddcf.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 麦田之音 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E9%BA%A6%E7%94%B0%E4%B9%8B%E9%9F%B3/%E6%AD%8C%E8%B0%B1/1%20%E6%B4%81%E5%87%80%E6%88%91.jpg","1 洁净我","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

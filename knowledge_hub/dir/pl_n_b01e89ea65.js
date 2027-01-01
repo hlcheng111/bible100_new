@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_b01e89ea65.html","crumb":"聖經 › 大先知 › 00 bible › Bible › NT_Revelation","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/NT_Revelation/daniel8.jpg","daniel8","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

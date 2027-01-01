@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_81ea98399b.html","crumb":"音樂與樂理 › 記譜與認譜 › 00 樂理  pdf  ppt › Theory Worksheet 1  ZIP › Level 1","groups":{"img_pdf":[],"ppt":[],"web":[],"audio":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/00%20%E6%A8%82%E7%90%86%20%20pdf%20%20ppt/Theory%20Worksheet%201%20%20ZIP/Level%201/01%20Track%201.mp3","01 Track 1","mp3",[],"",null]],"video":[],"doc":[]}};

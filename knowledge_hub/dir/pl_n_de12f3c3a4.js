@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_de12f3c3a4.html","crumb":"音樂與樂理 › 對位與賦格 › 11.06 Fugue","groups":{"img_pdf":[],"ppt":[],"web":[["file:///F:/00%20Music%20Theory%20%20%2835G%29/11.06%20Fugue/Contrapuntal%20motion%20-%20Wikipedia.html","Contrapuntal motion - Wikipedia","html",[],"",null]],"audio":[],"video":[],"doc":[]}};

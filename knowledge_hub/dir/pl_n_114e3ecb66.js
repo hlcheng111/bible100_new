@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_114e3ecb66.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 选本诗歌712 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E9%80%89%E6%9C%AC%E8%AF%97%E6%AD%8C712/%E6%AD%8C%E8%B0%B1/1%20%E8%87%B3%E5%A4%A7%E5%8C%BB%E7%94%9F%E7%8E%B0%E4%BB%8A%E5%8F%AF%E8%BF%91.jpg","1 至大医生现今可近","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

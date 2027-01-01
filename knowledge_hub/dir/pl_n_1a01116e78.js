@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_1a01116e78.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 恩泉佳音续一 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E6%81%A9%E6%B3%89%E4%BD%B3%E9%9F%B3%E7%BB%AD%E4%B8%80/%E6%AD%8C%E8%B0%B1/1%20%E7%88%B1%E6%B0%B8%E7%9B%B8%E9%9A%8F.jpg","1 爱永相随","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

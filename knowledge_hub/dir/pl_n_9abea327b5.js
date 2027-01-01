@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_9abea327b5.html","crumb":"神學與信仰 › 基督論 › 00 bible › Bible › Taberncal&temple","groups":{"img_pdf":[["file:///F:/00%20Bible%20%28MP4%29/00%20bible/Bible/Taberncal%26temple/ChristianArmor.jpg","ChristianArmor","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

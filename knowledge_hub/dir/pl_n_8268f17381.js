@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_8268f17381.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 菜籽诗选 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E8%8F%9C%E7%B1%BD%E8%AF%97%E9%80%89/%E6%AD%8C%E8%B0%B1/1%20%E8%B5%9E%E7%BE%8E%E4%B8%BB%E8%80%B6%E7%A8%A3.jpg","1 赞美主耶稣","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

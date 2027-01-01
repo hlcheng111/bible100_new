@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_e5af930975.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 生命之歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E7%94%9F%E5%91%BD%E4%B9%8B%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E7%AD%89%E5%80%99%E5%9C%A3%E7%81%B5.jpg","1 等候圣灵","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};

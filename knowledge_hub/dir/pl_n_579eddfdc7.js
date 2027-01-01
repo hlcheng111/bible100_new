@@ -1,0 +1,1 @@
+window.KH_PL={"back":"n_579eddfdc7.html","crumb":"聖詩與詩歌本 › 各地華人詩本 › 圣徒诗歌 › 歌谱","groups":{"img_pdf":[["file:///C:/%E8%AF%97%E6%AD%8C%E6%9C%AC/%E5%9C%A3%E5%BE%92%E8%AF%97%E6%AD%8C/%E6%AD%8C%E8%B0%B1/1%20%E8%8D%A3%E8%80%80%E5%BD%92%E4%BA%8E%E8%87%B3%E9%AB%98%E7%A5%9E.jpg","1 荣耀归于至高神","jpg",[],"",null]],"ppt":[],"web":[],"audio":[],"video":[],"doc":[]}};
